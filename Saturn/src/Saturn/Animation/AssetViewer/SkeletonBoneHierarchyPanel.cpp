@@ -450,7 +450,7 @@ namespace Saturn {
 				if( pBoneItem )
 				{
 					const auto& rBoneName = m_SkeletonAsset->GetBoneName( pBoneItem->BoneIndex );
-					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, rBoneName.c_str() );
+					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, "%s", rBoneName.c_str() );
 				}
 			} break;
 
@@ -459,7 +459,7 @@ namespace Saturn {
 				SkelAttachmentPoint* pAttachmentPoint = dynamic_cast< SkelAttachmentPoint* >( pBoneNode->pItem );
 				if( pAttachmentPoint )
 				{
-					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, pAttachmentPoint->pBoneJoint->GetName().c_str() );
+					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, "%s", pAttachmentPoint->pBoneJoint->GetName().c_str() );
 				}
 			} break;
 
@@ -468,7 +468,7 @@ namespace Saturn {
 				SkelPreviewMesh* pPreviewMesh = dynamic_cast< SkelPreviewMesh* >( pBoneNode->pItem );
 				if( pPreviewMesh )
 				{
-					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, pPreviewMesh->Name.c_str() );
+					clicked = ImGui::TreeNodeEx( ( void* ) &pBoneNode->pItem, flags, "%s", pPreviewMesh->Name.c_str() );
 				}
 			} break;
 

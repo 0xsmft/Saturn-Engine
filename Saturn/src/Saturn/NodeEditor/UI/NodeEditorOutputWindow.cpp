@@ -143,7 +143,7 @@ namespace Saturn {
 
 		if( ImGui::BeginItemTooltip() )
 		{
-			ImGui::Text( rMessage.MessageText.c_str() );
+			ImGui::Text( "%s", rMessage.MessageText.c_str() );
 			ImGui::EndTooltip();
 		}
 

@@ -2578,10 +2578,10 @@ namespace Saturn {
 					ImGui::Text( "%" PRIu64, ( uint64_t ) id );
 
 					ImGui::TableSetColumnIndex( 2 );
-					ImGui::Text( AssetTypeToString( asset->Type ).data(), false );
+					ImGui::Text( "%s", AssetTypeToString( asset->Type ).data() );
 
 					ImGui::TableSetColumnIndex( 3 );
-					ImGui::Text( asset->Path.string().c_str() );
+					ImGui::Text( "%s", asset->Path.string().c_str() );
 
 					ImGui::TableSetColumnIndex( 4 );
 					ImGui::Text( "%i", asset->Version );

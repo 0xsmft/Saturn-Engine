@@ -89,6 +89,7 @@ namespace Saturn {
 
 	void PrefabViewer::SetupDockspace()
 	{
+        /*
 		ImGuiID dockID = ImGui::GetID( "PrefabViewerDckspc" );
 		ImGui::DockBuilderRemoveNode( dockID );
 
@@ -102,6 +103,7 @@ namespace Saturn {
 //		ImGui::DockBuilderDockWindow( m_SceneHierarchyPanel->GetName().c_str(), DockLeftID );
 
 		ImGui::DockBuilderFinish( dockID );
+         */
 	}
 
 	void PrefabViewer::ResetDockspace()
@@ -141,8 +143,7 @@ namespace Saturn {
 	glm::vec2 PrefabViewer::ConvertMouseToViewportNDC()
 	{
 		auto [mx, my] = ImGui::GetMousePos();
-		const auto& viewportBounds = m_ViewportBounds;
-
+        
 		mx -= m_ViewportBounds.Min.x;
 		my -= m_ViewportBounds.Min.y;
 

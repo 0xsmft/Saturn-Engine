@@ -104,8 +104,6 @@ namespace Saturn {
 
 	static void CmmCmd_Tp( uint64_t id, glm::vec3 rPosition ) 
 	{
-		auto& rSink = ConsoleCommandManager::Get()->GetSink();
-
 		const auto entity = g_ActiveScene->FindEntityByID( id );
 		if( entity )
 		{

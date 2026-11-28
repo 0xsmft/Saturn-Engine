@@ -685,7 +685,7 @@ static constexpr uint32_t s_DefaultLogStream = aiDefaultLogStream_STDOUT;
 		const auto bones = m_SkeletonAsset->GetBoneNames().size();
 		m_DefaultBoneTransforms.resize( bones );
 
-		MeshNode& rRootNode = m_Nodes.emplace_back();
+		m_Nodes.emplace_back();
 		TraverseNodes( m_Scene->mRootNode, 0 );
 
 		for( const auto& rSubmesh : m_Submeshes )
@@ -1163,8 +1163,6 @@ static constexpr uint32_t s_DefaultLogStream = aiDefaultLogStream_STDOUT;
 
 			// Metalness
 			{
-				bool FoundMetalness = false;
-
 				for( uint32_t i = 0; i < material->mNumProperties; ++i )
 				{
 					auto prop = material->mProperties[ i ];

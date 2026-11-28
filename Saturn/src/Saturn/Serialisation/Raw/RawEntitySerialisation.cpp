@@ -91,8 +91,6 @@ namespace Saturn {
 	{
 		RawSerialisation::WriteObject( rEntity->GetComponent<IdComponent>().ID, rStream );
 		RawSerialisation::WriteObject( rEntity->GetHandle(), rStream );
-
-		bool isPrefab = rEntity->HasComponent<PrefabComponent>();
 		
 		// Tag Component.
 		WriteComponent<TagComponent>( rEntity, rStream, [&]() 

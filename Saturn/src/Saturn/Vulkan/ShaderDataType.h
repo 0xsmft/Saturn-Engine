@@ -44,6 +44,7 @@ namespace Saturn {
 	{
 		switch( type )
 		{
+            default: break;
 			case ShaderDataType::Float:		return 4;
 			case ShaderDataType::Float2:	return 4 * 2;
 			case ShaderDataType::Float3:	return 4 * 3;
@@ -125,6 +126,8 @@ namespace Saturn {
 	{
 		switch( Type )
 		{
+            default: break;
+
 			case VK_DESCRIPTOR_TYPE_SAMPLER:
 			case VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
 				return ShaderDataType::Sampler2D;

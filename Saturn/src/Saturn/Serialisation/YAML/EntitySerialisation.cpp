@@ -169,6 +169,8 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 
 						rEmitter << YAML::Key << "Value" << YAML::Value << assetID;
 					} break;
+                    
+                    default: break;
 				}
 
 				rEmitter << YAML::EndMap;
@@ -792,6 +794,8 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 								auto value = property[ "Value" ].as<uint64_t>();
 								pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value );
 							} break;
+                                
+                            default: break;
 						}
 					}
 				}

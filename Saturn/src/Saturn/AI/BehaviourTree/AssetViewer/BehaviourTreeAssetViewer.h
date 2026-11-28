@@ -41,14 +41,14 @@ namespace Saturn {
 	{
 	public:
 		BehaviourTreeAssetViewer( AssetID id );
-		~BehaviourTreeAssetViewer();
+		virtual ~BehaviourTreeAssetViewer();
 
-		void OnImGuiRender() override;
-		inline void OnUpdate( Timestep ts ) {}
-		inline void OnEvent( Event& rEvent ) {}
+        virtual void OnImGuiRender() override;
+		inline virtual void OnUpdate( Timestep ts ) override {}
+		inline virtual void OnEvent( Event& rEvent ) override {}
 
 #if !defined(SAT_DIST)
-		void OnRuntimeStateChanged( RuntimeState newState, RuntimeState oldState ) override;
+        virtual void OnRuntimeStateChanged( RuntimeState newState, RuntimeState oldState ) override;
 
 		// Debugging
 		void AddBehviourTreeReference( Ref<BehaviourTree> bt );

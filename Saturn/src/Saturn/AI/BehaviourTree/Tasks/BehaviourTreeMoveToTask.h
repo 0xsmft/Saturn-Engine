@@ -47,16 +47,16 @@ namespace Saturn {
 		virtual ~BehaviourTreeMoveToTask();
 
 #if !defined(SAT_DIST)
-		virtual void PreInitialiseTask( NodeEditor* pEditor, NodeEditorNodeBase* pNode );
+		virtual void PreInitialiseTask( NodeEditor* pEditor, NodeEditorNodeBase* pNode ) override;
 #endif
-		virtual void InitialiseTaskWithOther( NodeEditorTaskHandler* pHandler, NodeEditorTaskBase* pOther );
+		virtual void InitialiseTaskWithOther( NodeEditorTaskHandler* pHandler, NodeEditorTaskBase* pOther ) override;
 
 		virtual NodeEditorTaskState Tick( Timestep ts ) override;
 		virtual void Reset() override;
 
 #if !defined(SAT_DIST)
-		[[nodiscard]] virtual bool IsSpawnableNode() const { return true; }
-		virtual const char* GetTaskName() const { return "Move To"; }
+		[[nodiscard]] virtual bool IsSpawnableNode() const override { return true; }
+		virtual const char* GetTaskName() const override { return "Move To"; }
 #endif
 
 	private:

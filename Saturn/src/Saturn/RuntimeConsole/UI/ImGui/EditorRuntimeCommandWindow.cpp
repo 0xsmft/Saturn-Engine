@@ -139,7 +139,7 @@ namespace Saturn {
 				auto& rMsgs = ConsoleCommandManager::Get()->GetSink().GetMessages();
 				for( auto itr = rMsgs.rbegin(); itr != rMsgs.rend(); ++itr )
 				{
-					ImGui::Text( itr->FormattedMessage.c_str() );
+					ImGui::Text( "%s", itr->FormattedMessage.c_str() );
 				}
 
 				ImGui::EndChild();

@@ -138,8 +138,8 @@ namespace Saturn {
 		// ImGuiWindow
 
 		virtual void OnImGuiRender() override;
-		virtual void OnEvent( Event& rEvent ) {}
-		virtual void OnUpdate( Timestep ts ) {}
+		virtual void OnEvent( Event& rEvent ) override {}
+		virtual void OnUpdate( Timestep ts ) override {}
 
 	public:
 		SkelItemNode* GetSelectedItem() const { return m_pSelectedBone; }

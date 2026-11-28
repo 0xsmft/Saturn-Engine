@@ -466,7 +466,7 @@ namespace Saturn {
 		{
 			if( ImGui::BeginItemTooltip() )
 			{
-				ImGui::Text( pText );
+				ImGui::Text( "%s", pText );
 				ImGui::EndTooltip();
 			}
 		};

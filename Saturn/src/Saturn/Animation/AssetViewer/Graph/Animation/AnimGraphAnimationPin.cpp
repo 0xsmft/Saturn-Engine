@@ -92,7 +92,6 @@ namespace Saturn {
 					auto AG = dynamic_cast<AnimGraph*>( Node->GetParentObject() );
 					if( AG )
 					{
-						auto playerNode = dynamic_cast< AnimGraphStateMachinePlayerNode* >( Node.Get() );
 						AG->AddSubGraph( Node );
 						AG->ChangeEditorNextFrame( Node );
 					}

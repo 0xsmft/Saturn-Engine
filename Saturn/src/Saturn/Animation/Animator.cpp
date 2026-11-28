@@ -45,6 +45,7 @@ namespace Saturn {
 	//
 	class SingleBoneWriter : public acl::track_writer
 	{
+        SAT_DISABLE_COPY( SingleBoneWriter );
 	public:
 		SingleBoneWriter( AnimatorLocalTransfrom* pTransform ) : m_pTransform( pTransform ) {}
 

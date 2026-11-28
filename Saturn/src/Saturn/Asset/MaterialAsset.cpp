@@ -384,14 +384,16 @@ namespace Saturn {
 					// TODO
 					return ShaderLibrary::Get().Find( "shader_new" );
 				}
-			} break;
+            } break;
 
 			default:
 			case MaterialAssetShaderSourceType::EngineDefault:
 			{
 				return ShaderLibrary::Get().Find( "shader_new" );
-			} break;
+			}
 		}
+        
+        return nullptr;
 	}
 
 	void MaterialAsset::SetAlbeoMap( UUID AssetID )

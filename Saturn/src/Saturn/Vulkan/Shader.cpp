@@ -74,6 +74,8 @@ namespace Saturn {
 			} break;
 
 			case spirv_cross::SPIRType::SampledImage: return ShaderDataType::Sampler2D;
+                
+            default: break;
 		}
 
 		return ShaderDataType::None;
@@ -409,7 +411,6 @@ namespace Saturn {
 		{
 			const auto& Name = sb.name;
 			auto& BufferType = Compiler.get_type( sb.base_type_id );
-			auto MemberCount = BufferType.member_types.size();
 			uint32_t Binding = Compiler.get_decoration( sb.id, spv::DecorationBinding );
 			uint32_t Set = Compiler.get_decoration( sb.id, spv::DecorationDescriptorSet );
 
@@ -475,7 +476,6 @@ namespace Saturn {
 		{
 			const auto& Name = ub.name;
 			auto& BufferType = Compiler.get_type( ub.base_type_id );
-			auto MemberCount = BufferType.member_types.size();
 			uint32_t Binding = Compiler.get_decoration( ub.id, spv::DecorationBinding );
 			uint32_t Set = Compiler.get_decoration( ub.id, spv::DecorationDescriptorSet );
 
@@ -573,7 +573,6 @@ namespace Saturn {
 
 			for( auto i = 0; i < MemberCount; ++i )
 			{
-				const auto& rType = Compiler.get_type( BufferType.member_types[ i ] );
 				const auto& memberName = Compiler.get_member_name( BufferType.self, i );
 				size_t size = Compiler.get_declared_struct_member_size( BufferType, i );
 				auto offset = Compiler.type_struct_member_offset( BufferType, i );
@@ -614,7 +613,6 @@ namespace Saturn {
 		for( const auto& Resource : Resources.sampled_images )
 		{
 			const auto& Name = Resource.name;
-			auto& BaseType = Compiler.get_type( Resource.base_type_id );
 			auto& RealType = Compiler.get_type( Resource.type_id );
 
 			uint32_t binding = Compiler.get_decoration( Resource.id, spv::DecorationBinding );
@@ -645,7 +643,6 @@ namespace Saturn {
 		for( const auto& Resource : Resources.storage_images )
 		{
 			const auto& Name = Resource.name;
-			auto& BaseType = Compiler.get_type( Resource.base_type_id );
 			auto& RealType = Compiler.get_type( Resource.type_id );
 
 			uint32_t binding = Compiler.get_decoration( Resource.id, spv::DecorationBinding );
@@ -674,7 +671,6 @@ namespace Saturn {
 		for( const auto& si : Resources.separate_images )
 		{
 			const auto& Name = si.name;
-			auto& BaseType = Compiler.get_type( si.base_type_id );
 			auto& RealType = Compiler.get_type( si.type_id );
 
 			uint32_t set = Compiler.get_decoration( si.id, spv::DecorationDescriptorSet );
@@ -699,7 +695,6 @@ namespace Saturn {
 		for( const auto& ss : Resources.separate_samplers )
 		{
 			const auto& Name = ss.name;
-			const auto& BaseType = Compiler.get_type( ss.base_type_id );
 			const auto& RealType = Compiler.get_type( ss.type_id );
 
 			const uint32_t set = Compiler.get_decoration( ss.id, spv::DecorationDescriptorSet );

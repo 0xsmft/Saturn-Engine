@@ -290,8 +290,8 @@ namespace Saturn {
 		m_Asset = AssetManager::Get()->GetAssetAs<SkeletalAnimationAsset>( m_AssetID );
 		
 		m_Entity = m_Scene->CreateEntity( "InternalViewerEntity" );
-		SkeletalMeshComponent& rSkComp = m_Entity->AddComponent<SkeletalMeshComponent>();
-
+        m_Entity->AddComponent<SkeletalMeshComponent>();
+        
 #if !defined(SAT_DIST)
 		if( const auto asset = AssetManager::Get()->GetAssetAs<SkeletonAsset>( m_Asset->GetSkeletonID() ) )
 		{

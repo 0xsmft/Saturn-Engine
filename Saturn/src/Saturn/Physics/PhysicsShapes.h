@@ -124,7 +124,7 @@ namespace Saturn {
 		virtual void Create( float mass, UUID physMatID = 0 ) override;
 
 	public:
-		virtual void SetTrigger( bool t ) { }
+		virtual void SetTrigger( bool t ) override { }
 		[[nodiscard]] virtual bool IsTrigger() override;
 	};
 
@@ -142,7 +142,7 @@ namespace Saturn {
 		virtual void Create( float mass, UUID physMatID = 0 ) override;
 
 	public:
-		virtual void SetTrigger( bool t ) {}
+		virtual void SetTrigger( bool t ) override {}
 		[[nodiscard]] virtual bool IsTrigger() override;
 	};
 }

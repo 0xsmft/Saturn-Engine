@@ -197,7 +197,6 @@ namespace Saturn {
 
 	void Pin::RenderTreeOutput( ax::NodeEditor::Utilities::BlueprintNodeBuilder& rBuilder, bool linked )
 	{
-		const auto alpha = ImGui::GetStyle().Alpha;
 		const ImRect itemRect( ImGui::GetItemRectMin(), ImGui::GetItemRectMax() );
 
 		ed::PushStyleVar( ed::StyleVar_PinCorners, ImDrawFlags_RoundCornersTop );
@@ -242,7 +241,6 @@ namespace Saturn {
 
 	void Pin::RenderTreeInput( ax::NodeEditor::Utilities::BlueprintNodeBuilder& rBuilder, bool linked )
 	{
-		const auto alpha = ImGui::GetStyle().Alpha;
 		const ImRect itemRect( ImGui::GetItemRectMin(), ImGui::GetItemRectMax() );
 
 		// Set pin style and spacing

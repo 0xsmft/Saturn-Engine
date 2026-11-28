@@ -1060,7 +1060,7 @@ namespace Saturn {
 				Auxiliary::ScopedStyleColor col( ImGuiCol_Text, ImGui::GetColorU32( ImGuiCol_TextDisabled ) );
 				const ImVec2 textSize = ImGui::CalcTextSize( pText );
 				ImGui::SetCursorPos( ImVec2( ( ImGui::GetWindowSize() - textSize ) * 0.5f ) );
-				ImGui::Text( pText );
+				ImGui::Text( "%s", pText );
 			};
 
 			if( !m_Searching && m_Files.empty() )
@@ -1887,8 +1887,8 @@ namespace Saturn {
 				const auto drawOptionButton = []( const char* pHeadingText, const char* pDesc ) -> bool
 				{
 					ImGui::PushID( pHeadingText );
-					ImGui::Text( pHeadingText );
-					ImGui::Text( pDesc );
+					ImGui::Text( "%s", pHeadingText );
+					ImGui::Text( "%s", pDesc );
 
 					bool pressed = ImGui::Button( "Select" );
 

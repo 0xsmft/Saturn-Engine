@@ -63,7 +63,7 @@ namespace Saturn::Auxiliary {
 		{
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 			ImGui::NextColumn();
 		}
 		else
@@ -125,16 +125,13 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
-
 
 		if /*constexpr*/( useColumns )
 		{
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 			ImGui::NextColumn();
 		}
 		else
@@ -208,7 +205,7 @@ namespace Saturn::Auxiliary {
 
 		ImGui::PushID( rLabel.c_str() );
 
-		ImGui::Text( rLabel.c_str() );
+		ImGui::Text( "%s", rLabel.c_str() );
 
 		ImGui::SameLine();
 
@@ -225,7 +222,7 @@ namespace Saturn::Auxiliary {
 
 		ImGui::PushID( rLabel.c_str() );
 
-		ImGui::Text( rLabel.c_str() );
+		ImGui::Text( "%s", rLabel.c_str() );
 
 		ImGui::SameLine();
 
@@ -240,8 +237,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
 		
 		if( useColumns )
@@ -249,7 +244,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 
 			ImGui::NextColumn();
 		}
@@ -287,8 +282,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
 
 		if( useColumns )
@@ -296,7 +289,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 			ImGui::NextColumn();
 		}
 		else
@@ -338,8 +331,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( pLabel );
 
 		if( useColumns )
@@ -347,7 +338,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( pLabel );
+			ImGui::Text( "%s", pLabel );
 
 			ImGui::NextColumn();
 		}
@@ -643,8 +634,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
 
 		if( useColumns )
@@ -652,7 +641,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 
 			ImGui::NextColumn();
 		}
@@ -689,8 +678,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
 
 		if( useColumns )
@@ -698,7 +685,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 
 			ImGui::NextColumn();
 		}
@@ -755,8 +742,6 @@ namespace Saturn::Auxiliary {
 	{
 		bool modified = false;
 
-		ImGuiIO& io = ImGui::GetIO();
-
 		ImGui::PushID( rLabel.c_str() );
 
 		if( useColumns )
@@ -764,7 +749,7 @@ namespace Saturn::Auxiliary {
 			ImGui::Columns( 2 );
 			ImGui::SetColumnWidth( 0, columnWidth );
 
-			ImGui::Text( rLabel.c_str() );
+			ImGui::Text( "%s", rLabel.c_str() );
 
 			ImGui::NextColumn();
 		}

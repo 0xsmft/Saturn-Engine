@@ -47,6 +47,8 @@ namespace Saturn {
 		{
 			switch( format )
 			{
+                default: break;
+                    
 				case Saturn::ImageFormat::DEPTH32F:
 				case Saturn::ImageFormat::DEPTH24STENCIL8:
 					return true;
@@ -76,8 +78,11 @@ namespace Saturn {
 
 				case Saturn::ImageFormat::DEPTH24STENCIL8:
 					return VK_FORMAT_D32_SFLOAT_S8_UINT;
+                
 				case Saturn::ImageFormat::DEPTH32F:
 					return VK_FORMAT_D32_SFLOAT;
+                    
+                default: break;
 			}
 
 			return VK_FORMAT_UNDEFINED;

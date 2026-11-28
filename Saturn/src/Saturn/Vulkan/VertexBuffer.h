@@ -75,6 +75,8 @@ namespace Saturn {
 		{
 			switch( Type )
 			{
+                default: break;
+                    
 				case ShaderDataType::Float:       return 1;
 				case ShaderDataType::Float2:      return 2;
 				case ShaderDataType::Float3:      return 3;
@@ -88,9 +90,10 @@ namespace Saturn {
 				case ShaderDataType::Bool:        return 1;
 				case ShaderDataType::Sampler2D:   return 1;
 				case ShaderDataType::SamplerCube: return 1;
-			
-				SAT_CORE_ASSERT( false, "Unknown ShaderDataType!" );
 			}
+            
+            SAT_CORE_ASSERT( false, "Unknown ShaderDataType!" );
+            return 0u;
 		}
 	};
 

@@ -39,14 +39,14 @@ namespace Saturn {
 	{
 	public:
 		AnimationControllerAssetViewer( AssetID id );
-		~AnimationControllerAssetViewer();
+        virtual ~AnimationControllerAssetViewer();
 
 		void OnImGuiRender() override;
-		inline void OnUpdate( Timestep ts ) {}
+		inline virtual void OnUpdate( Timestep ts ) override {}
 		virtual void OnEvent( Event& rEvent ) override;
 
 #if !defined(SAT_DIST)
-		void OnRuntimeStateChanged( RuntimeState newState, RuntimeState oldState ) override;
+        virtual void OnRuntimeStateChanged( RuntimeState newState, RuntimeState oldState ) override;
 
 //		void AddBehviourTreeReference( Ref<BehaviourTree> asset );
 #endif

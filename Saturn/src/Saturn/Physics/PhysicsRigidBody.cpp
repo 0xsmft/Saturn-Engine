@@ -51,9 +51,6 @@ namespace Saturn {
 
 	void PhysicsRigidBody::CreateShape()
 	{
-		const RigidbodyComponent& rb = m_Entity->GetComponent<RigidbodyComponent>();
-		const TransformComponent& tc = m_Entity->GetComponent<TransformComponent>();
-
 		const auto& rWorldSpaceTs = m_Entity->GetScene()->GetWorldSpaceTransform( m_Entity );
 
 		// Normal Collider Component's have more priority over the static mesh.

@@ -59,6 +59,7 @@ namespace Saturn::Auxiliary {
 	{
 		switch( type )
 		{
+            default:
 			case Saturn::ShaderType::None:
 				return VK_SHADER_STAGE_FLAG_BITS_MAX_ENUM;
 			case Saturn::ShaderType::Vertex:

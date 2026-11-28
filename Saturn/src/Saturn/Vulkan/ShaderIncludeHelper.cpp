@@ -155,12 +155,17 @@ namespace Saturn {
 
 	void ShaderIncludeHelper::AddIncludeDirectory( const std::filesystem::path& rPath )
 	{
-		auto& rIncludePath = m_IncludeDirectories.emplace_back( rPath );
-
 #if defined(SAT_PLATFORM_WINDOWS)
+        auto& rIncludePath = m_IncludeDirectories.emplace_back( rPath );
+        
 		auto wPath = rPath.wstring();
 		std::replace( wPath.begin(), wPath.end(), '/', '\\' );
 		rIncludePath = wPath;
+#else
+        // This done in a separate block to stop
+        // the compiler from bitching abt the
+        // unsed varible.
+        m_IncludeDirectories.emplace_back( rPath );
 #endif
 	}
 

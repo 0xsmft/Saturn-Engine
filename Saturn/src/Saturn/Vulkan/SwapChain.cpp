@@ -110,7 +110,6 @@ namespace Saturn {
 			Attachments.push_back( m_ImageViews[ i ] );
 			
 			VkFramebufferCreateInfo FramebufferCreateInfo ={ VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
-			// Use the extent the images were created with (re-querying the surface could return a newer size).
 			FramebufferCreateInfo.width = m_Extent.width;
 			FramebufferCreateInfo.height = m_Extent.height;
 

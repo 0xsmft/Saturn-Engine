@@ -890,7 +890,6 @@ namespace Saturn {
 		pDrawList->AddRect( canvasRect.Min, canvasRect.Max, borderColor, rounding, ImDrawFlags_RoundCornersAll, thickness );
 
 		const std::string canvasName = "SIMULATING | READ ONLY";
-		const ImVec2 textSize = ImGui::CalcTextSize( canvasName.c_str() );
 		const float padding = 10.0f;
 
 		const ImVec2 textPos = ImVec2( canvasRect.Min.x + padding, canvasRect.Min.y + padding );
@@ -910,7 +909,6 @@ namespace Saturn {
 		pDrawList->AddRect( canvasRect.Min, canvasRect.Max, borderColor, rounding, ImDrawFlags_RoundCornersAll, thickness );
 
 		const std::string canvasName = "DEBUGGING | PAUSED | READ ONLY";
-		const ImVec2 textSize = ImGui::CalcTextSize( canvasName.c_str() );
 		const float padding = 10.0f;
 
 		const ImVec2 textPos = ImVec2( canvasRect.Min.x + padding, canvasRect.Min.y + padding );

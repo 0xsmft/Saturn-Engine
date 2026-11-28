@@ -2420,8 +2420,6 @@ namespace Saturn {
 
 				ImGui::Spring();
 
-				const auto oldMode = m_ColourBlindMode;
-
 				const char* pDisplayNames[ 4 ] = { "None", "Protanope", "Deuteranope", "Tritanope" };
 
 				if( ImGui::BeginCombo( "##comboclb", pDisplayNames[ ( uint8_t ) m_ColourBlindMode ] ) )
@@ -2520,8 +2518,6 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		const auto& id = mesh->ID;
-
 		uint32_t instanceOffset = 0;
 
 		const auto& submeshes = mesh->Submeshes();
@@ -2571,15 +2567,16 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		const auto& id = mesh->ID;
-
 		auto& submeshes = mesh->Submeshes();
 		for( size_t i = 0; i < submeshes.size(); ++i )
 		{
 			const glm::mat4 submeshTransform = transform * submeshes[ i ].Transform;
 
-			const AABB submeshAABB = submeshes[ i ].BoundingBox;
-			const AABB transformedAABB = TransformAABB( submeshAABB, submeshTransform );
+            // See comment below... TEMP
+			//const AABB submeshAABB = submeshes[ i ].BoundingBox;
+            
+            // See comment below... TEMP
+            //const AABB transformedAABB = TransformAABB( submeshAABB, submeshTransform );
 
 			// TODO: Need to work out why the fuck the AABB is fucked for Skeletal Meshes.
 			if( /*m_RendererData.CurrentCamera.pCamera->CameraFrustumIntersectsAABB( transformedAABB )*/ true )
@@ -2946,7 +2943,6 @@ namespace Saturn {
 		if( !m_RendererData.EnableShadows )
 			return;
 
-		const auto pAllocator = VulkanContext::Get()->GetVulkanAllocator();
 		const VkExtent2D Extent = { ( uint32_t ) kShadowMapSize, ( uint32_t ) kShadowMapSize };
 		const VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
@@ -3292,7 +3288,6 @@ namespace Saturn {
 
 	void SceneRenderer::SMAACompositionPass()
 	{
-		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
 		const VkExtent2D Extent = { m_RendererData.Width, m_RendererData.Height };
 		const VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 
@@ -4282,8 +4277,7 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
-		VkExtent2D Extent = { m_RendererData.Width, m_RendererData.Height };
+		const VkExtent2D Extent = { m_RendererData.Width, m_RendererData.Height };
 		VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 
 		m_RendererData.SSAOTimer.Reset();
@@ -4329,7 +4323,6 @@ namespace Saturn {
 
 	void SceneRenderer::SSAOBlurPass()
 	{
-		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
 		VkExtent2D Extent = { m_RendererData.Width, m_RendererData.Height };
 		VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 
@@ -4601,7 +4594,6 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
 		VkExtent2D Extent = { m_RendererData.Width, m_RendererData.Height };
 		VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 

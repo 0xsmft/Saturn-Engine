@@ -77,7 +77,6 @@ namespace Saturn {
 					}
 
 					const std::string currentType = NodeEditorVariableDataTypeToString( rData->DataType );
-					const auto textSize = ImGui::CalcTextSize( currentType.c_str() );
 
 					ImGui::SameLine();
 

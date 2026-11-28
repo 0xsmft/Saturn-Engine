@@ -44,10 +44,10 @@ namespace Saturn {
 		{
 		}
 
-		~BehaviourTreeConditionTask() = default;
+		virtual ~BehaviourTreeConditionTask() = default;
 
 #if !defined( SAT_DIST )
-		virtual void RenderDetails() {}
+		virtual void RenderDetails() override {}
 		virtual std::string GetTitleText() const { return m_Title; }
 
 		[[nodiscard]] virtual bool IsSpawnableNode() const override final { return false; }

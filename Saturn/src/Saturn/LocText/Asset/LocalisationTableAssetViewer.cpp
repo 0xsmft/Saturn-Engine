@@ -168,7 +168,6 @@ namespace Saturn {
 
 				ImGui::TableHeadersRow();
 
-				const auto& rStyle = ImGui::GetStyle();
 				for( auto& [id, entry] : m_LocalisationTable->GetAllEntries() )
 				{
 					ImGui::TableNextRow();
@@ -459,7 +458,7 @@ namespace Saturn {
 					const bool selected = ( m_ChosenLanguage == ( LocTextLanguage ) i );
 
 					const std::string& rItemName = Auxiliary::LocTextLanguageToString( ( LocTextLanguage ) i );
-					if( ImGui::Selectable( rItemName.c_str() ) )
+					if( ImGui::Selectable( rItemName.c_str(), selected ) )
 					{
 						m_ChosenLanguage = ( LocTextLanguage ) i;
 					}
@@ -493,7 +492,7 @@ namespace Saturn {
 						const bool selected = ( m_ChosenLanguageVariant == ( LocTextLanguageVariant ) i );
 
 						const std::string& rItemName = Auxiliary::LocTextLanguageVariantToString( ( LocTextLanguageVariant ) i );
-						if( ImGui::Selectable( rItemName.c_str() ) )
+						if( ImGui::Selectable( rItemName.c_str(), selected ) )
 						{
 							m_ChosenLanguageVariant = ( LocTextLanguageVariant ) i;
 						}
@@ -565,7 +564,7 @@ namespace Saturn {
 					const bool selected = ( m_ChosenLanguage == lang );
 
 					const std::string& rItemName = Auxiliary::LocTextLanguageToString( lang );
-					if( ImGui::Selectable( rItemName.c_str() ) )
+					if( ImGui::Selectable( rItemName.c_str(), selected ) )
 					{
 						m_ChosenLanguage = lang;
 					}

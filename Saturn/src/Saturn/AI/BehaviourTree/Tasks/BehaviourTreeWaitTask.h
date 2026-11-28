@@ -55,15 +55,15 @@ namespace Saturn {
 		virtual void Reset() override;
 
 #if !defined(SAT_DIST)
-		[[nodiscard]] virtual bool IsSpawnableNode() const { return true; }
-		virtual const char* GetTaskName() const { return "Wait"; }
+		[[nodiscard]] virtual bool IsSpawnableNode() const override { return true; }
+		virtual const char* GetTaskName() const override { return "Wait"; }
 		virtual void OnRenderExtra() override;
 		virtual void RenderDetails() override;
 #endif
 
 	public:
-		virtual void Serialise( std::ofstream& rStream ) const;
-		virtual void Deserialise( FDependentIStream& rStream );
+		virtual void Serialise( std::ofstream& rStream ) const override;
+		virtual void Deserialise( FDependentIStream& rStream ) override;
 
 	private:
 		// Wait time in seconds

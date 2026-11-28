@@ -1008,9 +1008,6 @@ namespace Saturn {
 		bool grabHovered = false, grabHeld = false;
 		bool grabPressed = ButtonBehaviour( grabRect, itemID, &grabHovered, &grabHeld );
 
-		const bool anyItemPressed = sliderPressed || grabPressed;
-		const bool anyItemHeld = grabHeld || sliderHeld;
-
 		bool modified = false;
 		if( sliderPressed || grabHeld )
 		{	
@@ -1854,9 +1851,6 @@ namespace Saturn {
 		if( !m_ActiveRegions.empty() )
 		{
 			auto* pRegion = m_ActiveRegions.top();
-			const auto workingRectSize = pRegion->PerFrame.WorkingRect.GetSize();
-			const auto itemSize = rBoundingBox.GetSize();
-
 			if( !rBoundingBox.Overlaps( pRegion->PerFrame.ClippingRect ) )
 			{
 				pRegion->PerFrame.CanScroll = true;

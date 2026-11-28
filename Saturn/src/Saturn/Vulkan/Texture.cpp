@@ -197,9 +197,9 @@ namespace Saturn {
 		for( auto&& [mip, view] : m_MipToImageViewMap ) 
 		{
 			VkImageView imgView = view;
-			VulkanContext::Get()->SubmitResourceDestory( [ view ]()
+			VulkanContext::Get()->SubmitResourceDestory( [ imgView ]()
 			{
-				vkDestroyImageView( VulkanContext::Get()->GetDevice(), view, nullptr );
+				vkDestroyImageView( VulkanContext::Get()->GetDevice(), imgView, nullptr );
 			} );
 		}
 
@@ -722,7 +722,7 @@ namespace Saturn {
 			}
 
 			if( m_pWorkingData )
-				delete[] m_pWorkingData;
+				std::free( m_pWorkingData );
 
 			m_pWorkingData = pTextureData;
 

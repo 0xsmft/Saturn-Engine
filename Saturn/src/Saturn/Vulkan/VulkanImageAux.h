@@ -36,6 +36,8 @@ namespace Saturn {
 	{
 		switch( format )
 		{
+            default: break;
+                
 			case Saturn::ImageFormat::RGBA8:
 				return VK_FORMAT_R8G8B8A8_UNORM;
 
@@ -83,6 +85,8 @@ namespace Saturn {
 	{
 		switch( format )
 		{
+            default: break;
+                
 			case VK_FORMAT_R8G8B8A8_UNORM:
 				return ImageFormat::RGBA8;
 
@@ -131,6 +135,8 @@ namespace Saturn {
 	{
 		switch( format )
 		{
+            default: break;
+                
 			case Saturn::ImageFormat::DEPTH24STENCIL8:
 			case Saturn::ImageFormat::DEPTH32F:
 				return false;
@@ -143,6 +149,8 @@ namespace Saturn {
 	{
 		switch( format )
 		{
+            default: break;
+                
 			case VK_FORMAT_D32_SFLOAT:
 			case VK_FORMAT_D32_SFLOAT_S8_UINT:
 				return false;
@@ -155,6 +163,8 @@ namespace Saturn {
 	{
 		switch( format )
 		{
+            default: break;
+                
 			case Saturn::ImageFormat::DEPTH32F:
 			case Saturn::ImageFormat::DEPTH24STENCIL8:
 				return true;

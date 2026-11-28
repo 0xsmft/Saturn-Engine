@@ -83,7 +83,6 @@ namespace Saturn {
 		endPoint += offsetVec;
 
 		ImVec2 pointToStart = point - startPoint;
-		ImVec2 pointToEnd = point - endPoint;
 
 		float dot1 = pointToStart.x * arrowDir.x + pointToStart.y * arrowDir.y;
 

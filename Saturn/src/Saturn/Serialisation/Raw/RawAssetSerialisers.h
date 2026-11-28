@@ -35,6 +35,8 @@ namespace Saturn {
 	class RawAssetSerialiser
 	{
 	public:
+        virtual ~RawAssetSerialiser() = default;
+        
 		virtual bool DumpAndWriteToVFS( const Ref<Asset>& rAsset ) const = 0;
 		[[nodiscard]] virtual bool TryLoadData( Ref<Asset>& rAsset ) const = 0;
 	};

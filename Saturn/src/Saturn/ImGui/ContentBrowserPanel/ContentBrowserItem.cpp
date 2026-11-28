@@ -357,7 +357,7 @@ namespace Saturn {
 			}
 			else
 			{
-				ImGui::Text( Filename.c_str() );
+				ImGui::Text( "%s", Filename.c_str() );
 			}
 
 			ImGui::PopTextWrapPos();
@@ -433,7 +433,7 @@ namespace Saturn {
 			}
 			else
 			{
-				ImGui::Text( Filename.c_str() );
+				ImGui::Text( "%s", Filename.c_str() );
 			}
 
 			ImGui::PopTextWrapPos();

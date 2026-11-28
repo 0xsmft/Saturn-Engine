@@ -52,7 +52,7 @@ namespace Saturn {
 	{
 #if !defined(SAT_DIST)
 		const ImGuiWindowFlags flags = m_Dirty ? ImGuiWindowFlags_UnsavedDocument : 0;
-		if( ImGui::Begin( m_Name.c_str(), &m_Open ) )
+		if( ImGui::Begin( m_Name.c_str(), &m_Open, flags ) )
 		{
 			if( m_ShowDirtyPopup ) DrawDirtyPopupModal();
 

@@ -227,9 +227,6 @@ namespace Saturn {
 			return;
 		}
 
-		// Get the mount base folder.
-		Ref<VDirectory>& rMountBaseDir = m_RootDirectory->Directories[ rMountBase ];
-
 		// Are we a file?
 		if( rVirtualPath.has_extension() )
 		{

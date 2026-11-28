@@ -45,7 +45,6 @@ namespace Saturn {
 	SceneFlyCamera::SceneFlyCamera( const float Fov, const float Width, const float Height, const float NearPlane, const float FarPlane )
 		: Camera( Fov, Width, Height, NearPlane, FarPlane ), m_FocalPoint( 0.0f )
 	{
-		constexpr glm::vec3 kInitialPosition{ -5.0f, 5.0f, 5.0f };
 		m_Distance = glm::distance( m_Position, m_FocalPoint );
 
 		m_Yaw = 3.0f * ( float ) SAT_PI / 4.0f;

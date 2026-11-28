@@ -55,7 +55,9 @@ namespace Saturn {
 
 		size_t GetImageCount() const { return m_Images.size(); }
 
-		// Size of the swapchain images in pixels. On macOS Retina displays this is larger than the window size (points).
+		// Size of the swapchain images in pixels. 
+		// On macOS Retina displays this is larger than,
+		// the window size (as that is in points).
 		VkExtent2D GetExtent() const { return m_Extent; }
 
 	private:

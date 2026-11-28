@@ -620,7 +620,7 @@ namespace Saturn {
 
 		ImGui::EndHorizontal();
 
-		m_CurrentAssetIDForSkeleton == 0 ? ImGui::Text( "NOTE: No Skeleton is selected, a new one will be created!" ) : ImGui::Text( "%", m_CurrentAssetIDForSkeleton );
+		m_CurrentAssetIDForSkeleton == 0 ? ImGui::Text( "NOTE: No Skeleton is selected, a new one will be created!" ) : ImGui::Text( "%" PRIu64, m_CurrentAssetIDForSkeleton );
 
 //		ImGui::Spring();
 
@@ -645,7 +645,7 @@ namespace Saturn {
 			ImGui::EndTooltip();
 		}
 
-		m_CurrentAssetIDForMaterial == 0 ? ImGui::Text( "None -- create new" ) : ImGui::Text( std::to_string( m_CurrentAssetIDForMaterial ).c_str() );
+		m_CurrentAssetIDForMaterial == 0 ? ImGui::Text( "None -- create new" ) : ImGui::Text( "%s", std::to_string( m_CurrentAssetIDForMaterial ).c_str() );
 
 		ImGui::Spring();
 

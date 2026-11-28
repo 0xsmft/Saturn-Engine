@@ -129,10 +129,6 @@ namespace Saturn {
 		
 		TransformComponent worldTC = entity->GetScene()->GetWorldSpaceTransform( entity );
 
-		const auto& rVertices = mesh->Vertices();
-		const auto& rIndices = mesh->Indices();
-		const auto& rSubmeshes = mesh->Submeshes();
-
 		JPH::StaticCompoundShapeSettings compoundShapeSettings;
 
 		size_t subMeshIndex = 0llu;
@@ -193,9 +189,6 @@ namespace Saturn {
 
 		TransformComponent worldTC = entity->GetScene()->GetWorldSpaceTransform( entity );
 
-		const auto& rVertices = mesh->Vertices();
-		const auto& rIndices = mesh->Indices();
-		const auto& rSubmeshes = mesh->Submeshes();
 		const Submesh& rSubmesh = mesh->Submeshes()[ 0 ];
 		const auto& rCookedData = m_NewSubmeshData[ mesh->ID ][ 0 ];
 

@@ -260,7 +260,7 @@ namespace Saturn {
 			{
 				ImGui::PushID( pTextureName );
 
-				ImGui::Text( pTextureName );
+				ImGui::Text( "%s", pTextureName );
 
 				ImGui::SameLine();
 

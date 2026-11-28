@@ -60,7 +60,7 @@ namespace Saturn {
 		//
 		// Set an environment variable, if it does not exist in the map it will be added.
 		//
-		[[nodiscard]] void SetVariable( const std::string& rKey, const std::filesystem::path& rPath );
+		void SetVariable( const std::string& rKey, const std::filesystem::path& rPath );
 
 	private:
 		void Serialise();

@@ -91,7 +91,7 @@ namespace Saturn {
 		virtual void SetPitch( float pitch ) override;
 
 		// Enable spatialisation
-		virtual void SetSpatialisation( bool value );
+		virtual void SetSpatialisation( bool value ) override;
 
 	public:
 		bool IsLooping() const;

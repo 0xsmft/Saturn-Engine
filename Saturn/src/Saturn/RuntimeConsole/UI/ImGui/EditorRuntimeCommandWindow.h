@@ -45,8 +45,8 @@ namespace Saturn {
 		// ImGuiWindow
 
 		virtual void OnImGuiRender() override;
-		virtual void OnUpdate( Timestep ts ) {}
-		virtual void OnEvent( Event& rEvent ) {}
+		virtual void OnUpdate( Timestep ts ) override {}
+		virtual void OnEvent( Event& rEvent ) override {}
 
 		static inline const char* GetStaticName()
 		{

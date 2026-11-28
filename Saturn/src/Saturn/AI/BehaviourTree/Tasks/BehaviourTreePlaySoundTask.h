@@ -53,8 +53,8 @@ namespace Saturn {
 		virtual void Reset() override;
 
 #if !defined(SAT_DIST)
-		[[nodiscard]] virtual bool IsSpawnableNode() const { return true; }
-		virtual const char* GetTaskName() const { return "Play Sound"; }
+		[[nodiscard]] virtual bool IsSpawnableNode() const override { return true; }
+		virtual const char* GetTaskName() const override { return "Play Sound"; }
 #endif
 
 	private:

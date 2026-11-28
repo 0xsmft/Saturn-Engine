@@ -315,7 +315,6 @@ namespace Saturn {
 
 		const rcChunkyTriMesh* pChunkyTriMesh = rInputGeometry.GetChunkyTriMesh();
 		const auto& vb = rInputGeometry.GetVertexBuffer();
-		const auto& ib = rInputGeometry.GetIndexBuffer();
 
 		// indices count
 		m_AreaFlags = new unsigned char[ pChunkyTriMesh->maxTrisPerChunk ];

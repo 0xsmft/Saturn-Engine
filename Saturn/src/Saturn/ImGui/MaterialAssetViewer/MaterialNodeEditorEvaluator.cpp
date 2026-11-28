@@ -109,6 +109,7 @@ namespace Saturn {
 			
 			switch( currentNode->ExecutionType )
 			{
+                default: break;
 				case NodeExecutionType::ColorPicker:
 				{
 					// Because we are a color picker check to make sure if we are linked to the output node

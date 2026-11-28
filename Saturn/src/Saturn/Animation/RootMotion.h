@@ -96,7 +96,7 @@ namespace Saturn {
 	//
 	// Works out the root motion of one animation from its root bone.
 	//
-	// Everything is worked out in mesh space (the root bone multiplied by the skeleton's transform).
+	// Everything is worked out in mesh space (i.e. root bone multiplied by the skeleton transform).
 	//
 	// For any time in the animation we build a "root motion frame" F(t) from the root bone, made from the
 	// extracted parts of its position and its yaw relative to the start of the animation, so F(0) is identity.
@@ -110,7 +110,7 @@ namespace Saturn {
 	{
 	public:
 		//
-		// @param rSettings          -- what to extract.
+		// @param rSettings          -- settings.
 		// @param rSkeletonTransform -- the transform the root motion bone is local to (the skeleton's transform * its parent bones).
 		// @param rStartPosition, rStartRotation -- the root motion bone (local) at the start of the animation.
 		// @param rEndPosition, rEndRotation     -- the root motion bone (local) at the end of the animation.
@@ -226,7 +226,7 @@ namespace Saturn {
 		}
 
 	private:
-		RootMotionSettings m_Settings;
+        RootMotionSettings m_Settings{};
 
 		glm::mat4 m_SkeletonTransform = glm::mat4( 1.0f );
 		glm::mat4 m_InverseSkeletonTransform = glm::mat4( 1.0f );
@@ -238,6 +238,6 @@ namespace Saturn {
 		glm::vec3 m_StartPosition = glm::vec3( 0.0f );
 		glm::quat m_InverseStartRotation = glm::quat( 1.0f, 0.0f, 0.0f, 0.0f );
 
-		RootMotionTransform m_FullCycle;
+        RootMotionTransform m_FullCycle{};
 	};
 }

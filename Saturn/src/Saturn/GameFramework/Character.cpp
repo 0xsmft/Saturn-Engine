@@ -139,7 +139,6 @@ namespace Saturn {
 
 		if( Input::Get().GetCursorMode() == RubyCursorMode::Locked )
 		{
-			const auto& up = TransformComponent::Up;
 			tc.SetRotation( m_CameraEntity->GetLocalRotationQuat() );
 		}
 	}

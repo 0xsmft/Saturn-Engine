@@ -431,8 +431,8 @@ namespace Saturn {
 			if( isPrefab )
 				ImGui::PushStyleColor( ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4( IM_COL32( 255, 179, 0, 255 ) ) );
 
-			Clicked = ImGui::TreeNodeEx( (void*)entity.Get(), Flags, rTag.c_str() );
-
+			Clicked = ImGui::TreeNodeEx( (void*)entity.Get(), Flags, "%s", rTag.c_str() );
+            
 			if( isPrefab )
 				ImGui::PopStyleColor();
 
@@ -455,7 +455,7 @@ namespace Saturn {
 
 			if( !m_IsReadOnly && ImGui::BeginDragDropSource( ImGuiDragDropFlags_SourceAllowNullID ) )
 			{
-				ImGui::Text( rTag.c_str() );
+				ImGui::Text( "%s", rTag.c_str() );
 
 				const void* pData = entity.Get();
 				ImGui::SetDragDropPayload( "ENTITY_PARENT_SCHPANEL", &pData, sizeof( uintptr_t ), ImGuiCond_Once );
@@ -638,7 +638,7 @@ namespace Saturn {
 
 							ImGui::Columns( 2 );
 							ImGui::SetColumnWidth( 0, 125.0f );
-							ImGui::Text( name.c_str() );
+							ImGui::Text( "%s", name.c_str() );
 							ImGui::NextColumn();
 
 							ImGui::PushMultiItemsWidths( 1, ImGui::CalcItemWidth() );
@@ -650,7 +650,7 @@ namespace Saturn {
 							}
 
 							ImGui::SameLine();
-							ImGui::Text( !entityFromProp ? " <no class set>" : entityFromProp->GetName().c_str() );
+							ImGui::Text( "%s", !entityFromProp ? " <no class set>" : entityFromProp->GetName().c_str() );
 
 							ImGui::PopItemWidth();
 							ImGui::PopStyleVar();
@@ -760,7 +760,6 @@ namespace Saturn {
 
 	void SceneHierarchyPanel::DrawEntityComponents( SharedPtr<Entity> entity )
 	{
-		const bool isPrefab = entity->HasComponent<PrefabComponent>();
 		const auto& id = entity->GetComponent<IdComponent>().ID;
 
 		Auxiliary::Image( m_EditIcon, ImVec2( 24.0f, 24.0f ) );
@@ -1826,8 +1825,6 @@ namespace Saturn {
 			}
 			else
 			{
-				bool open = false;
-
 				modified |= Auxiliary::DrawBoolControl( "Loop", ap.Loop );
 				modified |= Auxiliary::DrawBoolControl( "Mute", ap.Mute );
 				modified |= Auxiliary::DrawBoolControl( "Spatialization", ap.Spatialisation );

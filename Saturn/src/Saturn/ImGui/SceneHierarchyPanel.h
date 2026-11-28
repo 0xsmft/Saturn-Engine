@@ -70,8 +70,8 @@ namespace Saturn {
 		// ImGuiWindow
 	
 		virtual void OnImGuiRender() override;
-		virtual void OnEvent( Event& rEvent ) {}
-		virtual void OnUpdate( Timestep ts ) {}
+		virtual void OnEvent( Event& rEvent ) override {}
+		virtual void OnUpdate( Timestep ts ) override {}
 
 	protected:
 		void DrawComponents( SharedPtr<Entity> entity );

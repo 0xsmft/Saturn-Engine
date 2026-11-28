@@ -129,7 +129,6 @@ namespace Saturn {
 
 		ImGui::BeginHorizontal( "##variablenode" );
 
-		const ImVec2 textSize = ImGui::CalcTextSize( Name.c_str() );
 		ImGui::TextUnformatted( Name.c_str() );
 		ImGui::EndHorizontal();
 

@@ -447,11 +447,13 @@ namespace Saturn {
 
 			pMovementComp->CharacterMovement->Move( worldDisplacement );
 		}
-		else
+		else // Otherwise we can just move it normally.
 		{
 			rTc.Position += displacement;
 		}
 
+        // Must be normalized rotation so that everything is nice and
+        // uniform.
 		rTc.SetRotation( glm::normalize( rotation * rRootMotion.Rotation ) );
 	}
 
@@ -884,21 +886,18 @@ namespace Saturn {
 					{
 						auto mesh = PhysicsDebugMeshes::Get().GetBoxMesh();
 
-						const auto& rComponent = rEntity->GetComponent<BoxColliderComponent>();
 						submitBoxCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 					}
 					else if( auto* pSphereColliderComponent = rEntity->TryGetComponent<SphereColliderComponent>(); pSphereColliderComponent )
 					{
 						auto mesh = PhysicsDebugMeshes::Get().GetSphereMesh();
 
-						const auto& rComponent = rEntity->GetComponent<SphereColliderComponent>();
-						submitSphereCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
+                        submitSphereCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 					}
 					else if( auto* pCapsuleColliderComponent = rEntity->TryGetComponent<CapsuleColliderComponent>(); pCapsuleColliderComponent )
 					{
 						auto mesh = PhysicsDebugMeshes::Get().GetCapsuleMesh();
 
-						const auto& rComponent = rEntity->GetComponent<CapsuleColliderComponent>();
 						submitCapsuleCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 					}
 					else if( rEntity->GetClass() == NavBoundsEntity::StaticClass() )
@@ -917,7 +916,6 @@ namespace Saturn {
 				{
 					auto mesh = PhysicsDebugMeshes::Get().GetBoxMesh();
 
-					const auto& rComponent = rEntity->GetComponent<BoxColliderComponent>();
 					submitBoxCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 				}
 
@@ -927,7 +925,6 @@ namespace Saturn {
 				{
 					auto mesh = PhysicsDebugMeshes::Get().GetSphereMesh();
 
-					const auto& rComponent = rEntity->GetComponent<SphereColliderComponent>();
 					submitSphereCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 				}
 
@@ -937,7 +934,6 @@ namespace Saturn {
 				{
 					auto mesh = PhysicsDebugMeshes::Get().GetCapsuleMesh();
 
-					const auto& rComponent = rEntity->GetComponent<CapsuleColliderComponent>();
 					submitCapsuleCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 				}
 
@@ -1013,8 +1009,6 @@ namespace Saturn {
 			auto behaviourTreeEntites = GetAllEntitiesWith<BehaviourTreeComponent>();
 			for( const auto& rEntity : behaviourTreeEntites )
 			{
-				const BehaviourTreeComponent& rBt = rEntity->GetComponent<BehaviourTreeComponent>();
-				
 				const TransformComponent& rTc = rEntity->GetComponent<TransformComponent>();
 				const glm::vec3 position( rTc.Position.x, rTc.Position.y + 2.5f, rTc.Position.z );
 
@@ -1057,13 +1051,9 @@ namespace Saturn {
 					const auto sk = skMesh->GetSkeletonAsset();
 					if( sk )
 					{
-						const auto& rBonePositions = sk->GetBonePositions();
-						const auto& rBoneNames	   = sk->GetBoneNames();
-
 						const auto& rBoneInfos = sk->GetBoneInfo();
 						for( size_t i = 0; i < rBoneInfos.size(); ++i )
 						{
-							const auto& rCurrent = rBoneInfos[ i ];
 							const auto parentIndex = skMesh->GetSkeletonAsset()->GetParentIndex( ( uint32_t ) i );
 
 							if( parentIndex == ~0u )
@@ -1269,7 +1259,7 @@ namespace Saturn {
 					entt::entity destEntity = enttMap.at( srcRegistry.get<IdComponent>( srcEntity ).ID );
 
 					auto& srcComponent = srcRegistry.get<V>( srcEntity );
-					auto& destComponent = dstRegistry.emplace_or_replace<V>( destEntity, srcComponent );
+					dstRegistry.emplace_or_replace<V>( destEntity, srcComponent );
 				}
 			}
 		}( ), ... );

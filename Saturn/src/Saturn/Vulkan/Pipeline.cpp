@@ -213,6 +213,8 @@ namespace Saturn {
 					ShaderStages[ 1 ].pSpecializationInfo = &m_Specification.SpecializationInfo;
 				}
 			} break;
+                
+            default: break;
 		}
 
 		///// Vertex input state.

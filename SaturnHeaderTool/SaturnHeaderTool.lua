@@ -32,14 +32,20 @@ project "SaturnHeaderTool"
 		"%{IncludeDir.vma}",
 		"%{IncludeDir.JoltPhys}",
 		"%{IncludeDir.Optick}",
-		"../Saturn/vendor/vulkan/include",
+		os.getenv('VULKAN_SDK') .. "/include/vulkan",
+		os.getenv('VULKAN_SDK') .. "/include",
 		"%{IncludeDir.ImGuizmo}",
 		"%{IncludeDir.ImSpinner}",
 		"%{IncludeDir.Filewatch}",
 		"%{IncludeDir.MiniAudio}",
 		"%{IncludeDir.ImguiNodeEditor}",
 		"%{IncludeDir.Tracy}",
-		"%{IncludeDir.KTX_Software}",
+		"%{IncludeDir.Recast}",
+		"%{IncludeDir.freetype}",
+		"%{IncludeDir.MSDF}",
+		"%{IncludeDir.MSDFAG}",
+		"%{IncludeDir.acl}",
+		"%{IncludeDir.rtm}",
 
 		"%{IncludeDir.SharedStorage}"
 	}
@@ -60,12 +66,45 @@ project "SaturnHeaderTool"
 			"SAT_PLATFORM_LINUX"
 		}
 
-	filter "system:Mac"
+	filter "system:macosx"
 		systemversion "latest"
 
 		defines
 		{
 			"SAT_PLATFORM_MACOS"
+		}
+
+		externalincludedirs 
+		{
+			"../Saturn/vendor/spdlog/include",
+			"../Saturn/src",
+			"../Saturn/vendor",
+			"%{IncludeDir.ImGui}",
+			"%{IncludeDir.glm}",
+			"%{IncludeDir.entt}",
+			"%{IncludeDir.assimp}",
+			"%{IncludeDir.glslc}",
+			"%{IncludeDir.shaderc}",
+			"%{IncludeDir.SPIRV_Cross}",
+			"%{IncludeDir.vma}",
+			"%{IncludeDir.JoltPhys}",
+			"%{IncludeDir.Optick}",
+			os.getenv('VULKAN_SDK') .. "/include/vulkan",
+			os.getenv('VULKAN_SDK') .. "/include",
+			"%{IncludeDir.ImGuizmo}",
+			"%{IncludeDir.ImSpinner}",
+			"%{IncludeDir.Filewatch}",
+			"%{IncludeDir.MiniAudio}",
+			"%{IncludeDir.ImguiNodeEditor}",
+			"%{IncludeDir.Tracy}",
+			"%{IncludeDir.Recast}",
+			"%{IncludeDir.freetype}",
+			"%{IncludeDir.MSDF}",
+			"%{IncludeDir.MSDFAG}",
+			"%{IncludeDir.acl}",
+			"%{IncludeDir.rtm}",
+
+			"%{IncludeDir.SharedStorage}"
 		}
 
 	filter "configurations:Debug or configurations:Debug-ASan"

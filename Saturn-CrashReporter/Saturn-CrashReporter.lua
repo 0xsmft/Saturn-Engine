@@ -9,8 +9,15 @@ project "Saturn-CrashReporter"
 	targetdir ("../bin/" .. outputdir .. "/%{prj.name}")
 	objdir ("../bin-int/" .. outputdir .. "/%{prj.name}")
 
-	pchheader "sppch.h"
 	pchsource "../Saturn/src/sppch.cpp"
+
+	filter "action:xcode4"
+   		pchheader "../Saturn/src/sppch.h"
+
+	filter "not action:xcode4"
+		pchheader "sppch.h"
+
+	filter {}
 
 	defines
 	{
@@ -156,7 +163,7 @@ project "Saturn-CrashReporter"
 			runtime "Release"
 			optimize "on"
 
-	filter "system:Mac"
+	filter "system:macosx"
 		systemversion "latest"
 
 		defines
@@ -166,6 +173,76 @@ project "Saturn-CrashReporter"
 
 		files 
 		{
+			"../Saturn/src/Saturn/Entry/Unix/**.cpp",
+		}
+
+		libdirs
+		{
+			"../Saturn/vendor/assimp/bin",
+			os.getenv('VULKAN_SDK') .. "/lib",
+		}
+
+		links 
+		{
+			"vulkan",
+			"assimp",
+			"shaderc_shared",
+
+			"ImGui",
+			"SPIRV-Cross",
+			"yaml-cpp",
+			"Tracy",
+			"zlib",
+			"Recast",
+			"MSDF-Atlas-Gen",
+			"MSDFGen",
+			"Freetype",
+			"JoltPhysics",
+			"NativeFileDialogExtended",
+			"ImTimeline",
+
+			"Saturn-SharedStorage",
+
+			"Cocoa.framework",
+			"CoreFoundation.framework",
+			"IOKit.framework",
+			"CoreVideo.framework",
+			"QuartzCore.framework",
+			"UniformTypeIdentifiers.framework",
+		}
+
+		externalincludedirs
+		{
+			"../Saturn/vendor/spdlog/include",
+			"../Saturn/src",
+			"../Saturn/vendor",
+			"%{IncludeDir.ImGui}",
+			"%{IncludeDir.glm}",
+			"%{IncludeDir.entt}",
+			"%{IncludeDir.assimp}",
+			"%{IncludeDir.glslc}",
+			"%{IncludeDir.shaderc}",
+			"%{IncludeDir.SPIRV_Cross}",
+			"%{IncludeDir.vma}",
+			"%{IncludeDir.JoltPhys}",
+			"%{IncludeDir.Optick}",
+			os.getenv('VULKAN_SDK') .. "/include/vulkan",
+			os.getenv('VULKAN_SDK') .. "/include",
+			"%{IncludeDir.ImGuizmo}",
+			"%{IncludeDir.ImSpinner}",
+			"%{IncludeDir.Filewatch}",
+			"%{IncludeDir.MiniAudio}",
+			"%{IncludeDir.ImguiNodeEditor}",
+			"%{IncludeDir.Tracy}",
+			"%{IncludeDir.KTX_Software}",
+			"%{IncludeDir.Recast}",
+			"%{IncludeDir.freetype}",
+			"%{IncludeDir.MSDF}",
+			"%{IncludeDir.MSDFAG}",
+			"%{IncludeDir.acl}",
+			"%{IncludeDir.rtm}",
+
+			"%{IncludeDir.SharedStorage}"
 		}
 
 		filter "configurations:Debug"

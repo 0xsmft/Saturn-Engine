@@ -271,7 +271,7 @@ project "Saturn-ProjectBrowser"
 
 			xcodebuildsettings
 			{
-				["PRODUCT_BUNDLE_IDENTIFIER"] = 'dev.0xsmft.Saturn',
+				["PRODUCT_BUNDLE_IDENTIFIER"] = 'dev.0xsmft.SaturnProjectBrowser',
 				["CODE_SIGN_STYLE"] = "Automatic",
 				["INFOPLIST_FILE"] = "Dist/macOS/Info.plist",
 				["CODE_SIGN_ENTITLEMENTS"] = "Dist/macOS/Entitlements.plist",

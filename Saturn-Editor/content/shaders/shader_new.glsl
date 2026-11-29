@@ -51,17 +51,19 @@ struct VertexOutput
 
 layout( location = 1 ) out VertexOutput vs_Output;
 
+invariant gl_Position;
+
 void main()
 {
-	mat4 transform = mat4( 
+	mat4 transform = mat4(
 		a_TransformBufferR1.x, a_TransformBufferR2.x, a_TransformBufferR3.x, a_TransformBufferR4.x, 
 		a_TransformBufferR1.y, a_TransformBufferR2.y, a_TransformBufferR3.y, a_TransformBufferR4.y, 
 		a_TransformBufferR1.z, a_TransformBufferR2.z, a_TransformBufferR3.z, a_TransformBufferR4.z, 
 		a_TransformBufferR1.w, a_TransformBufferR2.w, a_TransformBufferR3.w, a_TransformBufferR4.w  );
 
-	vec4 WorldPos = transform * vec4( a_Position, 1.0 );
+	vec4 worldPos = transform * vec4( a_Position, 1.0 );
 
-	vs_Output.Position   = WorldPos.xyz;
+	vs_Output.Position   = worldPos.xyz;
 	vs_Output.TexCoord   = vec2( a_TexCoord.x, 1.0 - a_TexCoord.y );
 	vs_Output.Normal = mat3( transform ) * a_Normal;
 
@@ -79,7 +81,7 @@ void main()
 
 	vs_Output.ViewPosition = vec3( u_Matrices.View * vec4( vs_Output.Position, 1.0 ) );
 
-	gl_Position = u_Matrices.ViewProjection * WorldPos;
+	gl_Position = u_Matrices.ViewProjection * worldPos;
 }
 
 #type fragment

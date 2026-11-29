@@ -33,20 +33,22 @@ layout(push_constant) uniform pc_MeshIndex
     uint Index;
 } u_MeshIndex;
 
-void main() 
+invariant gl_Position;
+
+void main()
 {
 	mat4 skinMatrix = s_AnimationBoneData.Transforms[ ( u_MeshIndex.Index + gl_InstanceIndex ) * 100 + a_BoneIndices.x ] * a_BoneWeights.x;
 	skinMatrix += s_AnimationBoneData.Transforms[ ( u_MeshIndex.Index + gl_InstanceIndex ) * 100 + a_BoneIndices.y ] * a_BoneWeights.y; 
 	skinMatrix += s_AnimationBoneData.Transforms[ ( u_MeshIndex.Index + gl_InstanceIndex ) * 100 + a_BoneIndices.z ] * a_BoneWeights.z;
 	skinMatrix += s_AnimationBoneData.Transforms[ ( u_MeshIndex.Index + gl_InstanceIndex ) * 100 + a_BoneIndices.w ] * a_BoneWeights.w;
 
-	mat4 transform = mat4( 
-		a_TransformBufferR1.x, a_TransformBufferR2.x, a_TransformBufferR3.x, 0.0, 
-		a_TransformBufferR1.y, a_TransformBufferR2.y, a_TransformBufferR3.y, 0.0, 
-		a_TransformBufferR1.z, a_TransformBufferR2.z, a_TransformBufferR3.z, 0.0, 
-		a_TransformBufferR1.w, a_TransformBufferR2.w, a_TransformBufferR3.w, 1.0);
+	mat4 transform = mat4(
+		a_TransformBufferR1.x, a_TransformBufferR2.x, a_TransformBufferR3.x, a_TransformBufferR4.x,
+		a_TransformBufferR1.y, a_TransformBufferR2.y, a_TransformBufferR3.y, a_TransformBufferR4.y,
+		a_TransformBufferR1.z, a_TransformBufferR2.z, a_TransformBufferR3.z, a_TransformBufferR4.z,
+		a_TransformBufferR1.w, a_TransformBufferR2.w, a_TransformBufferR3.w, a_TransformBufferR4.w  );
 
-	vec4 worldPos = transform * skinMatrix * vec4( a_Position, 1.0 );
+	vec4 WorldPos = transform * skinMatrix * vec4( a_Position, 1.0 );
 
-	gl_Position = u_Matrices.ViewProjection * worldPos;
+	gl_Position = u_Matrices.ViewProjection * WorldPos;
 }

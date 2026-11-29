@@ -64,6 +64,8 @@ struct VertexOutput
 
 layout( location = 1 ) out VertexOutput vs_Output;
 
+invariant gl_Position;
+
 void main()
 {
 	// Index of the current mesh + instance index * MAX BONES + Indices.x/y/z

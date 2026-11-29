@@ -18,13 +18,17 @@ layout(set = 0, binding = 0) uniform Matrices
 	mat4 ViewProjection;
 } u_Matrices;
 
-void main() 
-{
-	mat4 transform = mat4( 
-		a_TransformBufferR1.x, a_TransformBufferR2.x, a_TransformBufferR3.x, 0.0, 
-		a_TransformBufferR1.y, a_TransformBufferR2.y, a_TransformBufferR3.y, 0.0, 
-		a_TransformBufferR1.z, a_TransformBufferR2.z, a_TransformBufferR3.z, 0.0, 
-		a_TransformBufferR1.w, a_TransformBufferR2.w, a_TransformBufferR3.w, 1.0);
+invariant gl_Position;
 
-	gl_Position = u_Matrices.ViewProjection * transform * vec4( a_Position, 1.0 );
+void main()
+{
+	mat4 transform = mat4(
+		a_TransformBufferR1.x, a_TransformBufferR2.x, a_TransformBufferR3.x, a_TransformBufferR4.x,
+		a_TransformBufferR1.y, a_TransformBufferR2.y, a_TransformBufferR3.y, a_TransformBufferR4.y,
+		a_TransformBufferR1.z, a_TransformBufferR2.z, a_TransformBufferR3.z, a_TransformBufferR4.z,
+		a_TransformBufferR1.w, a_TransformBufferR2.w, a_TransformBufferR3.w, a_TransformBufferR4.w  );
+
+	vec4 worldPos = transform * vec4( a_Position, 1.0 );
+
+	gl_Position = u_Matrices.ViewProjection * worldPos;
 }

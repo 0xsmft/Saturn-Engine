@@ -36,11 +36,23 @@
 
 namespace Saturn {
 
+    //
+    // JobProgress
+    //
+    // A JobProgress class is a helper class that is
+    // used to track the progress of a job.
+    //
+    // It is only used for the Editor, e.g.
+    // when building the asset bundle,
+    // a job progress is created to display
+    // the percentage of work done and the
+    // current status.
+    //
 	class JobProgress : public RefTarget
 	{
 	public:
 		JobProgress() = default;
-		~JobProgress() = default;
+		virtual ~JobProgress() = default;
 
 		float GetProgress() const { return m_Progress.load(); }
 		const std::string& GetStatus() const { return m_Status; }

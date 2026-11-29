@@ -75,6 +75,16 @@ namespace Saturn {
 
 	class JobProgress;
 
+    //
+    // AssetBundle
+    //
+    // The AssetBundle is a raw binary compressed collection of all
+    // of the Project's assets.
+    //
+    // The compression and Pak file structure was based from:
+    //
+    // https://simoncoenen.com/blog/programming/PakFiles
+    //
 	class AssetBundle
 	{
 	public:

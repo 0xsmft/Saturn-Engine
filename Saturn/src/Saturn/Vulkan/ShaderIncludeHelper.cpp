@@ -162,9 +162,9 @@ namespace Saturn {
 		std::replace( wPath.begin(), wPath.end(), '/', '\\' );
 		rIncludePath = wPath;
 #else
-        // This done in a separate block to stop
+        // This is done in a separate block to stop
         // the compiler from bitching abt the
-        // unsed varible.
+        // unused variable.
         m_IncludeDirectories.emplace_back( rPath );
 #endif
 	}

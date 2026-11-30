@@ -199,9 +199,23 @@ namespace Saturn {
 		// Uniform buffers
 		for( auto& [binding, ub] : m_DescriptorSetTemplate.UniformBuffers )
 		{
-			m_DescriptorSetTemplate.WriteDescriptorSets[ binding ].dstSet = m_DescriptorSets[ frame ];
+			// Each UBO in the UBO set may have different data written to it
+			// than it had the previous frame.
+			// So, in order to fix this we must make sure we the correct WDS
+			// for the buffer.
+			//
+			// Without this we would only be using the same UBO dstBuffer from
+			// (normally) frame 0.
+			//
+			auto& rWds = m_DescriptorSetTemplate.WriteDescriptorSets[ binding ];
+			if( const auto itr = m_UniformBuffers.find( binding ); itr != m_UniformBuffers.end() && itr->second[ frame ] )
+			{
+				rWds.pBufferInfo = &itr->second[ frame ]->GetBufferInfo();
+			}
 
-			pendingWds.push_back( m_DescriptorSetTemplate.WriteDescriptorSets[ binding ] );
+			rWds.dstSet = m_DescriptorSets[ frame ];
+
+			pendingWds.push_back( rWds );
 		}
 
 		// SB buffers

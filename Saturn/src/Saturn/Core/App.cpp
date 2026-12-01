@@ -389,6 +389,40 @@ namespace Saturn {
 		return path;
 	}
 
+	std::filesystem::path Application::GetUserDocumentsFolder() const
+	{
+		std::filesystem::path path{};
+
+#if defined(SAT_PLATFORM_WINDOWS)
+		PWSTR nativePath = 0;
+		::SHGetKnownFolderPath( FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, &nativePath );
+
+		path = std::filesystem::path( nativePath ) / L"Saturn";
+
+		::CoTaskMemFree( nativePath );
+#elif defined(SAT_PLATFORM_LINUX)
+		// I know this is not correct but oh well...
+		const char* pHomeDir = std::getenv( "HOME" );
+		if( !pHomeDir )
+		{
+			pHomeDir = std::getenv( "XDG_CONFIG_HOME" );
+		}
+
+		path = pHomeDir;
+
+		path /= ".config";
+		path /= "Saturn";
+#elif defined(SAT_PLATFORM_MACOS)
+		path = Auxiliary::MacOS::GetUserDocumentsPath();
+		path /= "Saturn";
+#endif
+
+		if( !std::filesystem::exists( path ) )
+			std::filesystem::create_directories( path );
+
+		return path;
+	}
+
 	void Application::SuspendMainThreadCV()
 	{
 		if( std::this_thread::get_id() == m_MainThreadID )

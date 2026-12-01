@@ -96,4 +96,23 @@ namespace Saturn::Auxiliary {
 		return appDataPath;
 	}
 
+	const std::filesystem::path MacOS::GetUserDocumentsPath() 
+	{
+		std::filesystem::path docPath;
+
+		@autoreleasepool 
+		{
+			NSArray* pPaths = NSSearchPathForDirectoriesInDomains(
+				NSDocumentDirectory,
+				NSUserDomainMask,
+				YES
+			);
+
+			NSString* pNSDocsPath = [pPaths firstObject];
+			docPath = [pNSDocsPath fileSystemRepresentation];
+		}
+
+		return docPath;
+	}
+
 }

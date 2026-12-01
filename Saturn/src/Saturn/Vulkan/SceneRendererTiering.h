@@ -36,7 +36,9 @@ namespace Saturn {
 		Low,
 		Medium,
 		High,
-		Ultra
+		Ultra,
+
+		MaxValue = Ultra
 	};
 
 	//
@@ -48,6 +50,7 @@ namespace Saturn {
 		bool VSync = true;
 		bool WindowFullscreen = true;
 		bool AntiAliasing = true;
+
 		TierOptions ShadowQuailty = TierOptions::Ultra;
 		TierOptions AOQuailty = TierOptions::Ultra;
 	};

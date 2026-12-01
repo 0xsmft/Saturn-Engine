@@ -35,6 +35,7 @@ namespace Saturn::Auxiliary {
 		static void ShowErrorDialogBox( const std::string& rText, const std::string& rTitle );
 
 		static const std::filesystem::path GetAppDataPath();
+		static const std::filesystem::path GetUserDocumentsPath();
 	};
 
 }

@@ -40,6 +40,10 @@
 
 #include "Saturn/Core/UUID.h"
 
+// Placed out of order so because GameSavedDataLocations
+// needs Application.
+#include "GameSavedDataLocations.h"
+
 #include <string>
 #include <filesystem>
 
@@ -216,6 +220,12 @@ namespace Saturn {
 		void SetAssetBundleBuildTime( uint64_t buildTime ) { m_AssetBundleBuildTime = buildTime; }
 #endif
 
+		//////////////////////////////////////////////////////////////////////////
+		// Saved Data
+
+		GameSavedDataLocation GetSavedDataLocation() const { return m_SavedDataLocation; }
+		void SetSavedDataLocation( GameSavedDataLocation location ) { m_SavedDataLocation = location; }
+
 	public:
 		//////////////////////////////////////////////////////////////////////////
 		// Premake, Building & Preparation for Distribution (Used in Editor)
@@ -248,7 +258,7 @@ namespace Saturn {
 		uint64_t m_MininumCompressedThresholdInAB = 512llu;
 		OnlineSystemAPIType m_OnlineAPIType = OnlineSystemAPIType::Null;
 
-		// TODO: This makes sense to be in the project, however, should be suited to be in the OnlineSystem.
+		// TODO: This makes sense to be in the project, however, more suited to be in the OnlineSystem.
 		//		 Fine for now, or forever...
 		uint32_t m_OnlineAppID = 0u;
 		
@@ -257,6 +267,9 @@ namespace Saturn {
 		float m_AutoSaveInterval = 300.0f;
 		bool m_EnableAutoSaves = false;
 #endif
+
+		// Where should we save data while playing (in Dist).
+		GameSavedDataLocation m_SavedDataLocation = GameSavedDataLocation::SavedDirectory;
 
 		// Project version set by the developer.
 		std::string m_DeveloperProjectVersion;

@@ -77,6 +77,7 @@ namespace Saturn {
 			out << YAML::Key << "AutoSaveInterval" << YAML::Value << rProject->GetAutoSaveInterval();
 			out << YAML::Key << "DeveloperVersion" << YAML::Value << rProject->GetDeveloperVersion();
 #endif
+			out << YAML::Key << "GameSavedLocation" << YAML::Value << ( uint16_t ) rProject->GetSavedDataLocation();
 
 			out << YAML::Key << "Online" << YAML::Value;
 			out << YAML::BeginMap;
@@ -186,6 +187,19 @@ namespace Saturn {
 		newProject->SetAutoSaveInterval( project[ "AutoSavesInterval" ].as<float>( 300.0f ) );
 		newProject->SetDeveloperVersion( project[ "DeveloperVersion" ].as<std::string>( std::string() ) );
 #endif
+
+		{
+			const auto rawValue = project[ "GameSavedLocation" ].as<uint16_t>( 0 );
+
+			if( rawValue > ( std::underlying_type_t<GameSavedDataLocation> )GameSavedDataLocation::MaxValue )
+			{
+				SAT_CORE_WARN( "[ProjectSerialiser]: Value {0} for GameSavedDataLocation is too high! Max value is {1}", rawValue, ( std::underlying_type_t<GameSavedDataLocation> )GameSavedDataLocation::MaxValue );
+			}
+			else
+			{
+				newProject->SetSavedDataLocation( ( GameSavedDataLocation ) rawValue );
+			}
+		}
 
 		const auto online = project[ "Online" ];
 		if( online )

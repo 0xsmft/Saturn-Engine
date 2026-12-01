@@ -1993,6 +1993,61 @@ namespace Saturn {
 			}
 
 			ImGui::PushFont( boldFont );
+			ImGui::Text( "Saved Data (Distribution)" );
+			ImGui::Separator();
+			ImGui::PopFont();
+
+			{
+				ImGui::BeginHorizontal( "##prjsvdhz" );
+				ImGui::Text( "Saved Data Location" );
+
+				if( ImGui::BeginItemTooltip() )
+				{
+					ImGui::Text( "Where should player's saved data be stored." );
+					ImGui::EndTooltip();
+				}
+
+				ImGui::Spring();
+
+				std::string_view locDisplayName = Auxiliary::SavedDataLocationToString( ActiveProject->GetSavedDataLocation() );
+
+				Auxiliary::DisabledFlag onlineSystemDisabledIf( m_RequestRuntime );
+
+				const auto& rStyle = ImGui::GetStyle();
+				const float comboWidth = glm::max(
+					200.0f,
+					ImGui::CalcTextSize( locDisplayName.data() ).x +
+					rStyle.FramePadding.x * 2.0f +
+					ImGui::GetFrameHeight() );
+
+				ImGui::SetNextItemWidth( comboWidth );
+				if( ImGui::BeginCombo( "##svdloc", locDisplayName.data() ) )
+				{
+					using U = std::underlying_type_t<GameSavedDataLocation>;
+
+					for( U i = U( 0 ); i < ( U )GameSavedDataLocation::MaxValueForLooping; ++i )
+					{
+						const bool selected = ( ActiveProject->GetSavedDataLocation() == ( GameSavedDataLocation ) i );
+
+						if( ImGui::Selectable( Auxiliary::SavedDataLocationToString( ( GameSavedDataLocation ) i ).data(), selected ) )
+						{
+							if( !selected )
+							{
+								shouldSaveProject = true;
+								ActiveProject->SetSavedDataLocation( ( GameSavedDataLocation ) i );
+							}
+						}
+					}
+
+					ImGui::EndCombo();
+				}
+
+				onlineSystemDisabledIf.Pop();
+
+				ImGui::EndHorizontal();
+			}
+
+			ImGui::PushFont( boldFont );
 			ImGui::Text( "Action Bindings" );
 			ImGui::Separator();
 			ImGui::PopFont();

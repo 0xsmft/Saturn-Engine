@@ -94,7 +94,7 @@ namespace Saturn {
 		void SetPositionRotationScale( const glm::vec3& rPosition, const glm::vec3& rRotation, const glm::vec3& rScale )
 		{
 			Position = rPosition;
-			SetRotation( Rotation );
+			SetRotation( rRotation );
 			Scale = rScale;
 		}
 
@@ -102,7 +102,7 @@ namespace Saturn {
 		void SetPositionRotationScale( const glm::vec3& rPosition, const glm::quat& rRotation, const glm::vec3& rScale )
 		{
 			Position = rPosition;
-			SetRotation( Rotation );
+			SetRotation( rRotation );
 			Scale = rScale;
 		}
 

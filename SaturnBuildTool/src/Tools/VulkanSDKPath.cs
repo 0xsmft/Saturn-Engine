@@ -6,6 +6,8 @@ namespace SaturnBuildTool
     {
         public static string FindVulkanSDKPath() 
         {
+            // We have to do this bullshit because the Vulkan devs are too
+            // indecisive to pick a fucking environment variable name.
             string binPath = Environment.GetEnvironmentVariable( "VULKAN_SDK_PATH" );
             if( binPath == null )
             {

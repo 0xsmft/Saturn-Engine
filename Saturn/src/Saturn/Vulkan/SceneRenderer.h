@@ -48,10 +48,11 @@
 
 #include "Pipeline.h"
 
-constexpr uint32_t SHADOW_CASCADE_COUNT = 4u;
 constexpr size_t MAX_POINT_LIGHTS = 32llu;
 
 namespace Saturn {
+
+	constexpr uint32_t kHighestNumberOfShadowCascades = 4u;
 
 	struct DrawCommand
 	{
@@ -314,7 +315,7 @@ namespace Saturn {
 		//////////////////////////////////////////////////////////////////////////
 	
 		Timer GeometryPassTimer;
-		Timer ShadowMapTimers[SHADOW_CASCADE_COUNT];
+		Timer ShadowMapTimers[ kHighestNumberOfShadowCascades ];
 		Timer AtmosphereTimer;
 		Timer AtmosphereVCTimer;
 		Timer PreDepthTimer;
@@ -351,7 +352,15 @@ namespace Saturn {
 		float CascadeSplitLambda = 0.92f;
 		float CascadeFarPlaneOffset = 100.0f;
 		float CascadeNearPlaneOffset = -150.0f;
-		
+
+		// Stored as a float because it makes
+		// doing maths easier.
+		// Value is based from the tiering options.
+		float ShadowMapSize = 0.0f;
+
+		// Value is based from the tiering options.
+		size_t ShadowCascadeCount = 0llu;
+
 		std::vector< ShadowCascade > ShadowCascades;
 
 		// PreDepth + Light culling
@@ -687,6 +696,22 @@ namespace Saturn {
 		Ref< Shader > CloudShadowShader;
 	};
 
+	//
+	// Data for the Shadow Map Pass
+	// based on the tiering settings.
+	//
+	// Only used when creating the shadow
+	// map pass.
+	//
+	struct ShadowPassCreationInformation
+	{
+		// Max size: 4096.0f
+		float ShadowMapSize = 0.0f;
+
+		// Max cascades: 4
+		size_t NumberOfCascades = 0llu;
+	};
+
 	struct SceneRendererSpecification
 	{
 		// If these are left zero, the SceneRenderer will 
@@ -884,6 +909,7 @@ namespace Saturn {
 		void SendBoneDataToMap( Ref<SkeletalMesh> mesh, const StaticMeshKey& rKey, const std::vector<glm::mat4>& rBoneTransforms );
 
 		Ref<TextureCube> CreateDymanicSky();
+
 	private:
 		/*const*/ SceneRendererSpecification m_Specification;
 

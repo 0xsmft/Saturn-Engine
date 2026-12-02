@@ -64,9 +64,47 @@
 // SMAA
 #include "Embedded/SMAA_SearchTex.embed"
 
-constexpr auto kShadowMapSize = 4096.0f;
-
 namespace Saturn {
+
+	//////////////////////////////////////////////////////////////////////////
+	
+	static ShadowPassCreationInformation GetShadowMapQuality( TierOptions tier ) 
+	{
+		ShadowPassCreationInformation info{};
+
+		switch( tier )
+		{
+			case TierOptions::Off:
+				break;
+
+			case TierOptions::Low:
+			{
+				info.NumberOfCascades = 2llu;
+				info.ShadowMapSize = 2048.0f;
+			} break;
+
+			case TierOptions::Medium:
+			{
+				info.NumberOfCascades = 3llu;
+				info.ShadowMapSize = 2048.0f;
+			} break;
+			
+			default:
+			case TierOptions::High:
+			{
+				info.NumberOfCascades = 4llu;
+				info.ShadowMapSize = 2048.0f;
+			} break;
+
+			case TierOptions::Ultra: 
+			{
+				info.NumberOfCascades = 4llu;
+				info.ShadowMapSize = 4096.0f;
+			} break;
+		}
+
+		return info;
+	}
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -341,10 +379,16 @@ namespace Saturn {
 
 	void SceneRenderer::InitDirShadowMap()
 	{
-		m_RendererData.ShadowCascades.resize( SHADOW_CASCADE_COUNT );
-		m_RendererData.DirShadowMapPasses.resize( SHADOW_CASCADE_COUNT );
-		m_RendererData.DirShadowMapPipelines.resize( SHADOW_CASCADE_COUNT );
-		m_RendererData.DirShadowMapDynamicPipelines.resize( SHADOW_CASCADE_COUNT );
+		{
+			const ShadowPassCreationInformation creationInfo = GetShadowMapQuality( m_Specification.Tiering.ShadowQuailty );
+			m_RendererData.ShadowCascadeCount = creationInfo.NumberOfCascades;
+			m_RendererData.ShadowMapSize = creationInfo.ShadowMapSize;
+		}
+
+		m_RendererData.ShadowCascades.resize( m_RendererData.ShadowCascadeCount );
+		m_RendererData.DirShadowMapPasses.resize( m_RendererData.ShadowCascadeCount );
+		m_RendererData.DirShadowMapPipelines.resize( m_RendererData.ShadowCascadeCount );
+		m_RendererData.DirShadowMapDynamicPipelines.resize( m_RendererData.ShadowCascadeCount );
 
 		if( !m_RendererData.DirShadowMapShader )
 		{
@@ -382,20 +426,27 @@ namespace Saturn {
 		PipelineSpec.FrontFace = VK_FRONT_FACE_CLOCKWISE;
 
 		// Layered image
-		Ref<Image2D> shadowImage = Ref<Image2D>::Create( ImageFormat::DEPTH32F, ( uint32_t ) kShadowMapSize, ( uint32_t ) kShadowMapSize, 4, 1 );
+		Ref<Image2D> shadowImage = Ref<Image2D>::Create( 
+			ImageFormat::DEPTH32F, 
+			( uint32_t ) m_RendererData.ShadowMapSize,
+			( uint32_t ) m_RendererData.ShadowMapSize,
+			( uint32_t ) m_RendererData.ShadowCascadeCount, // Array levels
+			1u // Mip count
+		);
+
 		shadowImage->SetDebugName( "Layered shadow image" );
 
 		FramebufferSpecification FBSpec = {};
-		FBSpec.Width = ( uint32_t ) kShadowMapSize;
-		FBSpec.Height = ( uint32_t ) kShadowMapSize;
-		FBSpec.ArrayLevels = SHADOW_CASCADE_COUNT;
+		FBSpec.Width = ( uint32_t ) m_RendererData.ShadowMapSize;
+		FBSpec.Height = ( uint32_t ) m_RendererData.ShadowMapSize;
+		FBSpec.ArrayLevels = ( uint32_t ) m_RendererData.ShadowCascadeCount;
 		FBSpec.ExistingImages[ 0 ] = shadowImage;
 
 		PassSpecification PassSpec = {};
 		PassSpec.Name = "Dir Shadow Map";
 		PassSpec.Attachments = { ImageFormat::Depth };
 
-		for( size_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
 			m_RendererData.DirShadowMapPasses[ i ] = Ref<Pass>::Create( PassSpec );
 
@@ -420,7 +471,7 @@ namespace Saturn {
 
 		PassSpec.Name = "Dir Shadow Map-Dynamic";
 		PassSpec.Attachments = { ImageFormat::Depth };
-		for( size_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
 			PipelineSpec.RenderPass = m_RendererData.DirShadowMapPasses[ i ];
 			m_RendererData.DirShadowMapDynamicPipelines[ i ] = Ref< Pipeline >::Create( PipelineSpec );
@@ -2008,7 +2059,7 @@ namespace Saturn {
 	{
 		const auto& viewProjection = m_RendererData.CurrentCamera.pCamera->ProjectionMatrix() * m_RendererData.CurrentCamera.ViewMatrix;
 
-		float cascadeSplits[ SHADOW_CASCADE_COUNT ];
+		std::vector<float> cascadeSplits( m_RendererData.ShadowCascadeCount );
 
 		constexpr float kNearClip = 0.1F;
 		constexpr float kFarClip = 1000.0F;
@@ -2022,20 +2073,20 @@ namespace Saturn {
 
 		// Calculate split depths based on view camera frustum
 		// Based on method presented in https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch10.html
-		for( uint32_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( uint32_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
-			const float p = ( i + 1 ) / static_cast< float >( SHADOW_CASCADE_COUNT );
+			const float p = ( i + 1 ) / static_cast< float >( m_RendererData.ShadowCascadeCount );
 			const float log = kMinZ * std::pow( kRatio, p );
 			const float uniform = kMinZ + kRange * p;
 			const float d = m_RendererData.CascadeSplitLambda * ( log - uniform ) + uniform;
 			cascadeSplits[ i ] = ( d - kNearClip ) / kClipRange;
 		}
 
-		cascadeSplits[ 3 ] = 0.3f;
+		cascadeSplits[ m_RendererData.ShadowCascadeCount - 1 ] = 0.3f;
 
 		// Calculate orthographic projection matrix for each cascade
 		float lastSplitDist = 0.0;
-		for( uint32_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( uint32_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
 			float splitDist = cascadeSplits[ i ];
 
@@ -2092,7 +2143,7 @@ namespace Saturn {
 
 			// Offset to texel space to avoid shimmering (from https://stackoverflow.com/questions/33499053/cascaded-shadow-map-shimmering)
 			glm::mat4 shadowMatrix = lightOrthoMatrix * lightViewMatrix;
-			float ShadowMapResolution = kShadowMapSize;
+			float ShadowMapResolution = m_RendererData.ShadowMapSize;
 			glm::vec4 shadowOrigin = ( shadowMatrix * glm::vec4( 0.0f, 0.0f, 0.0f, 1.0f ) ) * ShadowMapResolution * 0.5f;
 			glm::vec4 roundedOrigin = glm::round( shadowOrigin );
 			glm::vec4 roundOffset = roundedOrigin - shadowOrigin;
@@ -2230,7 +2281,7 @@ namespace Saturn {
 
 			if( m_RendererData.EnableShadows )
 			{
-				for( uint32_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+				for( uint32_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 				{
 					shadowPassTime += m_RendererData.ShadowMapTimers[ i ].ElapsedMilliseconds();
 				}
@@ -2387,12 +2438,12 @@ namespace Saturn {
 				Auxiliary::DrawFloatControl( "Cascade Far Plane", m_RendererData.CascadeFarPlaneOffset, 0.1f, -10000.0f, true, 175.0f );
 
 				static int index = 0;
-				auto framebuffer = m_RendererData.ShadowCascades[ index ].Framebuffer->GetDepthAttachmentResource();
+				const auto depthImage = m_RendererData.ShadowCascades[ index ].Framebuffer->GetDepthAttachmentResource();
 
 				const float size = ImGui::GetContentRegionAvail().x;
-				ImGui::SliderInt( "##cascade_dt", &index, 0, 3 );
+				ImGui::SliderInt( "##cascade_dt", &index, 0, static_cast< int >( m_RendererData.ShadowCascadeCount - 1llu ) );
 
-				Auxiliary::Image( framebuffer, ( uint32_t ) index, { size, size }, { 0, 1 }, { 1, 0 } );
+				Auxiliary::Image( depthImage, ( uint32_t ) index, { size, size }, { 0, 1 }, { 1, 0 } );
 
 				Auxiliary::EndTreeNode();
 			}
@@ -2881,7 +2932,7 @@ namespace Saturn {
 
 		if( m_RendererData.EnableShadows )
 		{
-			for( int i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+			for( int i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 			{
 				u_ShadowData.CascadeSplits[ i ] = m_RendererData.ShadowCascades[ i ].SplitDepth;
 				u_LightData.LightMatrix[ i ] = m_RendererData.ShadowCascades[ i ].ViewProjection;
@@ -2953,7 +3004,10 @@ namespace Saturn {
 		if( !m_RendererData.EnableShadows )
 			return;
 
-		const VkExtent2D Extent = { ( uint32_t ) kShadowMapSize, ( uint32_t ) kShadowMapSize };
+		const VkExtent2D Extent = { 
+			( uint32_t ) m_RendererData.ShadowMapSize, 
+			( uint32_t ) m_RendererData.ShadowMapSize };
+
 		const VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
 
@@ -2968,8 +3022,8 @@ namespace Saturn {
 		VkViewport Viewport = {};
 		Viewport.x = 0;
 		Viewport.y = 0;
-		Viewport.width = kShadowMapSize;
-		Viewport.height = kShadowMapSize;
+		Viewport.width = m_RendererData.ShadowMapSize;
+		Viewport.height = m_RendererData.ShadowMapSize;
 		Viewport.minDepth = 0.0f;
 		Viewport.maxDepth = 1.0f;
 
@@ -2982,7 +3036,7 @@ namespace Saturn {
 		// u_LightData
 		UBLightData u_LightData{};
 
-		for( size_t i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
 			u_LightData.LightMatrix[ i ] = m_RendererData.ShadowCascades[ i ].ViewProjection;
 		}
@@ -2991,7 +3045,7 @@ namespace Saturn {
 
 		m_RendererData.DirShadowMapDynamicMaterialSet2->Update( {} );
 
-		for( auto i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( auto i = 0; i < m_RendererData.ShadowCascadeCount; ++i )
 		{
 			m_RendererData.ShadowMapTimers[ i ].Reset();
 
@@ -5250,7 +5304,7 @@ namespace Saturn {
 
 		BloomTextures.fill( {} );
 
-		for( int i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < ShadowCascadeCount; ++i )
 			ShadowCascades[ i ].Framebuffer = nullptr;
 
 		JumpFloodOddFB = nullptr;
@@ -5260,7 +5314,7 @@ namespace Saturn {
 		ShadowCascades.clear();
 
 		// Render Passes
-		for( int i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < ShadowCascadeCount; ++i )
 			DirShadowMapPasses[ i ]->Terminate();
 
 		GeometryPass->Terminate();
@@ -5291,7 +5345,7 @@ namespace Saturn {
 		// Pipelines
 		SceneCompositePipeline = nullptr;
 
-		for( int i = 0; i < SHADOW_CASCADE_COUNT; ++i )
+		for( size_t i = 0; i < ShadowCascadeCount; ++i )
 			DirShadowMapPipelines[ i ] = nullptr;
 
 		StaticMeshPipeline      = nullptr;

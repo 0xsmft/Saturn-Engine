@@ -71,19 +71,13 @@ namespace Saturn {
 	//////////////////////////////////////////////////////////////////////////
 
 	SceneRenderer::SceneRenderer( /*const*/ SceneRendererSpecification& rSpec )
-		: m_Flags( rSpec.Flags ), m_AOTechnique( rSpec.AOTechnique )
+		: m_Specification( rSpec )
 	{
-		if( rSpec.Width != 0 || rSpec.Height != 0 )
-		{
-			m_RendererData.Width = rSpec.Width;
-			m_RendererData.Height = rSpec.Height;
-		}
-
 		Init();
 
-		if( rSpec.TargetScene )
+		if( m_Specification.TargetScene )
 		{
-			SetCurrentScene( rSpec.TargetScene.Get() );
+			SetCurrentScene( m_Specification.TargetScene.Get() );
 		}
 	}
 
@@ -96,11 +90,27 @@ namespace Saturn {
 
 	void SceneRenderer::Init()
 	{
-		if( m_RendererData.Width == 0 && m_RendererData.Height == 0 )
+		SAT_CORE_ASSERT( !( m_Specification.Width == 0 && m_Specification.Height != 0 ), "[SceneRenderer]: If one size parameter is equal to zero then BOTH must be zero as well." );
+		SAT_CORE_ASSERT( !( m_Specification.Width != 0 && m_Specification.Height == 0 ), "[SceneRenderer]: If one size parameter is equal to zero then BOTH must be zero as well." );
+
+		if( m_Specification.Width == 0 || m_Specification.Height == 0 )
 		{
 			m_RendererData.Width = Application::Get()->GetWindow()->GetWidth();
 			m_RendererData.Height = Application::Get()->GetWindow()->GetHeight();
 		}
+		else
+		{
+			m_RendererData.Width = m_Specification.Width;
+			m_RendererData.Height = m_Specification.Height;
+		}
+
+		// If this happens then we are royally
+		// fucked.
+		SAT_CORE_VERIFY( m_RendererData.Width != 0, "[SceneRenderer]: Width cannot be zero at this stage!" );
+		SAT_CORE_VERIFY( m_RendererData.Height != 0, "[SceneRenderer]: Height cannot be zero at this stage!" );
+
+		m_ColourBlindMode = m_Specification.ColourBlindMode;
+		m_AOTechnique = m_Specification.AOTechnique;
 
 		//////////////////////////////////////////////////////////////////////////
 		// Geometry 
@@ -873,7 +883,7 @@ namespace Saturn {
 		}
 
 		// Init new resources now so they are ready for the next frame!
-		switch( m_AOTechnique )
+		switch( GetAOTechnique() )
 		{
 			default:
 			case AOTechnique::None:
@@ -2572,11 +2582,11 @@ namespace Saturn {
 		{
 			const glm::mat4 submeshTransform = transform * submeshes[ i ].Transform;
 
-            // See comment below... TEMP
+			// See comment below... TEMP
 			//const AABB submeshAABB = submeshes[ i ].BoundingBox;
-            
-            // See comment below... TEMP
-            //const AABB transformedAABB = TransformAABB( submeshAABB, submeshTransform );
+			
+			// See comment below... TEMP
+			//const AABB transformedAABB = TransformAABB( submeshAABB, submeshTransform );
 
 			// TODO: Need to work out why the fuck the AABB is fucked for Skeletal Meshes.
 			if( /*m_RendererData.CurrentCamera.pCamera->CameraFrustumIntersectsAABB( transformedAABB )*/ true )
@@ -4884,7 +4894,7 @@ namespace Saturn {
 
 	bool SceneRenderer::HasFlag( SceneRendererFlags flag ) const
 	{
-		return ( m_Flags & flag ) != 0;
+		return ( m_Specification.Flags & flag ) != 0;
 	}
 
 	Ref<Renderer2D> SceneRenderer::GetRenderer2D() const

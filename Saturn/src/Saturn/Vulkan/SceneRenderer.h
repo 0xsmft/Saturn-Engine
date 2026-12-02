@@ -202,7 +202,7 @@ namespace std {
 
 namespace Saturn {
 
-	// Must match the GridData uniform block in Grid.glsl (std140).
+	// Must match the GridData uniform block in Grid.
 	struct UBGridData
 	{
 		glm::mat4 ViewProjection;
@@ -689,12 +689,28 @@ namespace Saturn {
 
 	struct SceneRendererSpecification
 	{
-		// If these are left zero, the SceneRenderer will change these to match
-		// the current window's size.
+		// If these are left zero, the SceneRenderer will 
+		// change it's internal size (stored in the RendererData)
+		// these to match the current window's size.
 		uint32_t Width = 0, Height = 0;
 
-		AOTechnique AOTechnique = AOTechnique::SSAO;
+		// Tiering options
+		SceneRendererTiering Tiering{};
+
+		// AO technique to be used.
+		// technique may be changed after scene
+		// renderer creation.
+		AOTechnique AOTechnique = AOTechnique::GTAO;
+		
+		// Flags, these cannot be changed after
+		// scene renderer creation.
 		SceneRendererFlags Flags = SceneRendererFlag_NoFlags;
+		
+		// Colour blind mode.
+		// Can be changed after creation.
+		ColourBlindMode ColourBlindMode = ColourBlindMode::None;
+
+		// The scene that we'll render.
 		Ref<Scene> TargetScene = nullptr;
 	};
 
@@ -764,6 +780,9 @@ namespace Saturn {
 
 		uint32_t Width() const { return m_RendererData.Width; }
 		uint32_t Height() const { return m_RendererData.Height; }
+
+		const SceneRendererSpecification& GetSpecification() const { return m_Specification; }
+		const SceneRendererSpecification& GetSpecification() { return m_Specification; }
 
 		Ref<Renderer2D> GetRenderer2D() const;
 		Ref<AluraRenderer> GetAluraRenderer() const;
@@ -866,8 +885,13 @@ namespace Saturn {
 
 		Ref<TextureCube> CreateDymanicSky();
 	private:
-		SceneRendererFlags m_Flags;
-		AOTechnique m_AOTechnique = AOTechnique::SSAO;
+		/*const*/ SceneRendererSpecification m_Specification;
+
+		// Although these values are stored in
+		// m_Specification, the specification
+		// is meant to represent the original values
+		// that this scene renderer was created with.
+		AOTechnique m_AOTechnique = AOTechnique::GTAO;
 		ColourBlindMode m_ColourBlindMode = ColourBlindMode::None;
 
 		RendererData m_RendererData{};

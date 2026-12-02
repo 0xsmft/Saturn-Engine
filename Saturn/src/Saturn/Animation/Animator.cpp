@@ -45,7 +45,7 @@ namespace Saturn {
 	//
 	class SingleBoneWriter : public acl::track_writer
 	{
-        SAT_DISABLE_COPY( SingleBoneWriter );
+		SAT_DISABLE_COPY( SingleBoneWriter );
 	public:
 		SingleBoneWriter( AnimatorLocalTransfrom* pTransform ) : m_pTransform( pTransform ) {}
 
@@ -196,7 +196,7 @@ namespace Saturn {
 	void Animator::InitialiseRootMotion()
 	{
 		m_RootMotionEnabled = false;
-		m_RootMotionBone = 0;
+		m_RootMotionBoneIndex = 0;
 
 		if( !m_SingleAnimationAsset || !m_SingleAnimationAsset->IsUsingRootMotion() || !m_SkeletalMesh || !m_Context.is_initialized() )
 			return;
@@ -215,7 +215,7 @@ namespace Saturn {
 		if( boneCount == 0 || boneCount > SK_MAX_BONES )
 			return;
 
-		m_RootMotionBone = FindRootMotionBone( rParents, boneCount );
+		m_RootMotionBoneIndex = FindRootMotionBone( rParents, boneCount );
 
 		// Root motion has to be worked out in the entity's local space, 
 		// which is how the mesh gets rendered:
@@ -227,7 +227,7 @@ namespace Saturn {
 		SamplePose( 0.0f, startPose );
 
 		std::vector<uint32_t> parentChain;
-		for( uint64_t parent = rParents[ m_RootMotionBone ]; parent < boneCount && parentChain.size() < boneCount; parent = rParents[ parent ] )
+		for( uint64_t parent = rParents[ m_RootMotionBoneIndex ]; parent < boneCount && parentChain.size() < boneCount; parent = rParents[ parent ] )
 			parentChain.push_back( ( uint32_t ) parent );
 
 		// NOTE: The renderer applies each submesh's node transform on top of the skin, 
@@ -250,15 +250,15 @@ namespace Saturn {
 				* glm::scale( glm::mat4( 1.0f ), rLocal.Scale );
 		}
 
-		const AnimatorLocalTransfrom& rStart = startPose.LocalTransforms[ m_RootMotionBone ];
-		const AnimatorLocalTransfrom end = SampleBone( m_RootMotionBone, 1.0f );
+		const AnimatorLocalTransfrom& rStart = startPose.LocalTransforms[ m_RootMotionBoneIndex ];
+		const AnimatorLocalTransfrom end = SampleBone( m_RootMotionBoneIndex, 1.0f );
 
 		m_RootMotion.Initialise( rSettings, parentTransform, rStart.Position, rStart.Rotation, end.Position, end.Rotation );
 		m_RootMotionEnabled = true;
 
 #if !defined(SAT_DIST)
 		SAT_CORE_INFO( "[Animator]: Root motion: Anim: '{0}' will use bone '{1}' as the root bone",
-			m_SingleAnimationAsset->Name, skeleton->GetBoneName( m_RootMotionBone ) );
+			m_SingleAnimationAsset->Name, skeleton->GetBoneName( m_RootMotionBoneIndex ) );
 #endif
 	}
 
@@ -325,14 +325,14 @@ namespace Saturn {
 
 	void Animator::ExtractRootMotion( float previousTime, uint32_t loopCount )
 	{
-		AnimatorLocalTransfrom& rRoot = m_pOutPose->LocalTransforms[ m_RootMotionBone ];
+		AnimatorLocalTransfrom& rRoot = m_pOutPose->LocalTransforms[ m_RootMotionBoneIndex ];
 		const RootMotionTransform current = m_RootMotion.CalculateFrame( rRoot.Position, rRoot.Rotation );
 
 		RootMotionTransform delta;
 		if( previousTime != m_AnimationTime || loopCount > 0 )
 		{
 			// NB: This seeks the context, that is fine because the pose has already been decompressed for this tick.
-			const AnimatorLocalTransfrom previousRoot = SampleBone( m_RootMotionBone, previousTime );
+			const AnimatorLocalTransfrom previousRoot = SampleBone( m_RootMotionBoneIndex, previousTime );
 			const RootMotionTransform previous = m_RootMotion.CalculateFrame( previousRoot.Position, previousRoot.Rotation );
 
 			delta = m_RootMotion.CalculateDelta( previous, current, loopCount );

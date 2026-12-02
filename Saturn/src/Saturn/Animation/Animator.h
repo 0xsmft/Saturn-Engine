@@ -131,10 +131,14 @@ namespace Saturn {
 		[[nodiscard]] bool IsUsingRootMotion() const { return m_RootMotionEnabled; }
 
 		//
-		// The bone that root motion is taken from. This is the skeleton's root, unless the root does not move in this
-		// animation and only has one child (e.g. an "Armature" node above the hips), then it's the first bone down that chain that does.
+		// The bone that root motion is taken from. 
+		// This is the skeleton's root, unless the 
+		// root does not move in this
+		// animation and only has one child 
+		// (e.g. an "Armature" node above the hips), 
+		// then it's the first bone down that chain that does.
 		//
-		[[nodiscard]] uint32_t GetRootMotionBone() const { return m_RootMotionBone; }
+		[[nodiscard]] uint32_t GetRootMotionBone() const { return m_RootMotionBoneIndex; }
 
 		//
 		// The root motion that has been extracted but not yet applied, in mesh (entity local) space.
@@ -147,8 +151,8 @@ namespace Saturn {
 		RootMotionTransform ConsumeRootMotion();
 
 		//
-		// When true (default) the scene applies root motion to the entity every frame.
-		// Turn it off if you want to call ConsumeRootMotion and move the entity yourself.
+		// When true the scene applies root motion to the entity every frame.
+		// Turn it off if you want to call ConsumeRootMotion and move the entity manually.
 		//
 		void SetAutoApplyRootMotion( bool value ) { m_AutoApplyRootMotion = value; }
 		[[nodiscard]] bool ShouldAutoApplyRootMotion() const { return m_AutoApplyRootMotion; }
@@ -184,9 +188,9 @@ namespace Saturn {
 
 		// Root motion for the animation that is currently playing.
 		RootMotionExtractor m_RootMotion;
-		bool m_RootMotionEnabled = false;
-		uint32_t m_RootMotionBone = 0;
+		uint32_t m_RootMotionBoneIndex = 0u;
 		RootMotionTransform m_PendingRootMotion;
+		bool m_RootMotionEnabled = false;
 		bool m_AutoApplyRootMotion = true;
 
 	private:

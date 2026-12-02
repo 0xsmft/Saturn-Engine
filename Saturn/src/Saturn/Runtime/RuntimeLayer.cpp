@@ -67,6 +67,8 @@ namespace Saturn {
 
 		VirtualFS::Get().MountBase( Project::GetActiveConfig().Name, Project::GetActiveProject()->GetRootDir() );
 
+		Application::Get()->GetWindow()->ChangeTitle( Project::GetActiveConfig().Name );
+
 		// Load built in resource manager.
 		m_BuiltinResourceManager = Ref<BuiltinResourceManager>::Create();
 

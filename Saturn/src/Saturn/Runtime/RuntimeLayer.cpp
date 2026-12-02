@@ -55,6 +55,8 @@
 
 #include "Saturn/PackagedResources/BuiltinResourceManager.h"
 
+#include "Saturn/Serialisation/YAML/SceneRendererTieringSerialiser.h"
+
 namespace Saturn {
 
 	RuntimeLayer::RuntimeLayer()
@@ -82,9 +84,17 @@ namespace Saturn {
 		// "Load" the Game Module
 		m_GameModule = std::make_unique<class GameModule>();
 
+		// Try load the tiering settings.
+		const auto tieringOpt = SceneRendererTieringSerialiser::Deserialise();
+		if( tieringOpt.has_value() )
+		{
+			m_UserTieringOptions = *tieringOpt;
+		}
+
 		SceneRendererSpecification spec{
 			.Width = Application::Get()->GetWindow()->GetWidth(),
 			.Height = Application::Get()->GetWindow()->GetHeight(),
+			.Tiering = m_UserTieringOptions,
 			.AOTechnique = AOTechnique::GTAO,
 			.Flags = SceneRendererFlag_MasterInstance | SceneRendererFlag_SwapchainTarget,
 			.TargetScene = m_RuntimeScene };

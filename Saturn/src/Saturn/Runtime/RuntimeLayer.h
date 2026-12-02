@@ -71,6 +71,7 @@ namespace Saturn {
 		Ref<SceneRenderer> m_SceneRenderer;
 		Ref<OnlineAPI> m_OnlineAPI;
 		Ref<class BuiltinResourceManager> m_BuiltinResourceManager;
+		SceneRendererTiering m_UserTieringOptions{};
 
 		PhysicsFoundation m_PhysicsFoundation;
 		AssetManager m_AssetManager;

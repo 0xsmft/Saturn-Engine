@@ -34,7 +34,6 @@
 
 #include "Layer.h"
 #include "Input.h"
-#include "EngineSettings.h"
 
 #include "SingletonStorage.h"
 

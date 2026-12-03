@@ -34,7 +34,6 @@
 #include "Saturn/Core/VirtualFS.h"
 #include "Saturn/Core/Ruby/RubyWindow.h"
 
-#include "Saturn/Serialisation/YAML/SceneSerialiser.h"
 #include "Saturn/Serialisation/AssetBundle.h"
 
 #include "Saturn/GameFramework/Core/GameModule.h"
@@ -137,6 +136,8 @@ namespace Saturn {
 
 	void RuntimeLayer::OnDetach()
 	{
+		SceneRendererTieringSerialiser::Serialise( m_UserTieringOptions );
+
 		if( g_AluraCanvas ) 
 		{
 			delete g_AluraCanvas;

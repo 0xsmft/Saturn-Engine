@@ -2911,8 +2911,8 @@ namespace Saturn {
 
 		UBPointLights u_Lights = {};
 
-		u_Lights.nbLights = ( uint32_t ) m_pScene->m_Lights.PointLights.size();
-		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), m_pScene->m_Lights.GetPointLightSize() );
+		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), MAX_POINT_LIGHTS );
+		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), sizeof( PointLight ) * u_Lights.nbLights );
 
 		UBSceneData u_SceneData = {};
 		UBShadowData u_ShadowData = {};
@@ -2948,7 +2948,9 @@ namespace Saturn {
 		m_RendererData.UniformBufferSet->Get( 0, 12, frame )->UploadData( &u_DebugData, sizeof( u_DebugData ) );
 		
 		// Alignment is 16 bytes
-		m_RendererData.UniformBufferSet->Get( 0, 13, frame )->UploadData( &u_Lights, 16ull + sizeof( u_Lights ) * u_Lights.nbLights );
+		m_RendererData.UniformBufferSet->Get( 0, 13, frame )->UploadData( 
+			&u_Lights, 
+			offsetof( UBPointLights, Lights ) + sizeof( PointLight ) * u_Lights.nbLights );
 
 		for( auto&& [key, Cmd] : m_DrawList )
 		{
@@ -3573,11 +3575,10 @@ namespace Saturn {
 
 		u_ScreenData.FullResolution = { m_RendererData.Width, m_RendererData.Height };
 
-		u_Lights.nbLights = ( uint32_t ) m_pScene->m_Lights.PointLights.size();
+		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), MAX_POINT_LIGHTS );
+		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), sizeof( PointLight )* u_Lights.nbLights );
 
-		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), m_pScene->m_Lights.GetPointLightSize() );
-
-		m_RendererData.LightCullingMaterial->UploadDataToUB( 0, &u_Lights, 16ull + sizeof( PointLight ) * u_Lights.nbLights );
+		m_RendererData.LightCullingMaterial->UploadDataToUB( 0, &u_Lights, offsetof( UBPointLights, Lights ) + sizeof( PointLight ) * u_Lights.nbLights );
 		m_RendererData.LightCullingMaterial->UploadDataToUB( 3, &u_ScreenData, sizeof( u_ScreenData ) );
 		m_RendererData.LightCullingMaterial->UploadDataToUB( 4, &u_Matrices, sizeof( u_Matrices ) );
 

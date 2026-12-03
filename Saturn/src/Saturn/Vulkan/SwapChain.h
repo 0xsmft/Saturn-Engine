@@ -36,7 +36,7 @@ namespace Saturn {
 
 	class Image2D;
 
-	class Swapchain : public RefTarget
+	class Swapchain
 	{
 		SAT_DISABLE_COPY( Swapchain );
 	public:
@@ -65,7 +65,6 @@ namespace Saturn {
 
 	private:
 		VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
-		VkSemaphore m_PresentSemaphore = VK_NULL_HANDLE;
 		VkExtent2D m_Extent{};
 
 		std::vector< VkFence > m_Fences;

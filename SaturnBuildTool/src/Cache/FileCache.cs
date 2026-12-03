@@ -64,6 +64,9 @@ namespace SaturnBuildTool.Cache
 
         private readonly HashSet<string> VisitedFiles = new HashSet<string>( StringComparer.OrdinalIgnoreCase );
 
+        // Result of HasFileBeenModified for each file, kept for the duration of the build.
+        private readonly Dictionary<string, bool> ModifiedIncludeMemo = new Dictionary<string, bool>( StringComparer.OrdinalIgnoreCase );
+
         public FileCache()
         {
         }
@@ -74,8 +77,11 @@ namespace SaturnBuildTool.Cache
                 return;
 
             // Prevent processing the same file multiple times.
-            if( !VisitedFiles.Add( filePath ) )
-                return;
+            lock( VisitedFiles )
+            {
+                if( !VisitedFiles.Add( filePath ) )
+                    return;
+            }
 
             if( !File.Exists( filePath ) )
                 return;
@@ -103,11 +109,56 @@ namespace SaturnBuildTool.Cache
 
         private string ComputeHash( string filepath )
         {
-            FileStream stream = File.OpenRead( filepath );
-            SHA256 sha = SHA256.Create();
-            byte[] hash = sha.ComputeHash( stream );
+            using( FileStream stream = File.OpenRead( filepath ) )
+            using( SHA256 sha = SHA256.Create() )
+            {
+                byte[] hash = sha.ComputeHash( stream );
 
-            return BitConverter.ToString( hash ).Replace( "-", string.Empty );
+                return BitConverter.ToString( hash ).Replace( "-", string.Empty );
+            }
+        }
+
+        public void Invalidate( string filePath )
+        {
+            PendingFilesToCache.TryRemove( filePath, out _ );
+            ResidentFilesInCache.TryRemove( filePath, out _ );
+        }
+
+        public bool HasFileOrIncludesBeenModified( string path )
+        {
+            return HasFileOrIncludesBeenModified( path, new HashSet<string>( StringComparer.OrdinalIgnoreCase ) );
+        }
+
+        private bool HasFileOrIncludesBeenModified( string path, HashSet<string> visiting )
+        {
+            if( ModifiedIncludeMemo.TryGetValue( path, out bool memo ) )
+                return memo;
+
+            // Skip the file if it's already being checked further up the stack.
+            if( !visiting.Add( path ) )
+                return false;
+
+            bool modified = HasFileBeenModified( path );
+
+            if( !modified && ResidentFilesInCache.TryGetValue( path, out var cacheTime ) )
+            {
+                foreach( string inc in cacheTime.ImmediatesIncludes )
+                {
+                    if( !IsCppFile( inc ) || !File.Exists( inc ) )
+                        continue;
+
+                    if( HasFileOrIncludesBeenModified( inc, visiting ) )
+                    {
+                        modified = true;
+                        break;
+                    }
+                }
+            }
+
+            visiting.Remove( path );
+            ModifiedIncludeMemo[ path ] = modified;
+
+            return modified;
         }
 
         public bool IsCppFile( string Filepath )
@@ -130,6 +181,16 @@ namespace SaturnBuildTool.Cache
         {
             PendingFilesToCache.Clear();
             ResidentFilesInCache.Clear();
+        }
+
+        public void OnCodeGenerated()
+        {
+            lock( VisitedFiles )
+            {
+                VisitedFiles.Clear();
+            }
+
+            ModifiedIncludeMemo.Clear();
         }
 
         public bool HasFileBeenModified( string path )
@@ -321,6 +382,31 @@ namespace SaturnBuildTool.Cache
             reader.Close();
             fs.Close();
 
+            if( Shared.CurrentBuildTarget != null )
+            {
+                var staleEntries = new List<string>();
+
+                foreach( var kv in fc.ResidentFilesInCache )
+                {
+                    foreach( string inc in kv.Value.ImmediatesIncludes )
+                    {
+                        if( !Path.IsPathRooted( inc ) && CppIncludes.TryResolve( inc, kv.Key ) != null )
+                        {
+                            staleEntries.Add( kv.Key );
+                            break;
+                        }
+                    }
+                }
+
+                if( staleEntries.Count > 0 )
+                {
+                    Console.WriteLine( $"{staleEntries.Count} Removing stale entry from FileCache" );
+
+                    foreach( string key in staleEntries )
+                        fc.ResidentFilesInCache.TryRemove( key, out _ );
+                }
+            }
+
             return fc;
         }
 
@@ -333,9 +419,11 @@ namespace SaturnBuildTool.Cache
             {
                 if( ResidentFilesInCache.ContainsKey( file ) )
                 {
-                    if( HasFileBeenModified( file ) )
+                    // Also check the headers it includes,
+                    // editing a header must rebuild every file that includes it.
+                    if( HasFileOrIncludesBeenModified( file ) )
                     {
-                        Console.WriteLine( $"{file} has been modified!" );
+                        Console.WriteLine( $"{file} (or a header it includes) has been modified!" );
 
                         Shared.TaskCache.RemoveTask( file );
                         result.Add( file );

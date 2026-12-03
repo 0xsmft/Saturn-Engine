@@ -152,6 +152,21 @@ namespace SaturnBuildTool
                     {
                         // Always use the release build on Dist
                         HeaderToolExePath = Path.Combine( SaturnDir, "bin", $"{Shared.Platform.GetOutputFolderName( ConfigKind.Release )}", "SaturnHeaderTool", $"SaturnHeaderTool{Shared.Platform.ExecutableExtension}" );
+
+                        // This shouldn't really be here but sometimes
+                        // I'm too lazy to build the header tool
+                        // on the correct config.
+                        // So, if we do not have a release/dist header tool
+                        // we'll fall back to the debug build.
+                        if( !File.Exists( HeaderToolExePath ) )
+                        {
+                            string debugHeaderTool = Path.Combine( SaturnDir, "bin", $"{Shared.Platform.GetOutputFolderName( ConfigKind.Debug )}", "SaturnHeaderTool", $"SaturnHeaderTool{Shared.Platform.ExecutableExtension}" );
+                            if( File.Exists( debugHeaderTool ) )
+                            {
+                                Console.WriteLine( $"Release header tool not found, using the Debug header tool: {debugHeaderTool}" );
+                                HeaderToolExePath = debugHeaderTool;
+                            }
+                        }
                     }
                     break;
             }

@@ -297,15 +297,18 @@ namespace SaturnBuildTool
         private void CompileSingeFileUnchecked( CompileSettings compileSettings, BuildModule buildModule, ToolchainBase toolchain, string file )
         {
             int exitCode = toolchain.Compile( file, compileSettings );
-            Shared.FileCache.CacheFile( file );
 
             if( exitCode != 0 )
             {
+                Shared.FileCache.Invalidate( file );
+
                 Interlocked.Increment( ref NumTasksFailed );
                 Console.WriteLine( $"SBT: ERR: UNABLE TO COMPILE FILE: CL {file}" );
             }
             else
             {
+                Shared.FileCache.CacheFile( file );
+
                 buildModule.ShouldLink = true;
             }
         }
@@ -528,15 +531,13 @@ namespace SaturnBuildTool
                         // Compile module PCH first
                         if( buildModule.ModuleRules.PCH.Valid() ) 
                         {
-                            bool modified = Shared.FileCache.HasFileBeenModified( buildModule.ModuleRules.PCH.SourceFile );
+                            bool modified = Shared.FileCache.HasFileOrIncludesBeenModified( buildModule.ModuleRules.PCH.SourceFile );
                             if( modified || Action == ActionType.Rebuild )
                             {
                                 // Compile PCH with PCH settings.
                                 CompileSingeFileUnchecked( buildModule.PCHCompileSettings, buildModule, toolchain, buildModule.ModuleRules.PCH.SourceFile );
 
                                 files.Remove( buildModule.ModuleRules.PCH.SourceFile );
-
-                                Shared.FileCache.CacheFile( buildModule.ModuleRules.PCH.SourceFile );
                             }
                         }
 
@@ -730,6 +731,8 @@ namespace SaturnBuildTool
                 ExitCode = ApplicationExitStatus.Failure;
                 return;
             }
+
+            Shared.FileCache.OnCodeGenerated();
 
             // ~Pre build.
             CleanupFromLastHotReload();

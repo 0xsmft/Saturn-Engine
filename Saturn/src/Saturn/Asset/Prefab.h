@@ -57,6 +57,8 @@ namespace Saturn {
 		// Convert an entity into a prefab
 		void InitPrefab( const SharedPtr<Entity> srcEntity );
 		
+		// Convert prefab into entity. Internal function! Only to be called
+		// via the scene.
 		SharedPtr<Entity> InstantiatePrefab( Ref<Scene> SceneToSpawnIn );
 
 		Ref<Scene> GetScene() { return m_Scene; }

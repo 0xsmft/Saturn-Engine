@@ -1159,6 +1159,33 @@ namespace Saturn {
 		return entity;
 	}
 
+	SharedPtr<Entity> Scene::CreateEntityDeferred( Passkey<Prefab> pk, CreateEntityParameters& rParams )
+	{
+		VariableGuard<Scene*> sceneGuard( g_ActiveScene, this );
+
+		if( !rParams.pClass->IsChildOfOrIs( Entity::StaticClass() ) || rParams.pClass == nullptr )
+			return nullptr;
+
+		SharedPtr<Entity> entity( dynamic_cast< Entity* >( ClassMetadataHandler::Get().CreateClassObject( rParams.pClass ) ) );
+		entity->SetName( rParams.Tag );
+		entity->GetComponent<IdComponent>().ID = rParams.ID;
+
+		if( rParams.Parent )
+		{
+			entity->SetParent( rParams.Parent->GetUUID() );
+			rParams.Parent->AddChild( entity->GetUUID() );
+		}
+
+		auto& tc = entity->GetComponent<TransformComponent>();
+		tc.Position = rParams.Position;
+		tc.SetRotation( rParams.Rotation );
+		tc.Scale = rParams.Scale;
+
+		m_EntityIDMap[ entity->GetHandle() ] = entity;
+
+		return entity;
+	}
+
 	SharedPtr<Entity> Scene::FindEntityByTag( const std::string& tag ) const
 	{
 		for( auto&& [handle, entity] : m_EntityIDMap )

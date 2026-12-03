@@ -129,7 +129,7 @@ namespace Saturn {
 		CreateEntityParameters params{};
 		params.pClass = ( SClass* ) m_Entity->GetClass();
 
-		SharedPtr<Entity> result = SceneToSpawnIn->CreateEntity( params );
+		SharedPtr<Entity> result = SceneToSpawnIn->CreateEntityDeferred( Passkey<Prefab>(), params );
 		auto& pc = result->AddComponent<PrefabComponent>();
 		pc.AssetID = ID;
 		pc.EntityIDInPrefab = m_Entity->GetUUID();
@@ -149,6 +149,8 @@ namespace Saturn {
 
 			child->SetParent( result->GetComponent<IdComponent>().ID );
 		}
+
+		result->BeginPlay();
 
 		return result;
 	}

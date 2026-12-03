@@ -149,16 +149,34 @@ namespace Saturn {
 		Scene( SceneType type = SceneType::Editor );
 		virtual ~Scene();
 		
+		//
 		// Spawn an entity, this is the most basic function for spawning an Entity
+		//
+		// This will call BeginPlay() once the entity is created.
+		//
 		[[nodiscard]] SharedPtr<Entity> CreateEntity( const std::string& name = "" );
 
+		//
 		// Spawn an entity, with custom parameters
+		//
+		// This will call BeginPlay() once the entity is created.
+		//
 		[[nodiscard]] SharedPtr<Entity> CreateEntity( CreateEntityParameters& rParams );
 
+		//
 		// Spawn an entity with a set ID, name and a class name, only really used by serialisation.
+		//
+		// This will call BeginPlay() once the entity is created.
+		//
 		[[nodiscard]] SharedPtr<Entity> CreateEntityWithIDScript( UUID uuid, const std::string& name = "", const std::string& rScriptName = "", bool externalData = true );
 
-		// Create class from SClass, providing a name for it.
+		//
+		// Create an entity via an SClass (that is based from an Entity), providing a name for it.
+		// 
+		// If Ty is not based from an Entity the static assertion will fail.
+		// 
+		// This will call BeginPlay() once the entity is created.
+		//
 		template<typename Ty>
 		[[nodiscard]] SharedPtr<Ty> CreateEntityFromClass( const std::string& rEntityName = "" )
 		{
@@ -173,6 +191,13 @@ namespace Saturn {
 
 			return entity;
 		}
+
+		//
+		// Internal use only! For use when instantiating a prefab.
+		// 
+		// This does NOT call BeginPlay() after creation.
+		//
+		[[nodiscard]] SharedPtr<Entity> CreateEntityDeferred( Passkey<Prefab> pk, CreateEntityParameters& rParams );
 
 	public:
 		void OnRenderEditor( Camera* pCamera, const glm::mat4& rViewMartix, Ref<SceneRenderer> sceneRenderer, Timestep ts );

@@ -131,15 +131,13 @@ namespace Saturn {
 			{
 				pPhysMovement->Rotate( glm::quat( rRotatonEuler ) );
 			}
-			else
-			{
-				GetComponent<TransformComponent>().Position = rRotatonEuler;
-			}
 		}
-		else
-		{
-			GetComponent<TransformComponent>().SetRotation( rRotatonEuler );
-		}
+
+		// Always set the rotation because the controller from Jolt will only write
+		// the position.
+		// Although this may change because we do support rotated controllers upon creation
+		// we do not support rotating that controller once it has been created.
+		GetComponent<TransformComponent>().SetRotation( rRotatonEuler );
 	}
 
 	void Entity::SetName( const std::string& rName )

@@ -144,7 +144,7 @@ namespace Saturn {
 		}
 #elif defined(SAT_PLATFORM_LINUX)
 		// Open XCB connection.
-		SAT_CORE_ASSERT( TryOpenConnection() );
+		SAT_CORE_VERIFY( TryOpenConnection(), "Failed to open XCB connection!" );
 
 		const xcb_setup_t* pSetup = xcb_get_setup( m_pConnection );
 		xcb_screen_iterator_t iter = xcb_setup_roots_iterator( pSetup );

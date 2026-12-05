@@ -64,7 +64,7 @@ namespace SaturnBuildTool
 
             foreach( string rpath in LinkSettings.RTLibraryPaths )
             {
-                Args.Add( string.Format( " -Wl,-rpath,{0}", rpath ) );
+                Args.Add( string.Format( " \"-Wl,-rpath,{0}\"", rpath ) );
             }
 
             switch( Shared.ProjectInfo.TargetArchitectureKind )

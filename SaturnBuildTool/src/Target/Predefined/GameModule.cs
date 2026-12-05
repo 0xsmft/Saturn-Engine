@@ -103,7 +103,10 @@ namespace SaturnBuildTool
                             "xcb-randr", 
                             "pthread", 
                             "Xrandr", 
-                            "xcb-keysyms" } );
+                            "xcb-keysyms",
+                            "xcb-cursor",
+                            "xkbcommon",
+                            "xkbcommon-x11" } );
                     } break;
 
                 case PlatformType.MacApple:
@@ -205,14 +208,18 @@ namespace SaturnBuildTool
 
                 case PlatformType.Linux:
                     {
-                        if( Shared.ProjectInfo.CurrentConfigKind != ConfigKind.Dist )
+                        // For NativeFileDialogExtended.
+                        Tools.PkgConfig.FindPackageLibs( "gtk+-3.0" )
+                            .Split( ' ' )
+                            .Where( s => s.StartsWith( "-l" ) )
+                            .Select( s => s.Substring( 2 ) )
+                            .ToList()
+                            .ForEach( lib => Links.Add( lib ) );
+
+                        // for std::stacktrace, which we use in Dist.
+                        if( Shared.ProjectInfo.CurrentConfigKind == ConfigKind.Dist )
                         {
-                            Tools.PkgConfig.FindPackageLibs( "gtk+-3.0" )
-                                .Split( ' ' )
-                                .Where( s => s.StartsWith( "-l" ) )
-                                .Select( s => s.Substring( 2 ) )
-                                .ToList()
-                                .ForEach( lib => Links.Add( lib ) );
+                            Links.Add( "stdc++exp" );
                         }
                     } goto case PlatformType.MacApple;
 

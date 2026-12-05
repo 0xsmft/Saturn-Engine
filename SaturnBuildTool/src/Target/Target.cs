@@ -65,7 +65,7 @@ namespace SaturnBuildTool
                 RTLibraryPaths.Add( "/usr/lib" );
                 RTLibraryPaths.Add( "/usr/local/lib" );
                 RTLibraryPaths.Add( "/lib" );
-                RTLibraryPaths.Add( "'$ORIGIN'" );
+                RTLibraryPaths.Add( "$ORIGIN" );
 
                 string saturnDir = Shared.ProjectInfo.SaturnDir;
                 RTLibraryPaths.Add( Path.Combine( saturnDir, "Saturn/vendor/assimp/bin" ) );

@@ -3500,7 +3500,9 @@ namespace Saturn {
 		SAT_PF_EVENT();
 
 		Ref<Pass> pass = VulkanContext::Get()->GetDefaultPass();
-		const uint32_t frame = Renderer::Get()->GetCurrentFrame();
+
+		// Must be the swapchain image we acquired this frame (the same one the renderer will present).
+		const uint32_t imageIndex = Renderer::Get()->GetImageIndex();
 
 		// On Retina displays the swapchain is larger than the scene, 
 		// which is sized in window points.
@@ -3508,7 +3510,7 @@ namespace Saturn {
 		const VkCommandBuffer CommandBuffer = m_RendererData.CommandBuffer;
 
 		// Begin scene composite pass.
-		pass->BeginPass( CommandBuffer, VulkanContext::Get()->GetSwapchain().GetFramebuffers()[ frame ], Extent );
+		pass->BeginPass( CommandBuffer, VulkanContext::Get()->GetSwapchain().GetFramebuffers()[ imageIndex ], Extent );
 
 		VkViewport Viewport = {};
 		Viewport.x = 0;

@@ -42,7 +42,7 @@ constexpr auto SAT_PI = glm::pi<float>();
 namespace Saturn {
 
 	SceneCamera::SceneCamera( const float fov, const float width, const float height )
-		: Camera( fov, width, width, 0.1f, 1000.0f )
+		: Camera( fov, width, height, 0.1f, 1000.0f )
 	{
 		m_Yaw = 3.0f * ( float ) SAT_PI / 4.0f;
 		m_Pitch = SAT_PI / 4.0f;

@@ -68,6 +68,7 @@ namespace Saturn {
 		{
 			m_Projection = glm::perspectiveFov( glm::radians( Fov ), Width, Height, NearPlane, FarPlane ); 
 		
+			m_Fov = Fov;
 			m_ViewportWidth = ( uint32_t ) Width;
 			m_ViewportHeight = ( uint32_t ) Height;
 			m_NearPlane = NearPlane;

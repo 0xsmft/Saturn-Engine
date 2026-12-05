@@ -722,7 +722,7 @@ namespace Saturn {
 			}
 
 			if( m_pWorkingData )
-				std::free( m_pWorkingData );
+				delete[] static_cast< uint32_t* >( m_pWorkingData );
 
 			m_pWorkingData = pTextureData;
 

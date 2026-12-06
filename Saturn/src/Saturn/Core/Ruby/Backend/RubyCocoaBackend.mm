@@ -942,6 +942,12 @@ namespace Saturn {
 			};
 
 			case RubyStyle::BorderlessFullscreen:
+			{
+				// NSWindowStyleMaskResizable must be here,
+				// otherwise the window will not be able to enter fullscreen.
+				return NSWindowStyleMaskBorderless | NSWindowStyleMaskResizable;
+			};
+
 			case RubyStyle::BorderlessNoResize:
 			{
 				return NSWindowStyleMaskBorderless;
@@ -988,8 +994,13 @@ namespace Saturn {
 
 			[ m_pData->m_pView postInit ];
 
-			if( m_WindowSpecification.Style == RubyStyle::BorderlessFullscreen ) 
+			if( m_WindowSpecification.Style == RubyStyle::BorderlessFullscreen )
+			{
+				// Centre the window so that leaving fullscreen doesn't leave it stuck in the bottom-left corner.
+				[ m_pData->m_pWindow center ];
+
 				PresentWindow( RubyWindowShowCmd::Fullscreen );
+			}
 			else if( m_WindowSpecification.ShowNow )
 				PresentWindow();
 		}
@@ -1119,8 +1130,14 @@ namespace Saturn {
 
 			case RubyWindowShowCmd::Fullscreen:
 			{
+				// Per Apple's own documentation: 
+				// https://developer.apple.com/library/archive/documentation/General/Conceptual/MOSXAppProgrammingGuide/FullScreenApp/FullScreenApp.html
+				[ m_pData->m_pWindow setCollectionBehavior:[ m_pData->m_pWindow collectionBehavior ] | NSWindowCollectionBehaviorFullScreenPrimary ];
+
 				[ m_pData->m_pWindow makeKeyAndOrderFront:nil ];
-				[ m_pData->m_pWindow toggleFullScreen:nil ];
+
+				if( !( [ m_pData->m_pWindow styleMask ] & NSWindowStyleMaskFullScreen ) )
+					[ m_pData->m_pWindow toggleFullScreen:nil ];
 			} break;
 		}
 	}

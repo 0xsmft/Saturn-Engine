@@ -49,12 +49,23 @@ namespace Saturn {
 		virtual ~Image2D();
 
 		void SetDebugName( const std::string& rName ) const;
-
 		void Resize( uint32_t Width, uint32_t Height );
 
 		Buffer CopyToBuffer();
 		Buffer CopyToBufferPixel( int x, int y );
 
+		void TransitionImageLayout( VkCommandBuffer CommandBuffer, VkImageLayout OldLayout, VkImageLayout NewLayout, VkPipelineStageFlags DstStage, VkPipelineStageFlags SrcStage );
+
+		void TransitionImageLayout( VkCommandBuffer CommandBuffer, VkImageLayout NewLayout );
+
+		//
+		// Clear an image.
+		// 
+		// If no command buffer is specified then it creates a single time command buffer.
+		//
+		void ClearImage( VkCommandBuffer CommandBuffer = nullptr, const glm::vec4& rColor = glm::zero<glm::vec4>() );
+
+	public:
 		VkDescriptorImageInfo& GetDescriptorInfo() { return m_DescriptorImageInfo; }
 		const VkDescriptorImageInfo& GetDescriptorInfo() const { return m_DescriptorImageInfo; }
 
@@ -63,15 +74,11 @@ namespace Saturn {
 		VkSampler GetSampler() const { return m_Sampler; }
 		VkDeviceMemory GetMemory() const { return m_Memory; }
 
-		ImageFormat GetImageFormat() const { return m_Format; }
-		ImageTiling GetTiling() const { return m_Tiling; }
-
-		void TransitionImageLayout( VkCommandBuffer CommandBuffer, VkImageLayout OldLayout, VkImageLayout NewLayout, VkPipelineStageFlags DstStage, VkPipelineStageFlags SrcStage );
-
-		void TransitionImageLayout( VkCommandBuffer CommandBuffer, VkImageLayout NewLayout );
-
 		uint32_t GetWidth() const { return m_Width; }
 		uint32_t GetHeight() const { return m_Height; }
+
+		ImageFormat GetImageFormat() const { return m_Format; }
+		ImageTiling GetTiling() const { return m_Tiling; }
 
 	private:
 		void Create();

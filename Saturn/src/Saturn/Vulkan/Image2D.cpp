@@ -505,4 +505,21 @@ namespace Saturn {
 		m_DescriptorImageInfo.imageLayout = NewLayout;
 	}
 
+	void Image2D::ClearImage( VkCommandBuffer CommandBuffer /*= nullptr*/, const glm::vec4& rColor )
+	{
+		VkCommandBuffer cmdBufferToUse = CommandBuffer ? CommandBuffer : VulkanContext::Get()->BeginSingleTimeCommands();
+
+		VkClearColorValue color{};
+		color.float32[ 0 ] = rColor.r;
+		color.float32[ 1 ] = rColor.g;
+		color.float32[ 2 ] = rColor.b;
+		color.float32[ 3 ] = rColor.a;
+
+		const VkImageSubresourceRange range = { VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, 0u, 1u };
+		vkCmdClearColorImage( cmdBufferToUse, m_Image, m_DescriptorImageInfo.imageLayout, &color, 1, &range );
+
+		if( !CommandBuffer )
+			VulkanContext::Get()->EndSingleTimeCommands( cmdBufferToUse );
+	}
+
 }

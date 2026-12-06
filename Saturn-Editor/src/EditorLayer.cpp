@@ -2771,6 +2771,11 @@ namespace Saturn {
 					pPreviewValue = "Atkinson";
 				} break;
 
+				case EditorFont::MapleFont:
+				{
+					pPreviewValue = "Maple Font";
+				} break;
+
 				default:
 					pPreviewValue = "UNKNOWN FONT";
 					break;
@@ -2793,6 +2798,15 @@ namespace Saturn {
 					if( fontBeforeSelection != EditorFont::Atkinson )
 					{
 						rEngineSettings.SetEditorFont( EditorFont::Atkinson );
+						m_FontChanged = true;
+					}
+				}
+
+				if( ImGui::Selectable( "Maple Font", rEngineSettings.GetEditorFont() == EditorFont::MapleFont ) )
+				{
+					if( fontBeforeSelection != EditorFont::MapleFont )
+					{
+						rEngineSettings.SetEditorFont( EditorFont::MapleFont );
 						m_FontChanged = true;
 					}
 				}

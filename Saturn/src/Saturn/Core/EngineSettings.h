@@ -51,7 +51,13 @@ namespace Saturn {
 		// Atkinson Hyperlegible Next
 		// NB: This font does not support Greek and Cyrillic letters!
 		// see: https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next
-		Atkinson
+		Atkinson,
+
+		// MapleFont
+		// this font is good because it supports Latin, Greek and Cyrillic letters!
+		// see: https://github.com/subframe7536/maple-font
+		//		OFL-1.1 license
+		MapleFont,
 	};
 
 	class EngineSettings

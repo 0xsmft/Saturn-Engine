@@ -93,6 +93,13 @@ namespace Saturn {
 
 				rIO.Fonts->AddFontFromMemoryTTF( ( void* ) GAtkinsonHyperlegibleNextItalicEmbedded, sizeof( GAtkinsonHyperlegibleNextItalicEmbedded ), 20.0f );
 			} break;
+
+			case EditorFont::MapleFont:
+			{
+				rIO.Fonts->AddFontFromFileTTF( "content/Fonts/MAPLE/MAPLEMONO-NF-CN-REGULAR.TTF", 18.0F, nullptr, rIO.Fonts->GetGlyphRangesCyrillic() );
+				rIO.Fonts->AddFontFromFileTTF( "content/Fonts/MAPLE/MAPLEMONO-NF-CN-BOLD.TTF", 18.0F, nullptr, rIO.Fonts->GetGlyphRangesCyrillic() );
+				rIO.Fonts->AddFontFromFileTTF( "content/Fonts/MAPLE/MAPLEMONO-NF-CN-ITALIC.TTF", 18.0F, nullptr, rIO.Fonts->GetGlyphRangesCyrillic() );
+			} break;
 		}
 
 		rIO.Fonts->AddFontFromMemoryTTF( ( void* ) GNotoSansMonoRegularEmbedded, sizeof( GNotoSansMonoRegularEmbedded ), 18.0f );

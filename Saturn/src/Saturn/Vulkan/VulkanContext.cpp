@@ -280,6 +280,8 @@ namespace Saturn {
 		}
 
 		SAT_CORE_INFO( "======================================== " );
+
+		SetCurrentDriverID();
 	}
 
 	void VulkanContext::CreateLogicalDevice()
@@ -594,6 +596,18 @@ namespace Saturn {
 		VK_CHECK( vkAllocateCommandBuffers( m_LogicalDevice, &cmdBufAllocateInfo, &CommandBuffer ) );
 
 		return CommandBuffer;
+	}
+
+	void VulkanContext::SetCurrentDriverID()
+	{
+		VkPhysicalDeviceDriverProperties driverProps = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
+
+		VkPhysicalDeviceProperties2 physicalDeviceProperties2 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+		physicalDeviceProperties2.pNext = &driverProps;
+
+		vkGetPhysicalDeviceProperties2( m_PhysicalDevice, &physicalDeviceProperties2 );
+
+		m_DriverID = driverProps.driverID;
 	}
 
 	void VulkanContext::LockQueue( bool compute /*= false */ )

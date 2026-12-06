@@ -41,7 +41,7 @@ namespace Saturn {
 		AllocatorInfo.physicalDevice = VulkanContext::Get()->GetPhysicalDevice();
 		AllocatorInfo.device = VulkanContext::Get()->GetDevice();
 		AllocatorInfo.instance = VulkanContext::Get()->GetInstance();
-		AllocatorInfo.vulkanApiVersion = VK_API_VERSION_1_2;
+		AllocatorInfo.vulkanApiVersion = VK_API_VERSION_1_4;
 
 		VK_CHECK( vmaCreateAllocator( &AllocatorInfo, &m_Allocator ) );
 	}
@@ -64,9 +64,45 @@ namespace Saturn {
 
 		VmaAllocationCreateInfo AllocationInfo = {};
 		AllocationInfo.usage = MemoryUsage;
-		
-		VK_CHECK( vmaCreateBuffer( m_Allocator, &BufferInfo, &AllocationInfo, pBuffer, &Allocation, nullptr ) );
 
+		// So, if the user is running the Nouveau driver,
+		// we then have to do an extra step.
+		// I'm not sure if this is needed for every machine
+		// that runs this but it works on my machine.
+		//
+		// We cannot ensure that the user will have ReBAR (resizable BAR) setup,
+		// if they do not then, it limits the amount of data we can move
+		// to the GPU at once typically like 256MB, 
+		// now we could be smart and everything
+		// manage that BUT we are NOT going to do that. 
+		//
+		// Instead we are only to keep CPU_ONLY buffers
+		// on system RAM without the DEVICE_LOCAL bit set.
+		//
+		// TODO: Maybe this is needed on every driver??
+		// 
+		if( VulkanContext::Get()->IsRunningNouveauDriver() ) 
+		{
+			if( MemoryUsage == VMA_MEMORY_USAGE_CPU_ONLY )
+			{
+				const VkPhysicalDeviceMemoryProperties* pMemoryProperties = nullptr;
+				vmaGetMemoryProperties( m_Allocator, &pMemoryProperties );
+
+				uint32_t HostOnlyTypeBits = 0;
+				for( uint32_t i = 0; i < pMemoryProperties->memoryTypeCount; ++i )
+				{
+					if( !( pMemoryProperties->memoryTypes[ i ].propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT ) )
+						HostOnlyTypeBits |= 1u << i;
+				}
+
+				// Integrated GPUs may only have DEVICE_LOCAL types
+				// so let's leave VMA to handle it.
+				if( HostOnlyTypeBits )
+					AllocationInfo.memoryTypeBits = HostOnlyTypeBits;
+			}
+		}
+
+		VK_CHECK( vmaCreateBuffer( m_Allocator, &BufferInfo, &AllocationInfo, pBuffer, &Allocation, nullptr ) );
 		m_Allocations[ *pBuffer ] = Allocation;
 
 		return Allocation;

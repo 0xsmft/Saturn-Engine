@@ -75,6 +75,15 @@ namespace Saturn {
 		Ref<Pass> GetDefaultPass() const { return m_DefaultPass; }
 		VkRenderPass GetDefaultVulkanPass() const { return m_DefaultPass->GetVulkanPass(); }
 
+		VkDriverId GetCurrentDriverID() const { return m_DriverID; }
+
+		//
+		// Returns true if the user is running the
+		// open source NVIDIA Nouveau,
+		// which we strongly discourage.
+		//
+		[[nodiscard]] inline bool IsRunningNouveauDriver() const { return GetCurrentDriverID() == VK_DRIVER_ID_MESA_NVK; }
+
 		void LockQueue( bool compute = false );
 		void UnlockQueue( bool compute = false );
 
@@ -140,6 +149,8 @@ namespace Saturn {
 
 		bool CheckValidationLayerSupport();
 
+		void SetCurrentDriverID();
+
 	private:
 		VkInstance m_Instance = nullptr;
 		VkSurfaceKHR m_Surface = nullptr;
@@ -165,6 +176,7 @@ namespace Saturn {
 		Ref<Pass> m_DefaultPass;
 
 		bool m_Terminated = false;
+		VkDriverId m_DriverID = ( VkDriverId )0u;
 
 		std::vector<PhysicalDeviceProperties> m_DeviceProps;
 		

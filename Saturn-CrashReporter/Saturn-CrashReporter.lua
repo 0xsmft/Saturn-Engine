@@ -143,22 +143,80 @@ project "Saturn-CrashReporter"
 			"SAT_PLATFORM_LINUX"
 		}
 
-		files 
+		files
 		{
 			"../Saturn/src/Saturn/Entry/Unix/**.cpp",
 		}
 
-		filter "configurations:Debug"
+		runpathdirs
+		{
+			"%{cfg.targetdir}",
+			os.getenv('VULKAN_SDK') .. "/lib",
+			"../Saturn/vendor/assimp/bin/"
+		}
+
+		libdirs
+		{
+			"../Saturn/vendor/assimp/bin",
+			os.getenv('VULKAN_SDK') .. "/lib",
+		}
+
+		links
+		{
+			"pthread",
+			"dl",
+			"m",
+			"xcb",
+			"xcb-keysyms",
+			"Xrandr",
+			"xcb-randr",
+			"vulkan",
+			"xkbcommon",
+			"xkbcommon-x11",
+			"xcb-cursor",
+
+			"ImGui",
+			"SPIRV-Cross",
+			"yaml-cpp",
+			"Tracy",
+			"zlib",
+			"Recast",
+			"MSDF-Atlas-Gen",
+			"MSDFGen",
+			"Freetype",
+			"JoltPhysics",
+			"NativeFileDialogExtended",
+			"ImTimeline",
+
+			"Saturn-SharedStorage",
+
+			"assimp",
+			"shaderc_shared",
+			"zip",
+			"SPIRV"
+		}
+
+		if os.target() == "linux" then
+			AppendPkgConfigLibraries("gtk+-3.0")
+		end
+
+		filter { "system:linux", "configurations:not Dist" }
+			postbuildcommands
+			{
+				'{COPYFILE} "../Saturn/vendor/assimp/bin/libassimp.so" "%{cfg.targetdir}/libassimp.so.5"',
+			}
+
+		filter { "system:linux", "configurations:Debug" }
 			defines "SAT_DEBUG"
 			runtime "Debug"
 			symbols "on"
 
-		filter "configurations:Release"
+		filter { "system:linux", "configurations:Release" }
 			defines "SAT_RELEASE"
 			runtime "Release"
 			optimize "on"
 
-		filter "configurations:Dist"
+		filter { "system:linux", "configurations:Dist" }
 			defines "SAT_DIST"
 			runtime "Release"
 			optimize "on"

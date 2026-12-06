@@ -160,7 +160,7 @@ project "Saturn-ProjectBrowser"
 			AppendPkgConfigLibraries("gtk+-3.0")
 		end
 
-		filter { "system:linux", "configurations:Debug or configurations:Debug-ASan" }
+		filter "system:linux"
 			links
 			{
 				"assimp",
@@ -172,6 +172,12 @@ project "Saturn-ProjectBrowser"
 		{
 			"../Saturn/src/Saturn/Entry/Unix/**.cpp",
 		}
+
+		filter { "system:linux", "configurations:not Dist" }
+			postbuildcommands
+			{
+				'{COPYFILE} "../Saturn/vendor/assimp/bin/libassimp.so" "%{cfg.targetdir}/libassimp.so.5"',
+			}
 
 	filter "system:macosx"
 		kind "WindowedApp"

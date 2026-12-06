@@ -30,7 +30,7 @@ jobs:
       run: sudo apt-get update
 
     - name: Install Dependencies
-      run: sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libvulkan-dev pkg-config libgtk-3-dev
+      run: sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libvulkan-dev pkg-config libgtk-3-dev libxkbcommon-dev libzip-dev
 
     - name: Download Premake
       uses: BEASTSM96/premake-action@v1.5.1

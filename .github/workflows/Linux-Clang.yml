@@ -1,0 +1,48 @@
+name: CI(Linux, Clang)
+
+on:
+  push:
+    branches: [ vulkan ]
+  pull_request:
+    branches: [ vulkan ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6.0.2
+      with:
+        submodules: recursive
+    
+    - name: Install Vulkan SDK
+      uses: jakoch/install-vulkan-sdk-action@v1.5.5
+
+    - name: Setup dotnet
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: | 
+          9.0.x
+
+    - name: Update apt-get
+      run: sudo apt-get update
+
+    - name: Install Dependencies
+      run: sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libvulkan-dev pkg-config
+
+    - name: Download Premake
+      uses: BEASTSM96/premake-action@v1.5.1
+
+    - name: Generate Project Files
+      run: premake5 gmake2 --cc=clang
+
+    - name: Generate SaturnBuildTool
+      run: premake5 vs2022 --file=SaturnBuildTool/SBT-ForNonWindows.lua --os=linux
+
+    - name: Build Solution
+      run: make -j$(nproc) config=debug Saturn-Editor SaturnHeaderTool Saturn-CrashReporter 
+    
+    - name: Build SaturnBuildTool
+      run: dotnet build -c Debug SaturnBuildTool/SaturnBuildTool.sln

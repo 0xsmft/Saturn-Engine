@@ -1,4 +1,4 @@
-name: CI(Linux)
+name: CI(Linux, GCC)
 
 on:
   push:
@@ -25,6 +25,9 @@ jobs:
       with:
         dotnet-version: | 
           9.0.x
+
+    - name: Update apt-get
+      run: sudo apt-get update
 
     - name: Install Dependencies
       run: sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libvulkan-dev pkg-config

@@ -3005,6 +3005,32 @@ namespace Saturn {
 				ImGui::EndMenu();
 			}
 			
+			if( ImGui::MenuItem( "Browse Project" ) ) 
+			{
+				const auto path = Application::Get()->OpenFile( "Saturn Project File (*.sproject)|sproject" );
+				if( !path.empty() )
+				{
+					SaveProject();
+
+					if( m_EditorScene->IsDirty() )
+					{
+						Application::Get()->GetWindow()->FlashAttention();
+
+						m_ShowSceneDirtyModal = true;
+						m_EventAfterPopup = [ & ]() 
+						{ 
+							EngineSettings::Get().AddRecentProject( path );
+							CloseEditorAndOpenNewProj( path );
+						};
+					}
+					else
+					{
+						EngineSettings::Get().AddRecentProject( path );
+						CloseEditorAndOpenNewProj( path );
+					}
+				}
+			}
+			
 			if( ImGui::MenuItem( "Close Project", "Ctrl+W" ) )       CloseEditorAndOpenPB();
 
 			disabledIfRuntime.Pop();

@@ -109,12 +109,16 @@ namespace Saturn {
 		friend class CommandList;
 	};
 
-	constexpr uint8_t MAX_NUMBER_OF_ARGS = 16u;
+	//
+	// Max number of arguments that can be passed
+	// in a runtime command.
+	//
+	constexpr uint8_t kMaxNumberOfRtCmdArgs = 16u;
 
 	//
 	// A console command with N specified args
 	// 
-	// N cannot be over 16.
+	// N cannot be over 16 (kMaxNumberOfRtCmdArgs). 
 	// 
 	// There is not return type for this argument -- it returns void.
 	// 
@@ -125,7 +129,7 @@ namespace Saturn {
 		ConsoleCommandArgsVoidRet( const std::string& rFullName, TheoreticalFunction&& rrFunctor )
 			: ConsoleCommandBase( rFullName, ConsoleCommandFlags_RequiresArguments ), m_Function( std::move( rrFunctor ) )
 		{
-			static_assert( sizeof...( Args ) < MAX_NUMBER_OF_ARGS, "Too many arguments passed into ConsoleCommandArgs<>!" );
+			static_assert( sizeof...( Args ) < kMaxNumberOfRtCmdArgs, "Too many arguments passed into ConsoleCommandArgs<>!" );
 
 			ConsoleCommandManager::Get()->RegisterCommand( this );
 		}

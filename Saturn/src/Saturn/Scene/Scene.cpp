@@ -166,6 +166,11 @@ namespace Saturn {
 		m_SceneEntity = m_Registry.create();
 		m_Registry.emplace<SceneComponent>( m_SceneEntity, m_InternalID );
 
+		m_Registry.on_construct<SkylightComponent>().connect<&Scene::OnSkyLightComponentAdded>( this );
+		m_Registry.on_destroy<SkylightComponent>().connect<&Scene::OnSkyLightComponentRemoved>( this );
+		m_Registry.on_construct<DirectionalLightComponent>().connect<&Scene::OnDirLightComponentAdded>( this );
+		m_Registry.on_destroy<DirectionalLightComponent>().connect<&Scene::OnDirLightComponentRemoved>( this );
+
 		switch( m_SceneType )
 		{
 			default:
@@ -208,7 +213,8 @@ namespace Saturn {
 		m_NavBoundsEntity = nullptr;
 
 		// Release weak ref to main camera entity.
-		m_pMainCameraEntity.Reset();
+		m_wMainCameraEntity.Reset();
+		m_wSkylightEntity.Reset();
 
 		m_EntityIDMap.clear();
 		m_Registry.clear();
@@ -247,24 +253,62 @@ namespace Saturn {
 		}
 	}
 
+	void Scene::OnSkyLightComponentAdded( entt::registry& reg, entt::entity entity )
+	{
+		SharedPtr<Entity> entityReal = FindEntityByHandle( entity );
+		if( entityReal )
+		{
+			m_wSkylightEntity = entityReal;
+		}
+	}
+
+	void Scene::OnSkyLightComponentRemoved( entt::registry& reg, entt::entity entity )
+	{
+		m_wSkylightEntity.Reset();
+	}
+
+	void Scene::OnDirLightComponentAdded( entt::registry& reg, entt::entity entity )
+	{
+		SharedPtr<Entity> entityReal = FindEntityByHandle( entity );
+		if( entityReal )
+		{
+			m_wDirectionalLightEntity = entityReal;
+		}
+	}
+
+	void Scene::OnDirLightComponentRemoved( entt::registry& reg, entt::entity entity )
+	{
+		m_wDirectionalLightEntity.Reset();
+	}
+
 	WeakRef<Entity> Scene::GetMainCameraEntity( bool force )
 	{
-		if( !m_pMainCameraEntity.Expired() && !force )
-			return m_pMainCameraEntity;
+		if( !m_wMainCameraEntity.Expired() && !force )
+			return m_wMainCameraEntity;
 
 		const auto entities = GetAllEntitiesWith<CameraComponent>();
 		for( auto& entity : entities )
 		{
 			if( entity->GetComponent<CameraComponent>().MainCamera )
 			{
-				m_pMainCameraEntity = entity;
-				return m_pMainCameraEntity;
+				m_wMainCameraEntity = entity;
+				return m_wMainCameraEntity;
 			}
 		}
 
 		// If we get here, that means that there is no camera, reset weak ref
-		m_pMainCameraEntity.Reset();
-		return m_pMainCameraEntity;
+		m_wMainCameraEntity.Reset();
+		return m_wMainCameraEntity;
+	}
+
+	WeakRef<Entity> Scene::GetSkyLightEntity()
+	{
+		return m_wSkylightEntity;
+	}
+
+	WeakRef<Entity> Scene::GetDirectionalLightEntity()
+	{
+		return m_wDirectionalLightEntity;
 	}
 
 	void Scene::OnUpdate( Timestep ts )
@@ -514,13 +558,13 @@ namespace Saturn {
 		SAT_PF_EVENT();
 
 		// Try find new main camera entity if current saved one is null
-		if( m_pMainCameraEntity.Expired() )
+		if( m_wMainCameraEntity.Expired() )
 		{
-			m_pMainCameraEntity = GetMainCameraEntity();
+			m_wMainCameraEntity = GetMainCameraEntity();
 		}
 
 		// Check twice because we are always going to have to set the projection
-		if( auto entity = m_pMainCameraEntity.Access() )
+		if( auto entity = m_wMainCameraEntity.Access() )
 		{
 			const auto tc = GetWorldSpaceTransform( entity );
 
@@ -1563,8 +1607,8 @@ namespace Saturn {
 			m_NavBoundsEntity = nullptr;
 
 		// Release reference to main camera entity.
-		if( m_pMainCameraEntity.Access().Get() == pEntity )
-			m_pMainCameraEntity.Reset();
+		if( m_wMainCameraEntity.Access().Get() == pEntity )
+			m_wMainCameraEntity.Reset();
 
 		if( pEntity->HasComponent<StaticMeshComponent>() )
 		{
@@ -1700,8 +1744,8 @@ namespace Saturn {
 		}
 
 		// Init new scene camera
-		m_pMainCameraEntity = GetMainCameraEntity( true );
-		if( m_pMainCameraEntity.Expired() )
+		m_wMainCameraEntity = GetMainCameraEntity( true );
+		if( m_wMainCameraEntity.Expired() )
 		{
 			// Reject runtime, no camera was found after BeginPlay was called
 			OnRuntimeEnd();
@@ -1752,7 +1796,7 @@ namespace Saturn {
 	{
 		m_RuntimeState = RuntimeState::Paused;
 
-		if( auto entity = m_pMainCameraEntity.Access() )
+		if( auto entity = m_wMainCameraEntity.Access() )
 		{
 			entity->GetComponent<CameraComponent>().Camera->SetActive( false );
 		}
@@ -1762,7 +1806,7 @@ namespace Saturn {
 	{
 		m_RuntimeState = RuntimeState::Running;
 
-		if( auto entity = m_pMainCameraEntity.Access() )
+		if( auto entity = m_wMainCameraEntity.Access() )
 		{
 			entity->GetComponent<CameraComponent>().Camera->SetActive( true );
 		}
@@ -1935,7 +1979,7 @@ namespace Saturn {
 			rAnimator = nullptr;
 		}
 
-		m_pMainCameraEntity = nullptr;
+		m_wMainCameraEntity = nullptr;
 
 		m_NavigationSystem.ReleaseReferenceToNavBounds();
 		m_RuntimeState = RuntimeState::NoState;

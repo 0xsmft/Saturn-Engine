@@ -298,8 +298,9 @@ namespace Saturn {
 
 		[[nodiscard]] bool IsEmptyScene() const { return m_EntityIDMap.empty(); }
 
-		// #ReplaceRawPtrOrRefWithWeakRef
 		[[nodiscard]] WeakRef<Entity> GetMainCameraEntity( bool force = false );
+		[[nodiscard]] WeakRef<Entity> GetSkyLightEntity();
+		[[nodiscard]] WeakRef<Entity> GetDirectionalLightEntity();
 		
 		[[nodiscard]] SharedPtr<Entity> FindEntityByTag( const std::string& tag ) const;
 		[[nodiscard]] SharedPtr<Entity> FindEntityByID( const UUID& id ) const;
@@ -529,6 +530,12 @@ namespace Saturn {
 
 		void OnCameraShakeComponentAdded( entt::registry& reg, entt::entity entity );
 
+		void OnSkyLightComponentAdded( entt::registry& reg, entt::entity entity );
+		void OnSkyLightComponentRemoved( entt::registry& reg, entt::entity entity );
+
+		void OnDirLightComponentAdded( entt::registry& reg, entt::entity entity );
+		void OnDirLightComponentRemoved( entt::registry& reg, entt::entity entity );
+
 		// Move/rotate an entity by root motion (which is in the entity's local space).
 		void ApplyRootMotion( const SharedPtr<Entity>& rEntity, const RootMotionTransform& rRootMotion );
 
@@ -554,9 +561,10 @@ namespace Saturn {
 
 		Lights m_Lights;
 
-		// #ReplaceRawPtrOrRefWithWeakRef
-		WeakRef<Entity> m_pMainCameraEntity;
-		
+		WeakRef<Entity> m_wMainCameraEntity;
+		WeakRef<Entity> m_wSkylightEntity;
+		WeakRef<Entity> m_wDirectionalLightEntity;
+
 		SharedPtr<NavBoundsEntity> m_NavBoundsEntity = nullptr;
 
 		RendererCamera m_RendererCamera;

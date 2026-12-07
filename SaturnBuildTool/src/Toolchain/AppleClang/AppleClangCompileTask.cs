@@ -20,8 +20,6 @@ namespace SaturnBuildTool
 
         public override int Execute( ToolchainBase toolchainBase )
         {
-            ClangToolchain clangToolchain = toolchainBase as ClangToolchain;
-
             ProcessStartInfo processStart = new ProcessStartInfo();
             processStart.FileName = "clang++";
             processStart.CreateNoWindow = true;
@@ -230,7 +228,7 @@ namespace SaturnBuildTool
 
             if( clProcess.ExitCode == 0 )
             {
-                clangToolchain.ProducedItems.Add( outFile );
+                toolchainBase.ProducedItems.Add( outFile );
                 Shared.TaskCache.CacheTask( InputFile, Path.Combine( CompileSettings.OutputPath, outFile ) );
             }
             else

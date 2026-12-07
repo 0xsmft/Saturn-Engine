@@ -114,15 +114,15 @@ namespace Saturn {
 
 		// Calls the OS to show an open file dialog.
 		// NB: For multiple files please use OpenMultipleFiles
-		// @param rFilter Must be "Desc1|*.txt;" with "|" being a seperator
+		// @param rFilter Must be "Desc1|txt" with "|" being a seperator
 		std::filesystem::path OpenFile( const std::string& rFilter ) const;
 
 		// Calls the OS to show an open file dialog allowing the user to select more than one file.
-		// @param rFilter Must be "Desc1|*.txt;" with "|" being a seperator
+		// @param rFilter Must be "Desc1|txt" with "|" being a seperator
 		std::vector<std::filesystem::path> OpenMultipleFiles( const std::string& rFilter ) const;
 
 		// Calls the OS to show a save file dialog.
-		// @param rFilter Must be "Desc1|*.txt;" with "|" being a seperator
+		// @param rFilter Must be "Desc1|txt" with "|" being a seperator
 		std::filesystem::path SaveFile( const std::string& pFilter ) const;
 
 		// Calls the OS to open its native file explorer app.
@@ -168,9 +168,45 @@ namespace Saturn {
 			return ( m_Specification.Flags & ( uint32_t ) flag ) != 0;
 		}
 
-		std::filesystem::path GetAppDataFolder() const;
+		//
+		// Get app data folder (or an OS equiv)
+		// 
+		// @param folderName - the name of the folder
+		// that should be appended to the app data folder.
+		// By default it's "Saturn".
+		// 
+		// E.g. on windows calling GetAppDataFolder()
+		// with no arguments would result in:
+		// 
+		// C:\Users\usr\AppData\Roaming\Saturn
+		// 
+		// On Linux:
+		// 
+		// ~/.config/Saturn
+		// 
+		// On macOS:
+		// 
+		// ~/Library/Application Support/Saturn
+		//
+		std::filesystem::path GetAppDataFolder( const std::string& rFolderName = "Saturn" ) const;
 
-		std::filesystem::path GetUserDocumentsFolder() const;
+		//
+		// Get the users documents folder (or an OS equiv)
+		// 
+		// @param folderName - the name of the folder
+		// that should be appended to the app data folder.
+		// By default it's "Saturn".
+		// 
+		// E.g. on windows calling GetAppDataFolder()
+		// with no arguments would result in:
+		// 
+		// C:\Users\usr\Documents\Saturn
+		// 
+		// On Linux & macOS:
+		// 
+		// ~/Documents/Saturn
+		//
+		std::filesystem::path GetUserDocumentsFolder( const std::string& rFolderName = "Saturn" ) const;
 
 		std::thread::id GetMainThreadID() const { return m_MainThreadID; }
 

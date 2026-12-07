@@ -139,8 +139,11 @@ namespace Saturn {
 		// Absolute cache dir
 		std::filesystem::path GetFullCachePath() const;
 
-		// Absolute App Data path for this project
+		// Absolute App Data path for this project (using either the publisher name or the project name)
 		std::filesystem::path GetAppDataFolder() const;
+
+		// Absolute App Data path for this project (using either the publisher name or the project name)
+		std::filesystem::path GetUserDocumentsFolder() const;
 
 	public:
 		//////////////////////////////////////////////////////////////////////////

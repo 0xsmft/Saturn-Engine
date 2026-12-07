@@ -240,9 +240,18 @@ namespace Saturn {
 
 	std::filesystem::path Project::GetAppDataFolder() const
 	{
-		std::filesystem::path appData = Application::Get()->GetAppDataFolder();
+		std::string folderName = ( m_Publisher.empty() ? m_Config.Name : m_Publisher );
+		std::filesystem::path appData = Application::Get()->GetAppDataFolder( folderName );
 
-		return appData /= m_Config.Name;
+		return appData;
+	}
+
+	std::filesystem::path Project::GetUserDocumentsFolder() const
+	{
+		std::string folderName = ( m_Publisher.empty() ? m_Config.Name : m_Publisher );
+		std::filesystem::path appData = Application::Get()->GetUserDocumentsFolder( folderName );
+
+		return appData;
 	}
 
 	void Project::RemoveActionBinding( const ActionBindingData& rBinding )

@@ -77,7 +77,7 @@ namespace Saturn {
 #endif
 
 		InitWindow();
-        
+		
 #if !defined(SAT_DIST)
 		FigureOutWorkingDir();
 #endif
@@ -356,7 +356,7 @@ namespace Saturn {
 		}
 	}
 
-	std::filesystem::path Application::GetAppDataFolder() const
+	std::filesystem::path Application::GetAppDataFolder( const std::string& rFolderName ) const
 	{
 		std::filesystem::path path = L"";
 
@@ -364,7 +364,7 @@ namespace Saturn {
 		PWSTR nativePath = 0;
 		::SHGetKnownFolderPath( FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, nullptr, &nativePath );
 
-		path = std::filesystem::path( nativePath ) / L"Saturn";
+		path = std::filesystem::path( nativePath ) / rFolderName;
 
 		::CoTaskMemFree( nativePath );
 #elif defined(SAT_PLATFORM_LINUX)
@@ -377,10 +377,10 @@ namespace Saturn {
 		path = pHomeDir;
 
 		path /= ".config";
-		path /= "Saturn";
+		path /= rFolderName;
 #elif defined(SAT_PLATFORM_MACOS)
 		path = Auxiliary::MacOS::GetAppDataPath();
-		path /= "Saturn";
+		path /= rFolderName;
 #endif
 
 		if( !std::filesystem::exists( path ) )
@@ -389,7 +389,7 @@ namespace Saturn {
 		return path;
 	}
 
-	std::filesystem::path Application::GetUserDocumentsFolder() const
+	std::filesystem::path Application::GetUserDocumentsFolder( const std::string& rFolderName ) const
 	{
 		std::filesystem::path path{};
 
@@ -397,7 +397,7 @@ namespace Saturn {
 		PWSTR nativePath = 0;
 		::SHGetKnownFolderPath( FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, &nativePath );
 
-		path = std::filesystem::path( nativePath ) / L"Saturn";
+		path = std::filesystem::path( nativePath ) / rFolderName;
 
 		::CoTaskMemFree( nativePath );
 #elif defined(SAT_PLATFORM_LINUX)
@@ -410,11 +410,11 @@ namespace Saturn {
 
 		path = pHomeDir;
 
-		path /= ".config";
-		path /= "Saturn";
+		path /= "Documents";
+		path /= rFolderName;
 #elif defined(SAT_PLATFORM_MACOS)
 		path = Auxiliary::MacOS::GetUserDocumentsPath();
-		path /= "Saturn";
+		path /= rFolderName;
 #endif
 
 		if( !std::filesystem::exists( path ) )

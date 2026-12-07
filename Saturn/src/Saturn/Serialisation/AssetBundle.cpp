@@ -751,6 +751,7 @@ namespace Saturn {
 		RawSerialisation::WriteString( rConfig.Name, fout );
 		RawSerialisation::WriteObject( rConfig.StartupSceneID, fout );
 		RawSerialisation::WriteString( ActiveProject->GetDeveloperVersion(), fout );
+		RawSerialisation::WriteString( ActiveProject->GetPublisher(), fout );
 		RawSerialisation::WriteObject( ActiveProject->GetDefaultMaterialAsset(), fout );
 		RawSerialisation::WriteObject( ActiveProject->GetDefaultPhysicsMaterialAsset(), fout );
 		RawSerialisation::WriteObject( ActiveProject->GetDefaultFontAsset(), fout );
@@ -823,8 +824,15 @@ namespace Saturn {
 		newProject->SetAssetBundleBuildTime( header.BuildTime );
 #endif
 
-		std::string developerVersion = RawSerialisation::ReadString( stream );
-		newProject->SetDeveloperVersion( developerVersion );
+		{
+			std::string developerVersion = RawSerialisation::ReadString( stream );
+			newProject->SetDeveloperVersion( developerVersion );
+		}
+
+		{
+			std::string publisher = RawSerialisation::ReadString( stream );
+			newProject->SetPublisher( publisher );
+		}
 
 		UUID defMatAsset = 0;
 		RawSerialisation::ReadObject( defMatAsset, stream );
@@ -836,7 +844,7 @@ namespace Saturn {
 		RawSerialisation::ReadObject( defMatAsset, stream );
 		newProject->SetDefaultFontAsset( defMatAsset );
 
-		size_t actionBindings = 0;
+		size_t actionBindings = 0llu;
 		RawSerialisation::ReadObject( actionBindings, stream );
 
 		newProject->GetActionBindings().reserve( actionBindings );

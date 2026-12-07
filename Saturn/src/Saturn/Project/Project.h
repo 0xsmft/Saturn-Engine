@@ -202,6 +202,12 @@ namespace Saturn {
 		inline void SetDeveloperVersion( const std::string& ver ) { m_DeveloperProjectVersion = ver; }
 
 		//////////////////////////////////////////////////////////////////////////
+		// Publisher info
+		inline const std::string& GetPublisher() const { return m_Publisher; }
+		inline std::string& GetPublisher() { return m_Publisher; }
+		inline void SetPublisher( const std::string& rPublisher ) { m_Publisher = rPublisher; }
+
+		//////////////////////////////////////////////////////////////////////////
 		// Online System API
 
 		OnlineSystemAPIType GetOnlineAPIType() const { return m_OnlineAPIType; }
@@ -273,6 +279,9 @@ namespace Saturn {
 
 		// Project version set by the developer.
 		std::string m_DeveloperProjectVersion;
+
+		// Publisher of this project.
+		std::string m_Publisher;
 		
 		// Absolute root path
 		std::filesystem::path m_RootPath;

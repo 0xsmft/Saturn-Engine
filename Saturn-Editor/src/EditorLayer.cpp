@@ -1579,6 +1579,29 @@ namespace Saturn {
 			}
 			ImGui::EndHorizontal();
 
+			ImGui::BeginHorizontal( "##prj_pub" );
+			{
+				ImGui::Text( "Project Publisher:" );
+
+				if( ImGui::BeginItemTooltip() )
+				{
+					ImGui::Text( "This field is optional. However it can be useful when storing saved data." );
+					ImGui::Text( "If you do not give a project a publisher, the engine will fall back to using the Project Name when storing data." );
+					ImGui::Text( "Must only contain letters from a-Z, 0-9, and no invalid filename characters" );
+					ImGui::EndTooltip();
+				}
+
+				ImGui::Spring();
+
+				std::string tempPub = ActiveProject->GetPublisher();
+				if( Auxiliary::InputText( "##prjpub", &tempPub ) )
+				{
+					ActiveProject->SetPublisher( tempPub );
+					shouldSaveProject = true;
+				}
+			}
+			ImGui::EndHorizontal();
+
 			ImGui::PushFont( boldFont );
 			ImGui::Text( "Project Defaults" );
 			ImGui::Separator();

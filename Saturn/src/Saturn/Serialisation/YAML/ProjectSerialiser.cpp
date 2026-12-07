@@ -75,8 +75,9 @@ namespace Saturn {
 #if !defined(SAT_DIST)
 			out << YAML::Key << "IsAutoSavesEnabled" << YAML::Value << rProject->IsAutoSavesEnabled();
 			out << YAML::Key << "AutoSaveInterval" << YAML::Value << rProject->GetAutoSaveInterval();
-			out << YAML::Key << "DeveloperVersion" << YAML::Value << rProject->GetDeveloperVersion();
 #endif
+			out << YAML::Key << "DeveloperVersion" << YAML::Value << rProject->GetDeveloperVersion();
+			out << YAML::Key << "Publisher" << YAML::Value << rProject->GetPublisher();
 			out << YAML::Key << "GameSavedLocation" << YAML::Value << ( uint16_t ) rProject->GetSavedDataLocation();
 
 			out << YAML::Key << "Online" << YAML::Value;
@@ -185,8 +186,9 @@ namespace Saturn {
 #if !defined(SAT_DIST)
 		newProject->EnableAutoSaves( project[ "IsAutoSavesEnabled" ].as<bool>( false ) );
 		newProject->SetAutoSaveInterval( project[ "AutoSavesInterval" ].as<float>( 300.0f ) );
-		newProject->SetDeveloperVersion( project[ "DeveloperVersion" ].as<std::string>( std::string() ) );
 #endif
+		newProject->SetDeveloperVersion( project[ "DeveloperVersion" ].as<std::string>( std::string() ) );
+		newProject->SetPublisher( project[ "Publisher" ].as<std::string>( std::string() ) );
 
 		{
 			const auto rawValue = project[ "GameSavedLocation" ].as<uint16_t>( 0 );

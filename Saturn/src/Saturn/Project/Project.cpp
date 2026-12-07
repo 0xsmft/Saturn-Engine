@@ -547,10 +547,11 @@ namespace Saturn {
 		// that folder contains some editor files and
 		// some per user data.
 		// so we are only interested files with the following exts:
-		// *.sab
-		// *.ssb
-		// *.srnc
-		// *.smcs
+		// *.sab (Saturn AssetBundle (or minimal AB))
+		// *.ssb (Saturn ShaderBundle)
+		// *.srnc (Saturn RecastNavigationCache)
+		// *.smcs (Saturn MeshCollider)
+		// *.srm (Saturn ResourceManager)
 		std::vector<std::filesystem::path> validExts{ ".sab", ".ssb", ".srnc", ".smcs", ".srm" };
 		std::vector<std::filesystem::path> filesToCopy;
 
@@ -572,13 +573,5 @@ namespace Saturn {
 			std::filesystem::copy_file( rPath, dstCache / rPath.filename() );
 		}
 
-		// TEMP: Copy over the editor assets
-		// This will soon be removed when we package/embed the editor assets.
-		std::filesystem::path contentDir = Application::Get()->GetRootContentDir();
-		
-		if( std::filesystem::exists( projectBinDir / "content" ) )
-			std::filesystem::remove_all( projectBinDir / "content" );
-
-		std::filesystem::copy( contentDir, projectBinDir / "content", std::filesystem::copy_options::recursive );
 	}
 }

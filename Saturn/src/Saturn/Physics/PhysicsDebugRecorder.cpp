@@ -137,6 +137,9 @@ namespace Saturn {
 #elif defined(SAT_PLATFORM_LINUX)
 		joltViewerPath /= "Linux-x64";
 		joltViewerPath /= "JoltViewer";
+#elif defined(SAT_PLATFORM_MACOS)
+		joltViewerPath /= "MacOS-AArch64";
+		joltViewerPath /= "JoltViewer.app";
 #endif
 
 		joltViewerPath += " ";

@@ -33,9 +33,57 @@
 #include <Windows.h>
 #elif defined( SAT_PLATFORM_MACOS )
 #include "MacOSAuxiliary/MacOSAuxiliary.h"
+#elif defined( SAT_PLATFORM_LINUX )
+#include <unistd.h>
+#include <sys/wait.h>
 #endif
 
 namespace Saturn::Core {
+
+#if defined(SAT_PLATFORM_LINUX)
+	int Linux_TryToOpenMsgBox( const std::string& rTitle, const std::string& rText ) 
+	{
+		const auto runDialogProcess = []( std::string_view process, std::vector<const char*> rArgs ) -> int
+		{
+			rArgs.insert( rArgs.begin(), process.data() );
+			// Null terminator.
+			rArgs.push_back( nullptr );
+
+			pid_t newPid = ::fork();
+
+			if( newPid == 0 ) 
+			{
+				// I hate this fucking cost_cast! SHITTT
+				::execvp( process.data(), const_cast<char* const*>( rArgs.data() ) );
+				::_exit( 127 );				
+			}
+
+			if( newPid < 0 ) return -1;
+
+			int status = 0;
+			::waitpid( newPid, &status, 0 );
+			int code = WIFEXITED( status ) ? WEXITSTATUS( status ) : -1;
+
+			return code == 127 ? -1 : code;
+		};
+
+		// Yeah thanks linux for making this so fucking
+		// hard to open a message box.
+
+		// Attempt kdialog first...
+		int result = runDialogProcess( "kdialog", { "--title", rTitle.c_str(), "--error", rText.c_str() } );
+		if( result != -1 ) return result;
+
+		// Attempt zenity first...
+		result = runDialogProcess( "zenity", { "--error --no-markup", "--title", rTitle.c_str(), "--text", rText.c_str() } );
+		if( result != -1 ) return result;
+
+		// If we get here then zentiy and kdialog failed so we will just return.
+		// TODO: Maybe we should print
+		//       However, ShowErrorDialogBox is only called when a verify fails.
+		return 0;
+	}
+#endif
 
 	int ShowErrorDialogBox( const std::string& rTitle, const std::string& rText )
 	{
@@ -44,8 +92,8 @@ namespace Saturn::Core {
 #elif defined(SAT_PLATFORM_MACOS)
 		Auxiliary::MacOS::ShowErrorDialogBox( rTitle, rText );
 		return 0;
-#else
-		return 0;
+#elif defined(SAT_PLATFORM_LINUX)
+		return Linux_TryToOpenMsgBox( rTitle, rText );
 #endif
 	}
 
@@ -55,6 +103,8 @@ namespace Saturn::Core {
 		MessageBoxA( nullptr, rText.data(), rTitle.data(), MB_ICONSTOP | MB_OK );
 #elif defined(SAT_PLATFORM_MACOS)
 		Auxiliary::MacOS::ShowErrorDialogBox( rTitle, rText );
+#elif defined(SAT_PLATFORM_LINUX)
+		Linux_TryToOpenMsgBox( rTitle, rText );
 #endif
 		std::exit( 1 );
 		std::unreachable();

@@ -163,22 +163,22 @@ namespace Saturn {
 		m_SelectionManager = std::make_unique<EntitySelectionManager>();
 		m_GlobalUndoRedoGroup = Ref<GlobalUndoRedoGroup>::Create();
 
-		constexpr TextureLoadFlags DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED = TextureLoadFlags_LoadOnMainThread;
-		constexpr TextureLoadFlags DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED = TextureLoadFlags ( ( uint8_t ) TextureLoadFlags_LoadOnMainThread | ( uint8_t ) TextureLoadFlags_FlipVertically );
+		constexpr TextureLoadFlags kTextureLoadFlagsNotFlipped = TextureLoadFlags_LoadOnMainThread;
+		constexpr TextureLoadFlags kTextureLoadFlagsFlipped = TextureLoadFlags ( ( uint8_t ) TextureLoadFlags_LoadOnMainThread | ( uint8_t ) TextureLoadFlags_FlipVertically );
 
-		m_CheckerboardTexture = Ref< Texture2D >::Create( "content/textures/editor/Checkerboard.tga", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
+		m_CheckerboardTexture = Ref< Texture2D >::Create( "content/textures/editor/Checkerboard.tga", AddressingMode::Repeat, kTextureLoadFlagsFlipped );
 
-		m_StartRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Play.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_EndRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Stop.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_PauseRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Pause.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
+		m_StartRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Play.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_EndRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Stop.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_PauseRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Pause.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
 
-		m_TranslationTexture = Ref< Texture2D >::Create( "content/textures/editor/Move.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_RotationTexture = Ref< Texture2D >::Create( "content/textures/editor/Rotate.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_ScaleTexture = Ref< Texture2D >::Create( "content/textures/editor/Scale.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_SyncTexture = Ref< Texture2D >::Create( "content/textures/editor/Sync.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_PointLightTexture = Ref< Texture2D >::Create( "content/textures/editor/Billboard_PointLight.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED );
-		m_ExclamationTexture = Ref< Texture2D >::Create( "content/textures/editor/Exclamation.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
-		m_StartErrorRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Play-Error.png", AddressingMode::ClampToEdge, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED );
+		m_TranslationTexture = Ref< Texture2D >::Create( "content/textures/editor/Move.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_RotationTexture = Ref< Texture2D >::Create( "content/textures/editor/Rotate.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_ScaleTexture = Ref< Texture2D >::Create( "content/textures/editor/Scale.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_SyncTexture = Ref< Texture2D >::Create( "content/textures/editor/Sync.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_PointLightTexture = Ref< Texture2D >::Create( "content/textures/editor/Billboard_PointLight.png", AddressingMode::ClampToEdge, kTextureLoadFlagsNotFlipped );
+		m_ExclamationTexture = Ref< Texture2D >::Create( "content/textures/editor/Exclamation.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
+		m_StartErrorRuntimeTexture = Ref< Texture2D >::Create( "content/textures/editor/Play-Error.png", AddressingMode::ClampToEdge, kTextureLoadFlagsFlipped );
 
 		// Add all of our icons to the editor icons list so that we have use this anywhere else in the engine/editor.
 		EditorIcons::AddIcon( m_CheckerboardTexture );
@@ -192,25 +192,25 @@ namespace Saturn {
 		EditorIcons::AddIcon( m_ExclamationTexture );
 		EditorIcons::AddIcon( m_StartErrorRuntimeTexture );
 
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_Audio.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioLooping.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioMuted.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioListen.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_Circle.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Inspect.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/NoIcon.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Error.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Error_Small.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Bin.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Exclamation_Small.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Information_Small.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Settings.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/EditIcon.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AIAgent.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/FastForward.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/NextMultiMedia.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Visible.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
-		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Hidden.png", AddressingMode::Repeat, DEFAULT_TEXTURE_LOAD_FLAGS_NOT_FLIPPED ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_Audio.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioLooping.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioMuted.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AudioListen.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_Circle.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Inspect.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/NoIcon.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Error.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Error_Small.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Bin.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Exclamation_Small.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Information_Small.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Settings.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/EditIcon.png", AddressingMode::Repeat, kTextureLoadFlagsFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Billboard_AIAgent.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/FastForward.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/NextMultiMedia.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Visible.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
+		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Hidden.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped ) );
 		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/SearchFolder.png", AddressingMode::Repeat ) );
 		EditorIcons::AddIcon( Ref<Texture2D>::Create( "content/textures/editor/Compile.png", AddressingMode::Repeat ) );
 

@@ -117,12 +117,40 @@ namespace Saturn {
 	private:
 		void DisableCursor();
 		void FindMouseRestorePoint();
+
+		void SetDecorations( bool Enabled );
+
+		// Only valid before the window is mapped (had to learn ts from the hard way btw)
+		void SetInitialFullscreenState();
+		
+		void RequestFullscreenState( bool Enabled );
+		void SetTitleUtf8( const std::string& rTitle );
+
+		bool GrabPointer();
+		void UngrabPointer();
+		void ApplyHiddenCursor();
+		xcb_cursor_t GetHiddenCursor();
+
+		// Called once per PollEvents after the queue is drained, keeps the locked pointer centred and grabbed.
+		void UpdateLockedPointer();
 		static void HandleXcbEvents();
 
 	private:
 		xcb_window_t m_Handle{};
 		xcb_connection_t* m_pConnection = NULL;
 		xcb_key_symbols_t* m_Symbols = NULL;
+
+		// Blank cursor for hidden/locked modes.
+		xcb_cursor_t m_HiddenCursor = XCB_NONE;
+		bool m_PointerGrabbed = false;
+
+		RubyIVec2 m_LastReportedSize{};
+
+		// Only one window can grab the pointer at a time.
+		static inline RubyXcbBackend* s_pLockedBackend = nullptr;
+
+		xcb_atom_t m_WmProtocolsAtom = XCB_NONE;
+		xcb_atom_t m_WmDeleteWindowAtom = XCB_NONE;
 
 		// For disabled mouse mode.
 		RubyIVec2 m_MouseRestorePoint{};

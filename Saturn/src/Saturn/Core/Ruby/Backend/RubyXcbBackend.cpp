@@ -287,12 +287,32 @@ namespace Saturn {
 
 		const xcb_window_t ParentHWND = m_WindowSpecification.pParentWindow != nullptr ? m_WindowSpecification.pParentWindow->GetNativeHandle() : screen->root;
 
+		int16_t windowX = 0;
+		int16_t windowY = 0;
+		uint16_t windowWidth = static_cast<uint16_t>( m_WindowSpecification.Width );
+		uint16_t windowHeight = static_cast<uint16_t>( m_WindowSpecification.Height );
+
+		if( m_WindowSpecification.Style == RubyStyle::BorderlessFullscreen )
+		{
+			const RubyMonitor& rMonitor = RubyLibrary::Get().GetPrimaryMonitor();
+
+			windowX = static_cast<int16_t>( rMonitor.MonitorPosition.x );
+			windowY = static_cast<int16_t>( rMonitor.MonitorPosition.y );
+			windowWidth = static_cast<uint16_t>( rMonitor.MonitorSize.x );
+			windowHeight = static_cast<uint16_t>( rMonitor.MonitorSize.y );
+
+			m_WindowSpecification.Width = windowWidth;
+			m_WindowSpecification.Height = windowHeight;
+		}
+
+		m_LastReportedSize = { windowWidth, windowHeight };
+
 		xcb_create_window(m_pConnection,
 							XCB_COPY_FROM_PARENT,
 							m_Handle,
 							ParentHWND,
-							0, 0,
-							m_WindowSpecification.Width, m_WindowSpecification.Height,
+							windowX, windowY,
+							windowWidth, windowHeight,
 							10,
 							XCB_WINDOW_CLASS_INPUT_OUTPUT,
 							screen->root_visual,
@@ -301,6 +321,21 @@ namespace Saturn {
 
 		RubyLibrary::Get().RegisterWindow( this );
 
+		// Tell the WM we asked for this position and size on purpose (USPosition | USSize).
+		// See more at the fucking shit xcb docs here:
+		// https://xorg.freedesktop.org/archive/X11R7.5/doc/man/man3/XSizeHints.3.html
+		if( m_WindowSpecification.Style == RubyStyle::BorderlessFullscreen )
+		{
+			uint32_t sizeHints[ 18 ] = {};
+			sizeHints[ 0 ] = 1u | 2u; // USPosition | USSize
+			sizeHints[ 1 ] = static_cast<uint32_t>( windowX );
+			sizeHints[ 2 ] = static_cast<uint32_t>( windowY );
+			sizeHints[ 3 ] = windowWidth;
+			sizeHints[ 4 ] = windowHeight;
+
+			xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, XCB_ATOM_WM_NORMAL_HINTS, XCB_ATOM_WM_SIZE_HINTS, 32, 18, sizeHints );
+		}
+
 		switch( m_WindowSpecification.Style )
 		{
 			default: break;
@@ -308,41 +343,30 @@ namespace Saturn {
 			case RubyStyle::BorderlessNoResize:
 			case RubyStyle::Borderless:
 			{
-				RubyXcbMotfiHints hints{};
-				hints.Flags = 2u;
-				hints.Functions = 0u;
-				hints.Decorations = 0u;
-				hints.InputMode = 0;
-				hints.Status = 0u;
+				SetDecorations( false );
+			} break;
 
-				// Get cookie to modif hints.
-				xcb_intern_atom_cookie_t cookie = xcb_intern_atom( m_pConnection, 0, strlen( "_MOTIF_WM_HINTS" ), "_MOTIF_WM_HINTS" );
-				xcb_intern_atom_reply_t* pReply = xcb_intern_atom_reply( m_pConnection, cookie, nullptr );
-
-				xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, pReply->atom, pReply->atom,  32, 5, &hints );
+			case RubyStyle::BorderlessFullscreen:
+			{
+				SetDecorations( false );
+				SetInitialFullscreenState();
 			} break;
 		}
 
 		// Set title.
-		xcb_change_property(
-			m_pConnection,
-			XCB_PROP_MODE_REPLACE,
-			m_Handle,
-			XCB_ATOM_WM_NAME,
-			XCB_ATOM_STRING,
-			32,
-			m_WindowSpecification.Name.size(),
-			m_WindowSpecification.Name.data()
-		);
+		SetTitleUtf8( Auxiliary::ConvertWString( std::wstring( m_WindowSpecification.Name ) ) );
 
-		xcb_intern_atom_cookie_t windCloseCookie = xcb_intern_atom( m_pConnection, 0, 16, "WM_DELETE_WINDOW" );
-		xcb_intern_atom_reply_t* pReply = xcb_intern_atom_reply( m_pConnection, windCloseCookie, NULL );
+		// Opt in to WM_DELETE_WINDOW so the WM sends us a ClientMessage when the user closes the window,
+		// instead of killing our X connection.
+		m_WmProtocolsAtom = XcbGetAtom( m_pConnection, "WM_PROTOCOLS" );
+		m_WmDeleteWindowAtom = XcbGetAtom( m_pConnection, "WM_DELETE_WINDOW" );
 
-		xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, XCB_ATOM_WM_NAME, XCB_ATOM_ATOM, 32, 1, &pReply->atom );
-		
+		if( m_WmProtocolsAtom != XCB_NONE && m_WmDeleteWindowAtom != XCB_NONE )
+			xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, m_WmProtocolsAtom, XCB_ATOM_ATOM, 32, 1, &m_WmDeleteWindowAtom );
+
 		m_Symbols = xcb_key_symbols_alloc(m_pConnection);
 
-		//if( m_WindowSpecification.ShowNow ) 
+		if( m_WindowSpecification.ShowNow ) 
 		{
 			// Map the window on the screen.
 			xcb_map_window( m_pConnection, m_Handle );
@@ -372,19 +396,27 @@ namespace Saturn {
 						pThis->RecenterMousePos();
 					}
 
+					const RubyIVec2 newSize = { ev->width, ev->height };
+					if( newSize.x == pThis->m_LastReportedSize.x && newSize.y == pThis->m_LastReportedSize.y )
+						break;
+
+					pThis->m_LastReportedSize = newSize;
 					pThis->GetParent()->DispatchEvent<RubyWindowResizeEvent>( EventType::Resize, ev->width, ev->height );
 				} break;
 
-				case XCB_EXPOSE:
+				case XCB_CLIENT_MESSAGE:
 				{
-					xcb_expose_event_t* ev = (xcb_expose_event_t*)pEvent;
+					xcb_client_message_event_t* ev = (xcb_client_message_event_t*)pEvent;
 
-					xcb_window_t XcbWindow = ev->window;
-					auto* pThis = RubyLibrary::Get().FindWindowFromXcbHnd( XcbWindow );
+					auto* pThis = RubyLibrary::Get().FindWindowFromXcbHnd( ev->window );
 					if( !pThis )
 						break;
 
-					pThis->GetParent()->DispatchEvent<RubyWindowResizeEvent>( EventType::Resize, ev->width, ev->height );
+					if( ev->type == pThis->m_WmProtocolsAtom && ev->data.data32[ 0 ] == pThis->m_WmDeleteWindowAtom )
+					{
+						pThis->GetParent()->DispatchEvent<Event>( EventType::Close, EventCategory::EC_Ruby );
+						pThis->CloseWindow();
+					}
 				} break;
 
 				case XCB_BUTTON_PRESS:
@@ -476,6 +508,10 @@ namespace Saturn {
 				{
 					xcb_enter_notify_event_t* ev = (xcb_enter_notify_event_t*)pEvent;
 
+					// Grabbing/ungrabbing the pointer sends crossing events.
+					if( ev->mode == XCB_NOTIFY_MODE_GRAB || ev->mode == XCB_NOTIFY_MODE_UNGRAB )
+						break;
+
 					xcb_window_t XcbWindow = ev->event;
 					auto* pThis = RubyLibrary::Get().FindWindowFromXcbHnd( XcbWindow );
 
@@ -488,6 +524,9 @@ namespace Saturn {
 				case XCB_LEAVE_NOTIFY: 
 				{
 					xcb_leave_notify_event_t* ev = (xcb_leave_notify_event_t*)pEvent;
+
+					if( ev->mode == XCB_NOTIFY_MODE_GRAB || ev->mode == XCB_NOTIFY_MODE_UNGRAB )
+						break;
 
 					xcb_window_t XcbWindow = ev->event;
 					auto* pThis = RubyLibrary::Get().FindWindowFromXcbHnd( XcbWindow );
@@ -516,13 +555,17 @@ namespace Saturn {
 						RubyIVec2 lastPos = pThis->GetParent()->GetLastMousePos();
 
 						RubyIVec2 deltaPos = { x - lastPos.x, y - lastPos.y };
-						RubyIVec2 lockedDelta = pThis->GetParent()->GetVirtualMousePos();
-						lockedDelta += deltaPos;
 
-						pThis->GetParent()->DispatchEvent<RubyMouseMoveEvent>( 
-								EventType::MouseMoved, ( float ) lockedDelta.x, ( float ) lockedDelta.y );
+						if( deltaPos.x != 0 || deltaPos.y != 0 )
+						{
+							RubyIVec2 lockedDelta = pThis->GetParent()->GetVirtualMousePos();
+							lockedDelta += deltaPos;
 
-						pThis->GetParent()->IntrnlSetLockedMousePos( lockedDelta );
+							pThis->GetParent()->DispatchEvent<RubyMouseMoveEvent>( 
+									EventType::MouseMoved, ( float ) lockedDelta.x, ( float ) lockedDelta.y );
+
+							pThis->GetParent()->IntrnlSetLockedMousePos( lockedDelta );
+						}
 					}
 					else
 					{
@@ -542,9 +585,15 @@ namespace Saturn {
 					if( !pThis )
 						break;
 
-					if( pThis->GetParent()->GetCursorMode() == RubyCursorMode::Locked )
+					// Focus changes from temporary keyboard grabs (e.g. WM shortcuts) are ignored for cursor locking.
+					const bool grabFocusChange = ev->mode == XCB_NOTIFY_MODE_GRAB || ev->mode == XCB_NOTIFY_MODE_UNGRAB;
+
+					if( !grabFocusChange && pThis->GetParent()->GetCursorMode() == RubyCursorMode::Locked )
 					{
-						pThis->GetParent()->SetMouseCursor( RubyCursorType::Arrow );
+						// Re-lock the cursor now that we have focus again.
+						pThis->ConfigureClipRect();
+						pThis->UpdateCursorIcon();
+						pThis->RecenterMousePos();
 					}
 					
 					pThis->GetParent()->DispatchEvent<RubyFocusEvent>( EventType::WindowFocus, true );
@@ -560,9 +609,12 @@ namespace Saturn {
 					if( !pThis )
 						break;
 
-					if( pThis->GetParent()->GetCursorMode() == RubyCursorMode::Locked )
+					const bool grabFocusChange = ev->mode == XCB_NOTIFY_MODE_GRAB || ev->mode == XCB_NOTIFY_MODE_UNGRAB;
+
+					if( !grabFocusChange && pThis->GetParent()->GetCursorMode() == RubyCursorMode::Locked )
 					{
-						pThis->GetParent()->SetMouseCursor( RubyCursorType::None );
+						pThis->UngrabPointer();
+						pThis->SetMouseCursor( RubyCursorType::Arrow );
 					}
 					
 					pThis->GetParent()->DispatchEvent<RubyFocusEvent>( EventType::WindowFocus, false );
@@ -593,6 +645,7 @@ namespace Saturn {
 					}
 
 					const RubyKey saturnKey = ConvertX11KeycodeToRuby( keycode );
+					pThis->GetParent()->IntrnlSetKeyDown( saturnKey, true );
 					pThis->GetParent()->DispatchEvent<RubyKeyEvent>( EventType::KeyPressed, saturnKey, saturnKey, HandleKeyMods( ev->state ) );
 				} break;
 				
@@ -612,6 +665,7 @@ namespace Saturn {
 					xkb_state_update_key( RubyLibrary::Get().GetXkbState(), keycode, direction );
 
 					const RubyKey saturnKey = ConvertX11KeycodeToRuby( ev->detail );
+					pThis->GetParent()->IntrnlSetKeyDown( saturnKey, false );
 					pThis->GetParent()->DispatchEvent<RubyKeyEvent>( EventType::KeyReleased, saturnKey, saturnKey, HandleKeyMods( ev->state ) );
 				} break;
 				
@@ -641,6 +695,99 @@ namespace Saturn {
 
 	void RubyXcbBackend::ConfigureClipRect()
 	{
+		if( !m_PointerGrabbed )
+			GrabPointer();
+	}
+
+	bool RubyXcbBackend::GrabPointer()
+	{
+		const uint16_t eventMask = XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_BUTTON_RELEASE | XCB_EVENT_MASK_POINTER_MOTION;
+
+		xcb_grab_pointer_cookie_t cookie = xcb_grab_pointer(
+			m_pConnection,
+			1, // owner_events: keep normal event delivery to our window.
+			m_Handle,
+			eventMask,
+			XCB_GRAB_MODE_ASYNC,
+			XCB_GRAB_MODE_ASYNC,
+			m_Handle, // confine_to
+			GetHiddenCursor(),
+			XCB_CURRENT_TIME );
+
+		xcb_grab_pointer_reply_t* pReply = xcb_grab_pointer_reply( m_pConnection, cookie, nullptr );
+
+		// Can fail if another client holds a grab... UpdateLockedPointer will retry.
+		m_PointerGrabbed = pReply && pReply->status == XCB_GRAB_STATUS_SUCCESS;
+		std::free( pReply );
+
+		return m_PointerGrabbed;
+	}
+
+	void RubyXcbBackend::UngrabPointer()
+	{
+		if( !m_PointerGrabbed )
+			return;
+
+		xcb_ungrab_pointer( m_pConnection, XCB_CURRENT_TIME );
+		xcb_flush( m_pConnection );
+
+		m_PointerGrabbed = false;
+	}
+
+	xcb_cursor_t RubyXcbBackend::GetHiddenCursor()
+	{
+		if( m_HiddenCursor != XCB_NONE )
+			return m_HiddenCursor;
+
+		const xcb_pixmap_t pixmap = xcb_generate_id( m_pConnection );
+		xcb_create_pixmap( m_pConnection, 1, pixmap, m_Handle, 1, 1 );
+
+		const xcb_gcontext_t gc = xcb_generate_id( m_pConnection );
+		const uint32_t foreground = 0;
+		xcb_create_gc( m_pConnection, gc, pixmap, XCB_GC_FOREGROUND, &foreground );
+
+		const xcb_rectangle_t rect = { 0, 0, 1, 1 };
+		xcb_poly_fill_rectangle( m_pConnection, pixmap, gc, 1, &rect );
+
+		m_HiddenCursor = xcb_generate_id( m_pConnection );
+		xcb_create_cursor( m_pConnection, m_HiddenCursor, pixmap, pixmap, 0, 0, 0, 0, 0, 0, 0, 0 );
+
+		xcb_free_gc( m_pConnection, gc );
+		xcb_free_pixmap( m_pConnection, pixmap );
+
+		return m_HiddenCursor;
+	}
+
+	void RubyXcbBackend::ApplyHiddenCursor()
+	{
+		const xcb_cursor_t cursor = GetHiddenCursor();
+		xcb_change_window_attributes( m_pConnection, m_Handle, XCB_CW_CURSOR, &cursor );
+		xcb_flush( m_pConnection );
+
+		m_CurrentCursorType = RubyCursorType::None;
+	}
+
+	void RubyXcbBackend::UpdateLockedPointer()
+	{
+		if( m_pWindow->GetCursorMode() != RubyCursorMode::Locked )
+			return;
+
+		// We lost the grab (or never got it).
+		if( !m_PointerGrabbed )
+		{
+			if( !Focused() )
+				return;
+
+			ConfigureClipRect();
+			UpdateCursorIcon();
+		}
+
+		const RubyIVec2 lastPos = m_pWindow->GetLastMousePos();
+		const int centreX = ( int ) ( m_pWindow->GetWidth() * 0.5f );
+		const int centreY = ( int ) ( m_pWindow->GetHeight() * 0.5f );
+
+		if( lastPos.x != centreX || lastPos.y != centreY )
+			RecenterMousePos();
 	}
 
 	void RubyXcbBackend::RecenterMousePos()
@@ -662,30 +809,26 @@ namespace Saturn {
 
 	void RubyXcbBackend::SetTitle( const std::string& rTitle )
 	{
-		xcb_change_property(
-			m_pConnection,
-			XCB_PROP_MODE_REPLACE,
-			m_Handle,
-			XCB_ATOM_WM_NAME,
-			XCB_ATOM_STRING,
-			32,
-			rTitle.size(),
-			rTitle.data()
-		);
+		SetTitleUtf8( rTitle );
+		xcb_flush( m_pConnection );
 	}
 
 	void RubyXcbBackend::SetTitle( const std::wstring& rTitle )
 	{
-		xcb_change_property(
-			m_pConnection,
-			XCB_PROP_MODE_REPLACE,
-			m_Handle,
-			XCB_ATOM_WM_NAME,
-			XCB_ATOM_STRING,
-			32,
-			rTitle.size(),
-			rTitle.data()
-		);
+		SetTitleUtf8( Auxiliary::ConvertWString( rTitle ) );
+		xcb_flush( m_pConnection );
+	}
+
+	void RubyXcbBackend::SetTitleUtf8( const std::string& rTitle )
+	{
+		// Legacy WM_NAME, for WMs that don't read _NET_WM_NAME.
+		xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, XCB_ATOM_WM_NAME, XCB_ATOM_STRING, 8, rTitle.size(), rTitle.data() );
+
+		const xcb_atom_t netWmName = XcbGetAtom( m_pConnection, "_NET_WM_NAME" );
+		const xcb_atom_t utf8String = XcbGetAtom( m_pConnection, "UTF8_STRING" );
+
+		if( netWmName != XCB_NONE && utf8String != XCB_NONE )
+			xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, netWmName, utf8String, 8, rTitle.size(), rTitle.data() );
 	}
 
 	void RubyXcbBackend::Maximize()
@@ -924,7 +1067,9 @@ namespace Saturn {
 		{
 			case RubyCursorType::None:
 			{
-				SetXcbCursor( m_pConnection, m_Handle, nullptr );
+				const xcb_cursor_t cursor = GetHiddenCursor();
+				xcb_change_window_attributes( m_pConnection, m_Handle, XCB_CW_CURSOR, &cursor );
+				xcb_flush( m_pConnection );
 			} break;
 
 			case RubyCursorType::Arrow:
@@ -976,12 +1121,20 @@ namespace Saturn {
 	{
 		if( m_pWindow->GetCursorMode() == RubyCursorMode::Locked ) 
 		{
-			SetXcbCursor( m_pConnection, m_Handle, nullptr );
+			ApplyHiddenCursor();
 		}
 	}
 
 	void RubyXcbBackend::SetMouseCursorMode( RubyCursorMode mode )
 	{
+		if( mode != RubyCursorMode::Locked )
+		{
+			UngrabPointer();
+
+			if( s_pLockedBackend == this )
+				s_pLockedBackend = nullptr;
+		}
+
 		switch( mode )
 		{
 			case RubyCursorMode::Normal:
@@ -1004,6 +1157,8 @@ namespace Saturn {
 
 			case RubyCursorMode::Locked:
 			{
+				s_pLockedBackend = this;
+
 				if( !Focused() )
 					break;
 
@@ -1028,28 +1183,31 @@ namespace Saturn {
 
 	RubyVec2 RubyXcbBackend::GetMousePos()
 	{
-		const auto cookieReq = xcb_query_pointer( m_pConnection, m_Handle );
-		auto reply = xcb_query_pointer_reply( m_pConnection, cookieReq, NULL );
+		const auto cookie = xcb_query_pointer( m_pConnection, m_Handle );
+		xcb_query_pointer_reply_t* pReply = xcb_query_pointer_reply( m_pConnection, cookie, nullptr );
 
-		xcb_screen_t *screen = xcb_setup_roots_iterator(xcb_get_setup(m_pConnection)).data;
+		if( !pReply )
+			return {};
 
-		xcb_translate_coordinates_cookie_t cookie = xcb_translate_coordinates(
-			m_pConnection,
-			screen->root,
-			m_Handle,
-			reply->root_x,
-			reply->root_y
-		);
+		const RubyVec2 position = { ( float ) pReply->win_x, ( float ) pReply->win_y };
+		std::free( pReply );
 
-		xcb_translate_coordinates_reply_t* tsReply = xcb_translate_coordinates_reply(
-			m_pConnection, cookie, nullptr
-		);
-
-		return { (float)tsReply->dst_x, (float)tsReply->dst_y };
+		return position;
 	}
 
 	void RubyXcbBackend::DestroyWindow()
 	{
+		UngrabPointer();
+
+		if( s_pLockedBackend == this )
+			s_pLockedBackend = nullptr;
+
+		if( m_HiddenCursor != XCB_NONE )
+		{
+			xcb_free_cursor( m_pConnection, m_HiddenCursor );
+			m_HiddenCursor = XCB_NONE;
+		}
+
 		xcb_destroy_window( m_pConnection, m_Handle );
 		xcb_flush( m_pConnection );
 	}
@@ -1065,36 +1223,85 @@ namespace Saturn {
 		{
 			case RubyWindowShowCmd::NoActivate:
 			case RubyWindowShowCmd::Default:
+			{
+				if( m_WindowSpecification.Style == RubyStyle::BorderlessFullscreen )
+					SetInitialFullscreenState();
+
 				xcb_map_window( m_pConnection, m_Handle );
-				break;
+			} break;
 
 			case RubyWindowShowCmd::Fullscreen:
 			{
-				xcb_atom_t stateAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE" );
-				xcb_atom_t fullscreenAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE_FULLSCREEN" );
+				if( m_WindowSpecification.Style == RubyStyle::Borderless || m_WindowSpecification.Style == RubyStyle::BorderlessNoResize )
+					SetDecorations( false );
 
-				xcb_screen_t* pScreen = xcb_setup_roots_iterator( xcb_get_setup( m_pConnection ) ).data;
+				SetInitialFullscreenState();
+				xcb_map_window( m_pConnection, m_Handle );
 
-				xcb_client_message_event_t event{ 0} ;
-				event.response_type = XCB_CLIENT_MESSAGE;
-				event.format = 32;
-				event.window = m_Handle;
-				event.type = stateAtom;
-				event.data.data32[ 0 ] = 1; // 1 == add.
-				event.data.data32[ 1 ] = fullscreenAtom;
-				event.data.data32[ 2 ] = XCB_ATOM_NONE;
-				event.data.data32[ 3 ] = 1;
-			
-				xcb_send_event( 
-					m_pConnection, 
-					0, 
-					pScreen->root, 
-					XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY, 
-					reinterpret_cast<const char*>( &event ) );
+				RequestFullscreenState( true );
 			} break;
 		}
 
 		xcb_flush( m_pConnection );
+	}
+
+	void RubyXcbBackend::SetDecorations( bool Enabled )
+	{
+		const xcb_atom_t motifHints = XcbGetAtom( m_pConnection, "_MOTIF_WM_HINTS" );
+		if( motifHints == XCB_NONE )
+			return;
+
+		RubyXcbMotfiHints hints{};
+		hints.Flags = 2u; // MWM_HINTS_DECORATIONS
+		hints.Functions = 0u;
+		hints.Decorations = Enabled ? 1u : 0u; // MWM_DECOR_ALL
+		hints.InputMode = 0;
+		hints.Status = 0u;
+
+		xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, motifHints, motifHints, 32, 5, &hints );
+	}
+
+	void RubyXcbBackend::SetInitialFullscreenState()
+	{
+		const xcb_atom_t stateAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE" );
+		const xcb_atom_t fullscreenAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE_FULLSCREEN" );
+
+		if( stateAtom == XCB_NONE || fullscreenAtom == XCB_NONE )
+			return;
+
+		xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, stateAtom, XCB_ATOM_ATOM, 32, 1, &fullscreenAtom );
+
+		const xcb_atom_t bypassCompositor = XcbGetAtom( m_pConnection, "_NET_WM_BYPASS_COMPOSITOR" );
+		if( bypassCompositor != XCB_NONE )
+		{
+			const uint32_t value = 1;
+			xcb_change_property( m_pConnection, XCB_PROP_MODE_REPLACE, m_Handle, bypassCompositor, XCB_ATOM_CARDINAL, 32, 1, &value );
+		}
+	}
+
+	void RubyXcbBackend::RequestFullscreenState( bool Enabled )
+	{
+		const xcb_atom_t stateAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE" );
+		const xcb_atom_t fullscreenAtom = XcbGetAtom( m_pConnection, "_NET_WM_STATE_FULLSCREEN" );
+
+		xcb_screen_t* pScreen = xcb_setup_roots_iterator( xcb_get_setup( m_pConnection ) ).data;
+
+		xcb_client_message_event_t event{ 0 };
+		event.response_type = XCB_CLIENT_MESSAGE;
+		event.format = 32;
+		event.window = m_Handle;
+		event.type = stateAtom;
+		event.data.data32[ 0 ] = Enabled ? 1 : 0; // _NET_WM_STATE_ADD : _NET_WM_STATE_REMOVE
+		event.data.data32[ 1 ] = fullscreenAtom;
+		event.data.data32[ 2 ] = XCB_ATOM_NONE;
+		event.data.data32[ 3 ] = 1;
+
+		xcb_send_event(
+			m_pConnection,
+			0,
+			pScreen->root,
+			XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
+			reinterpret_cast<const char*>( &event ) );
 	}
 
 	void RubyXcbBackend::HideWindow()
@@ -1133,6 +1340,10 @@ namespace Saturn {
 	void RubyXcbBackend::PollEvents()
 	{
 		HandleXcbEvents();
+
+		// Done after draining the queue so the recentre warp doesn't race with motion events we haven't read yet.
+		if( s_pLockedBackend )
+			s_pLockedBackend->UpdateLockedPointer();
 	}
 
 	bool RubyXcbBackend::PendingClose()
@@ -1148,39 +1359,47 @@ namespace Saturn {
 
 	RubyIVec2 RubyXcbBackend::GetWindowPos()
 	{
-		const auto geoReq = xcb_get_geometry( m_pConnection, m_Handle );
-		auto* pGeo = xcb_get_geometry_reply(m_pConnection, geoReq, NULL);
-		
-		xcb_get_setup(m_pConnection);
-		xcb_screen_t *screen = xcb_setup_roots_iterator(xcb_get_setup(m_pConnection)).data;
+		xcb_screen_t* pScreen = xcb_setup_roots_iterator( xcb_get_setup( m_pConnection ) ).data;
 
-		xcb_translate_coordinates_cookie_t cookie = xcb_translate_coordinates(
-			m_pConnection,
-			m_Handle,
-			screen->root,
-			0, 0
-		);
+		xcb_translate_coordinates_cookie_t cookie = xcb_translate_coordinates( m_pConnection, m_Handle, pScreen->root, 0, 0 );
+		xcb_translate_coordinates_reply_t* pReply = xcb_translate_coordinates_reply( m_pConnection, cookie, nullptr );
 
-		xcb_translate_coordinates_reply_t* reply = xcb_translate_coordinates_reply(m_pConnection, cookie, NULL);
+		if( !pReply )
+			return {};
 
-		return { reply->dst_x, reply->dst_y };
+		const RubyIVec2 position = { pReply->dst_x, pReply->dst_y };
+		std::free( pReply );
+
+		return position;
 	}
 
 	bool RubyXcbBackend::MouseInRect()
 	{
-		const auto cookieReq = xcb_query_pointer( m_pConnection, m_Handle );
-		auto reply = xcb_query_pointer_reply( m_pConnection, cookieReq, nullptr );
+		xcb_screen_t* pScreen = xcb_setup_roots_iterator( xcb_get_setup( m_pConnection ) ).data;
+		xcb_window_t window = pScreen->root;
 
-		bool inRect = false;
-		if( reply )
+		// Limit against a misbehaving server.
+		for( int depth = 0; depth < 16 && window != XCB_NONE; ++depth )
 		{
-			if( reply->root == m_Handle )
-				inRect = true;
+			if( window == m_Handle )
+				return true;
 
-			std::free( reply );
+			xcb_query_pointer_reply_t* pReply = xcb_query_pointer_reply( m_pConnection, xcb_query_pointer( m_pConnection, window ), nullptr );
+			if( !pReply )
+				return false;
+
+			// Pointer is on another screen.
+			if( !pReply->same_screen )
+			{
+				std::free( pReply );
+				return false;
+			}
+
+			window = pReply->child;
+			std::free( pReply );
 		}
 
-		return inRect;
+		return false;
 	}
 
 	void RubyXcbBackend::FlashAttention()

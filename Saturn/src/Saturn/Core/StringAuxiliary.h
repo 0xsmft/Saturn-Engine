@@ -47,8 +47,61 @@ namespace Saturn {
 
 			return result;
 #else
-//#error "ConvertString not implemented on other platforms yet!"
-			return {};
+			std::wstring result;
+			result.reserve( str.size() );
+
+			const size_t size = str.size();
+			size_t i = 0;
+
+			while( i < size )
+			{
+				const unsigned char lead = static_cast<unsigned char>( str[ i ] );
+
+				uint32_t cp = 0;
+				size_t length = 0;
+				uint32_t minimum = 0;
+
+				if( lead < 0x80 )                { cp = lead;        length = 1; minimum = 0; }
+				else if( ( lead & 0xE0 ) == 0xC0 ) { cp = lead & 0x1F; length = 2; minimum = 0x80; }
+				else if( ( lead & 0xF0 ) == 0xE0 ) { cp = lead & 0x0F; length = 3; minimum = 0x800; }
+				else if( ( lead & 0xF8 ) == 0xF0 ) { cp = lead & 0x07; length = 4; minimum = 0x10000; }
+				else
+				{
+					result.push_back( static_cast<wchar_t>( 0xFFFD ) );
+					i++;
+					continue;
+				}
+
+				size_t consumed = 1;
+				bool valid = true;
+
+				for( ; consumed < length; consumed++ )
+				{
+					if( i + consumed >= size )
+					{
+						valid = false;
+						break;
+					}
+
+					const unsigned char cont = static_cast<unsigned char>( str[ i + consumed ] );
+					if( ( cont & 0xC0 ) != 0x80 )
+					{
+						valid = false;
+						break;
+					}
+
+					cp = ( cp << 6 ) | ( cont & 0x3F );
+				}
+
+				// Reject truncated, overlong, surrogate and out of range sequences.
+				if( !valid || cp < minimum || cp > 0x10FFFF || ( cp >= 0xD800 && cp <= 0xDFFF ) )
+					cp = 0xFFFD;
+
+				result.push_back( static_cast<wchar_t>( cp ) );
+				i += consumed;
+			}
+
+			return result;
 #endif
 		}
 
@@ -63,8 +116,41 @@ namespace Saturn {
 
 			return result;
 #else
-//#error "ConvertWString not implemented on other platforms yet!"
-			return {};
+			std::string result;
+			result.reserve( str.size() );
+
+			for( const wchar_t wc : str )
+			{
+				uint32_t cp = static_cast<uint32_t>( wc );
+
+				if( cp > 0x10FFFF || ( cp >= 0xD800 && cp <= 0xDFFF ) )
+					cp = 0xFFFD;
+
+				if( cp < 0x80 )
+				{
+					result.push_back( static_cast<char>( cp ) );
+				}
+				else if( cp < 0x800 )
+				{
+					result.push_back( static_cast<char>( 0xC0 | ( cp >> 6 ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( cp & 0x3F ) ) );
+				}
+				else if( cp < 0x10000 )
+				{
+					result.push_back( static_cast<char>( 0xE0 | ( cp >> 12 ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( ( cp >> 6 ) & 0x3F ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( cp & 0x3F ) ) );
+				}
+				else
+				{
+					result.push_back( static_cast<char>( 0xF0 | ( cp >> 18 ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( ( cp >> 12 ) & 0x3F ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( ( cp >> 6 ) & 0x3F ) ) );
+					result.push_back( static_cast<char>( 0x80 | ( cp & 0x3F ) ) );
+				}
+			}
+
+			return result;
 #endif
 		}
 

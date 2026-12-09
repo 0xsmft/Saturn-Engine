@@ -274,8 +274,10 @@ namespace Saturn {
 
 //		VK_CHECK( vkEndCommandBuffer( CommandBuffer ) );
 
+		VulkanContext::Get()->LockQueue();
 		ImGui::UpdatePlatformWindows();
 		ImGui::RenderPlatformWindowsDefault();
+		VulkanContext::Get()->UnlockQueue();
 #endif
 	}
 }

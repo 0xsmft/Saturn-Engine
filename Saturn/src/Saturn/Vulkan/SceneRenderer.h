@@ -290,7 +290,7 @@ namespace Saturn {
 		RendererCamera CurrentCamera;
 
 		//////////////////////////////////////////////////////////////////////////
-		
+
 		bool IsSwapchainTarget = false;
 		bool Resized = false;
 		bool SSAONoiseGenerated = false;
@@ -897,6 +897,9 @@ namespace Saturn {
 
 		void RenderStaticMeshes();
 		void RenderDynamicMeshes();
+
+		void ResetAtmosphere( VkCommandBuffer cmdBuf = nullptr );
+		void ClearAtmosphereImagesIfNeeded();
 
 		void AddScheduledFunction( ScheduledFunc&& rrFunc );
 

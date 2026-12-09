@@ -1907,10 +1907,6 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		// Is this really needed?
-		if( !m_pScene )
-			return;
-
 		auto& rSceneEnvironment = m_RendererData.SceneEnvironment;
 
 		// The cubemap environment is still needed for image based lighting, so keep it up to
@@ -1975,6 +1971,9 @@ namespace Saturn {
 	void SceneRenderer::RenderPhysicalSky()
 	{
 		SAT_PF_EVENT();
+
+		if( m_pScene->GetDirectionalLightEntity().Expired() )
+			return;
 
 		const auto& rDirLight = m_pScene->m_Lights.DirectionalLights[ 0 ];
 		const AtmosphereSkySettings& rSky = rDirLight.Sky;
@@ -2522,11 +2521,15 @@ namespace Saturn {
 	{
 		if( pScene == nullptr ) 
 		{
+			ResetAtmosphere();
+
 			m_pScene = nullptr;
 			return;
 		}
 
 		m_pScene = pScene;
+
+		ResetAtmosphere();
 
 		// Reset now, just incase the new scene doesn't have skylight.
 		m_RendererData.SceneEnvironment.Turbidity = 0.0f;
@@ -2996,6 +2999,22 @@ namespace Saturn {
 				rTransformData.Offset, index, m_RendererData.DynamicMeshMaterial );
 
 			index += Cmd.Instances;
+		}
+	}
+
+	void SceneRenderer::ResetAtmosphere( VkCommandBuffer cmdBuf /*=nullptr*/ )
+	{
+		m_RendererData.CloudsReconstructOut->ClearImage( cmdBuf, glm::vec4{ 0.0f, 0.0f, 0.0f, 1.0f } );
+		m_RendererData.CloudShadowMap->ClearImage( cmdBuf, glm::one<glm::vec4>() );
+		m_RendererData.CloudsHistory->ClearImage( cmdBuf, glm::zero<glm::vec4>() );
+		m_RendererData.CloudsHistoryValid = false;
+	}
+
+	void SceneRenderer::ClearAtmosphereImagesIfNeeded()
+	{
+		if( m_RendererData.CloudsHistoryValid )
+		{
+			ResetAtmosphere( m_RendererData.CommandBuffer );
 		}
 	}
 
@@ -3620,6 +3639,9 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
+		if( m_pScene->GetDirectionalLightEntity().Expired() )
+			return;
+
 		m_RendererData.AtmosphereTimer.Reset();
 
 		struct USkyData
@@ -3935,6 +3957,13 @@ namespace Saturn {
 	void SceneRenderer::VolumetricCloudsPass()
 	{
 		SAT_PF_EVENT();
+
+		// Cannot render atmosphere with no sky light entity.
+		if( m_pScene->GetDirectionalLightEntity().Expired() ) 
+		{
+			ClearAtmosphereImagesIfNeeded();
+			return;
+		}
 
 		m_RendererData.AtmosphereVCTimer.Reset();
 

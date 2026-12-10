@@ -133,7 +133,7 @@ namespace Saturn {
 			if( !bounds->GetBuilder().GetNavMesh() ) 
 			{
 				SAT_CORE_ERROR( "No navmesh to find a nearest poly in! (m_pNavMesh == nullptr)" );
-				return SAT_DETOUR_NULLNAVNODE;
+				return kDetourInvalidNavNode;
 			}
 		}
 
@@ -142,7 +142,7 @@ namespace Saturn {
 		filter.setExcludeFlags( 0 );
 		float polyPickExt[ 3 ] = { 2.0f, 4.0f, 2.0f };
 
-		dtPolyRef nearestPoly = SAT_DETOUR_NULLNAVNODE;
+		dtPolyRef nearestPoly = kDetourInvalidNavNode;
 		m_pNavMeshQuery->findNearestPoly( glm::value_ptr( rPosition ), polyPickExt, &filter, &nearestPoly, pNearestPoint );
 
 		return nearestPoly;
@@ -158,7 +158,7 @@ namespace Saturn {
 		glm::vec3 dest{};
 
 		dtQueryFilter filter;
-		dtPolyRef randomRef = SAT_DETOUR_NULLNAVNODE;
+		dtPolyRef randomRef = kDetourInvalidNavNode;
 
 		const auto status = m_pNavMeshQuery->findRandomPoint( &filter, RcRandom, &randomRef, glm::value_ptr( dest ) );
 		if( status != DT_SUCCESS )
@@ -166,7 +166,7 @@ namespace Saturn {
 			return std::unexpected( status );
 		}
 
-		if( randomRef == SAT_DETOUR_NULLNAVNODE )
+		if( randomRef == kDetourInvalidNavNode )
 		{
 			SAT_CORE_WARN( "[NavigationSystem/GetRandomPointInNavMesh] Random poly is outside of the NavMesh!" );
 			return std::unexpected( DT_FAILURE );

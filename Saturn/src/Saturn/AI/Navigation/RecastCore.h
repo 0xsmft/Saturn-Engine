@@ -33,9 +33,13 @@
 #define RC_CHECK( x ) Saturn::_rcCheckResult(x)
 #define DT_CHECK( x ) Saturn::_dtCheckResult(x)
 
-#define SAT_DETOUR_NULLNAVNODE 0
-
 namespace Saturn {
+
+#if defined( DT_POLYREF64 )
+	constexpr uint64_t kDetourInvalidNavNode = 0llu;
+#else
+	constexpr unsigned int kDetourInvalidNavNode = 0u;
+#endif
 
 	inline void _rcCheckResult( bool Result )
 	{

@@ -152,10 +152,6 @@ namespace Saturn {
 				case AluraInputActionState::Held:
 				{
 					rMouseInputState.HeldTime += ts.Seconds();
-					if( rMouseInputState.HeldTime >= 0.012f )
-					{
-						rMouseInputState.ButtonState = AluraInputActionState::Held;
-					}
 				} break;
 
 				// Start grace period cooldown.
@@ -1709,6 +1705,8 @@ namespace Saturn {
 				{
 					m_DoubleClickedMouseButton[ btn ] = true;
 				}
+
+				rMouseButton.HeldTime = 0.0f;
 			} break;
 
 			case AluraInputActionState::Released:
@@ -1939,17 +1937,8 @@ namespace Saturn {
 				// Ruby doesn't keep track of mouse buttons being held yet...
 				case AluraInputActionState::Pressed:
 				{
-					if( rInputState.HeldTime < 0.007f )
-					{
-						rInputState.ButtonState = AluraInputActionState::Released;
-					}
-					else
-					{
-						if( m_DoubleClickedMouseButton[ i ] )
-						{
-							m_DoubleClickedMouseButton[ i ] = false;
-						}
-					}
+					rInputState.ButtonState = AluraInputActionState::Held;
+					m_DoubleClickedMouseButton[ i ] = false;
 				} break;
 
 				// Any keys that were released are now cleared to no-state.

@@ -235,6 +235,20 @@ namespace Saturn::Auxiliary {
 
 	extern void DrawArrowOffset( ImVec2 rStartPoint, ImVec2 rEndPoint, ImU32 color, float thinkness = 2.0f, float headSize = 12.0f, float offset = 5.0f );
 
+	//
+	// Sorry I can't think of a better name
+	// for this function.
+	// 
+	// But it does what it says.
+	//
+	extern void DrawRedWarningBox( const std::string& rString );
+
+	//
+	// Same as DrawRedWarningBox
+	// but in blue.
+	//
+	extern void DrawBlueWarningBox( const std::string& rString );
+
 	template<typename Function>
 	inline bool DrawAssetFinder( AssetType allowedTypes, AssetID lastID, bool* rOpen, Function&& rrFunction )
 	{

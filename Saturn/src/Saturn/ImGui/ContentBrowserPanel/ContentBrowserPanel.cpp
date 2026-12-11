@@ -1860,19 +1860,7 @@ namespace Saturn {
 
 			if( m_IllegalClassName )
 			{
-				const char* pWarningText = "Illegal class name!";
-
-				const ImVec2 padding = ImGui::GetStyle().FramePadding;
-				const ImVec2 textPosition = ImGui::GetCursorScreenPos();
-				const ImVec2 textSize = ImGui::CalcTextSize( pWarningText );
-
-				const ImVec2 min = ImVec2( textPosition.x - padding.x, textPosition.y - padding.y );
-				const ImVec2 max = ImVec2( textPosition.x + padding.x + textSize.x, textPosition.y + padding.y + textSize.y );
-
-				ImGui::GetWindowDrawList()->AddRectFilled( min, max,
-					IM_COL32( 200, 30, 60, 255 ), 2.0f, ImDrawFlags_RoundCornersAll );
-
-				ImGui::TextUnformatted( pWarningText );
+				Auxiliary::DrawRedWarningBox( "Illegal class name!" );
 			}
 
 			ImGuiIO& rIO = ImGui::GetIO();

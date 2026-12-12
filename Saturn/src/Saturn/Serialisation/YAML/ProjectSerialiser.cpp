@@ -32,6 +32,8 @@
 #include "YamlAux.h"
 #include "Saturn/Audio/AudioSystem.h"
 
+#include "Saturn/Core/FilesystemPathAuxiliary.h"
+
 #if defined(SAT_WITH_STEAM)
 #include "Saturn/Online/Steam/SteamOnlineSystemAPI.h"
 #endif
@@ -173,6 +175,8 @@ namespace Saturn {
 		newConfig.EditorStartupSceneID = project[ "EdStartupScene" ].as<uint64_t>( 0 );
 		newConfig.Path = rFilePath;
 
+		SAT_CORE_ASSERT( Auxiliary::FilesystemPathAuxiliary::IsStringValid( newConfig.Name ), "Project name now contains invlaid characters, maybe was editied after creation." );
+
 		// Create project
 		Ref<Project> newProject = Ref<Project>::Create( newConfig );
 
@@ -189,6 +193,8 @@ namespace Saturn {
 #endif
 		newProject->SetDeveloperVersion( project[ "DeveloperVersion" ].as<std::string>( std::string() ) );
 		newProject->SetPublisher( project[ "Publisher" ].as<std::string>( std::string() ) );
+
+		SAT_CORE_ASSERT( Auxiliary::FilesystemPathAuxiliary::IsStringValidAllowEmpty( newProject->GetPublisher() ), "Project publisher now contains invalid characters, maybe was editied after creation." );
 
 		{
 			const auto rawValue = project[ "GameSavedLocation" ].as<uint16_t>( 0 );

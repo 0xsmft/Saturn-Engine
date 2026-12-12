@@ -1542,12 +1542,18 @@ namespace Saturn {
 	void EditorLayer::DrawProjectSettingsWindow()
 	{
 		static bool shouldSaveProject = false;
+		bool canSaveProject = true;
 
 		ImGuiIO& rIO = ImGui::GetIO();
 
 		ImGui::SetNextWindowPos( ImVec2( rIO.DisplaySize.x * 0.5f - 150.0f, rIO.DisplaySize.y * 0.5f - 150.0f ), ImGuiCond_Once );
 		if( ImGui::Begin( "Project settings", &m_ShowUserSettings ) )
 		{
+			if( shouldSaveProject )
+			{
+				Auxiliary::DrawBlueWarningBox( "Project setting will save when the window is closed." );
+			}
+
 			Ref<Project> ActiveProject = Project::GetActiveProject();
 
 			auto& rConfig = ActiveProject->GetConfig();
@@ -1599,8 +1605,23 @@ namespace Saturn {
 					ActiveProject->SetPublisher( tempPub );
 					shouldSaveProject = true;
 				}
+
 			}
 			ImGui::EndHorizontal();
+
+			if( !Auxiliary::FilesystemPathAuxiliary::IsStringValidAllowEmpty( ActiveProject->GetPublisher() ) )
+			{
+				Auxiliary::DrawRedWarningBox( "Invalid publisher name!" );
+				shouldSaveProject = false;
+				canSaveProject = false;
+			}
+
+			if( !canSaveProject )
+			{
+				Auxiliary::DrawRedWarningBox( "Project will not save with invalid data." );
+			}
+
+			//////////////////////////////////
 
 			ImGui::PushFont( boldFont );
 			ImGui::Text( "Project Defaults" );
@@ -2466,7 +2487,7 @@ namespace Saturn {
 		ImGui::End();
 
 		// Only save project if the window has been closed.
-		if( shouldSaveProject && !m_ShowUserSettings )
+		if( canSaveProject && ( shouldSaveProject && !m_ShowUserSettings ) )
 		{
 			ProjectSerialiser ps;
 			ps.Serialise();

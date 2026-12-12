@@ -288,6 +288,21 @@ namespace SaturnBuildTool
                 return false;
             }
 
+            // The targets knows where the files are,
+            // so we need to build them.
+            Shared.RulesAssembly = RulesAssembly.CompileRules();
+
+            if( Shared.TargetToBuild == null )
+            {
+                Console.WriteLine( $"ERROR: The target file: {Shared.ProjectInfo.BuildRuleFile}, failed to compile or it doesn't exist!" );
+
+                ExitCode = ApplicationExitStatus.Failure;
+                return false;
+            }
+
+            // Only used for its paths.
+            Shared.CurrentBuildTarget = BuildTarget.Create( Shared.TargetToBuild );
+
             Shared.FileCache = FileCache.Load();
             Shared.TaskCache = TaskCache.Load();
 
@@ -817,15 +832,23 @@ namespace SaturnBuildTool
                 ".bi"
             };
 
-            foreach( string file in DirectoryTools.DirSearch( Shared.TargetToBuild.OutputPath, fileExtensionsForClean ) )
+            string intermediateDir = Shared.CurrentBuildTarget.IntermediateOutputPath;
+
+            if( Directory.Exists( intermediateDir ) )
             {
-                try
+                foreach( string file in Directory.EnumerateFiles( intermediateDir, "*", SearchOption.AllDirectories ) )
                 {
-                    File.Delete( file );
-                }
-                catch( Exception e )
-                {
-                    Console.WriteLine( $"Could not clean file: {file}. Error was: {e.Message}" );
+                    if( !fileExtensionsForClean.Exists( ext => file.EndsWith( ext, StringComparison.OrdinalIgnoreCase ) ) )
+                        continue;
+
+                    try
+                    {
+                        File.Delete( file );
+                    }
+                    catch( Exception e )
+                    {
+                        Console.WriteLine( $"Could not clean file: {file}. Error was: {e.Message}" );
+                    }
                 }
             }
 

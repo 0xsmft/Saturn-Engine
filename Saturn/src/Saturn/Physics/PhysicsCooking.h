@@ -63,6 +63,7 @@ namespace Saturn {
 
 	class PhysicsCooking
 	{
+		SAT_DISABLE_COPY( PhysicsCooking );
 	public:
 		PhysicsCooking();
 		~PhysicsCooking();
@@ -82,8 +83,8 @@ namespace Saturn {
 	private:
 		void ClearCache();
 		void WriteCache( const Ref<StaticMesh> mesh, PhysicsShapeType Type );
-		bool LoadColliderFile( const std::filesystem::path& rPath );
-		bool MeshColliderAlreadyLoaded( const Ref<StaticMesh> mesh );
+		bool TryLoadColliderFile( const std::filesystem::path& rPath );
+		bool IsMeshColliderAlreadyLoaded( const Ref<StaticMesh> mesh );
 
 		PhysicsCookingResult TryCookTriangleMesh( const Ref<StaticMesh> mesh );
 		PhysicsCookingResult TryCookConvexMesh( const Ref<StaticMesh> mesh );

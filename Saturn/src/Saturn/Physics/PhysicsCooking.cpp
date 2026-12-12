@@ -121,7 +121,7 @@ namespace Saturn {
 		cachePath /= std::to_string( mesh->ID );
 		cachePath.replace_extension( ".smcs" );
 
-		if( !MeshColliderAlreadyLoaded( mesh ) && !LoadColliderFile( cachePath ) )
+		if( !IsMeshColliderAlreadyLoaded( mesh ) && !TryLoadColliderFile( cachePath ) )
 		{
 			SAT_CORE_ERROR( "[PhysicsCooking]: Unable to load collider file. Is it a valid Saturn collider cache?" );
 			return nullptr;
@@ -181,7 +181,7 @@ namespace Saturn {
 		cachePath /= std::to_string( mesh->ID );
 		cachePath.replace_extension( ".smcs" );
 
-		if( !MeshColliderAlreadyLoaded( mesh ) && !LoadColliderFile( cachePath ) )
+		if( !IsMeshColliderAlreadyLoaded( mesh ) && !TryLoadColliderFile( cachePath ) )
 		{
 			SAT_CORE_ERROR( "[PhysicsCooking]: Unable to load collider file. Is it a valid Saturn collider cache?" );
 			return nullptr;
@@ -345,7 +345,7 @@ namespace Saturn {
 		return Result;
 	}
 
-	bool PhysicsCooking::LoadColliderFile( const std::filesystem::path& rPath )
+	bool PhysicsCooking::TryLoadColliderFile( const std::filesystem::path& rPath )
 	{
 		if( !std::filesystem::exists( rPath ) )
 			return false;
@@ -383,7 +383,7 @@ namespace Saturn {
 		return true;
 	}
 
-	bool PhysicsCooking::MeshColliderAlreadyLoaded( const Ref<StaticMesh> mesh )
+	bool PhysicsCooking::IsMeshColliderAlreadyLoaded( const Ref<StaticMesh> mesh )
 	{
 		return m_NewSubmeshData.find( mesh->ID ) != m_NewSubmeshData.end();
 	}

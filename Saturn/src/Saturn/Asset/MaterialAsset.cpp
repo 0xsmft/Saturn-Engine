@@ -382,6 +382,10 @@ namespace Saturn {
 				if( shaderAsset )
 				{
 					// TODO
+					return shaderAsset->GetShaderForMaterial();
+				}
+				else
+				{
 					return ShaderLibrary::Get().Find( "shader_new" );
 				}
             } break;

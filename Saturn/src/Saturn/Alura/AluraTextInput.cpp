@@ -49,8 +49,8 @@ namespace Saturn {
 		m_Specification = rSpecification;
 		m_OffsetFromStart = 0llu;
 		m_CursorBlinkingTime = m_Specification.CursorAnimDuration;
-	
-		if( ( m_Specification.Flags & AluraTextInputFlags_CharsToLower ) && 
+
+		if( ( m_Specification.Flags & AluraTextInputFlags_CharsToLower ) &&
 			( m_Specification.Flags & AluraTextInputFlags_CharsToUpper ) )
 		{
 			SAT_CORE_ASSERT( false, "[AluraTextInputA]: Invalid flag combination, cannot have AluraTextInputFlags_CharsToLower and AluraTextInputFlags_CharsToUpper set at the same time!" );
@@ -175,7 +175,7 @@ namespace Saturn {
 				m_OffsetFromStart = 0llu;
 			} break;
 
-			case RubyKey_End: 
+			case RubyKey_End:
 			{
 				ResetSelection();
 				ResetCursorTime();
@@ -242,7 +242,7 @@ namespace Saturn {
 					{
 						const auto str = GetTextBetweenSelection();
 						Application::Get()->GetWindow()->SetClipboardText( str );
-					
+
 						// Erase
 						EraseAtCursorOrSelection();
 					}
@@ -287,7 +287,7 @@ namespace Saturn {
 
 	void AluraTextInputA::MoveLeft()
 	{
-		if( m_OffsetFromStart > 0 ) 
+		if( m_OffsetFromStart > 0 )
 		{
 			m_CursorFollow = true;
 
@@ -327,7 +327,7 @@ namespace Saturn {
 
 					m_SelectionBegin = std::min( m_SelectionAnchor, m_OffsetFromStart );
 					m_SelectionEnd = std::max( m_SelectionAnchor, m_OffsetFromStart );
-					
+
 					ResetCursorTime();
 					return;
 				}
@@ -336,11 +336,11 @@ namespace Saturn {
 					m_OffsetFromStart = m_SelectionBegin;
 					ResetSelection();
 					ResetCursorTime();
-					
+
 					return;
 				}
 			}
-			
+
 			// No selection so we just move back.
 			if( m_OffsetFromStart > 0llu )
 			{
@@ -402,7 +402,7 @@ namespace Saturn {
 					m_OffsetFromStart = m_SelectionEnd;
 					ResetSelection();
 					ResetCursorTime();
-					
+
 					return;
 				}
 			}
@@ -458,15 +458,15 @@ namespace Saturn {
 						m_Specification.pString->erase( m_OffsetFromStart, 1llu );
 					}
 				} break;
-				
-				case AluraTextDeletionDirection::Backwards: 
+
+				case AluraTextDeletionDirection::Backwards:
 				{
 					if( m_OffsetFromStart > 0 )
 					{
 						m_Specification.pString->erase( --m_OffsetFromStart, 1llu );
 					}
 				} break;
-		
+
 				default:
 					break;
 			}
@@ -502,7 +502,7 @@ namespace Saturn {
 		{
 			--begin;
 		}
-		
+
 		size_t end = m_OffsetFromStart;
 
 		while( end < rString.size() && rString[ end ] != ' ' )
@@ -535,8 +535,8 @@ namespace Saturn {
 	{
 		std::string filteredText = rText;
 
-		std::erase_if( filteredText, 
-			[this]( auto c ) 
+		std::erase_if( filteredText,
+			[ this ]( auto c )
 		{
 			return !FilterCharacter( ( uint32_t ) c );
 		} );

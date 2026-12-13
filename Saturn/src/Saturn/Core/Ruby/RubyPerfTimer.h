@@ -4,7 +4,7 @@
 *                                                                                           *
 * MIT License                                                                               *
 *                                                                                           *
-* Copyright (c) 2023 BEAST                                                           		*
+* Copyright (c) 2023 0xsmft https://0xsmft.dev                                              *
 *                                                                                           *
 * Permission is hereby granted, free of charge, to any person obtaining a copy              *
 * of this software and associated documentation files (the "Software"), to deal             *
@@ -28,10 +28,6 @@
 
 #pragma once
 
-#include "RubyCore.h"
-
-#include <chrono>
-
 #if defined(_WIN32)
 #include <Windows.h>
 #elif defined(SAT_PLATFORM_LINUX) || defined(SAT_PLATFORM_MACOS)
@@ -47,13 +43,13 @@ namespace Saturn {
 		RubyPerfTimer()
 		{
 #if defined( _WIN32 )
-			QueryPerformanceFrequency( ( LARGE_INTEGER* ) &m_Frequency );
-			QueryPerformanceCounter( ( LARGE_INTEGER* ) &m_InitTime );
+			::QueryPerformanceFrequency( ( LARGE_INTEGER* ) &m_Frequency );
+			::QueryPerformanceCounter( ( LARGE_INTEGER* ) &m_InitTime );
 #elif defined( SAT_PLATFORM_LINUX ) || defined( SAT_PLATFORM_MACOS )
 			m_Frequency = 1000000000;
 			struct timespec time;
 			clock_gettime( CLOCK_MONOTONIC, &time );
-			m_InitTime = (uint64_t)time.tv_sec * m_Frequency + time.tv_nsec;
+			m_InitTime = ( uint64_t ) time.tv_sec * m_Frequency + time.tv_nsec;
 #endif
 		}
 
@@ -61,13 +57,13 @@ namespace Saturn {
 		{
 #if defined(_WIN32)
 			uint64_t ticks;
-			QueryPerformanceCounter( ( LARGE_INTEGER* ) &ticks );
+			::QueryPerformanceCounter( ( LARGE_INTEGER* ) &ticks );
 			return ( double ) ( ticks - m_InitTime ) / m_Frequency;
 #elif defined( SAT_PLATFORM_LINUX ) || defined( SAT_PLATFORM_MACOS )
 			struct timespec time;
-			clock_gettime(CLOCK_MONOTONIC, &time);
-			uint64_t currentTicks = (uint64_t)time.tv_sec * m_Frequency + time.tv_nsec;
-			return (double)(currentTicks - m_InitTime) / m_Frequency;
+			clock_gettime( CLOCK_MONOTONIC, &time );
+			uint64_t currentTicks = ( uint64_t ) time.tv_sec * m_Frequency + time.tv_nsec;
+			return ( double ) ( currentTicks - m_InitTime ) / m_Frequency;
 #endif
 
 			return 0.0;

@@ -57,6 +57,7 @@ namespace SaturnBuildTool
                 RTLibraryPaths.Add( "/System/Library/Frameworks" );
                 RTLibraryPaths.Add( "/System/Library/PrivateFrameworks" );
                 RTLibraryPaths.Add( "@loader_path" );
+                RTLibraryPaths.Add( "/usr/local/lib" );
             }
 
             if( Shared.Platform.PlatformType == PlatformType.Linux )

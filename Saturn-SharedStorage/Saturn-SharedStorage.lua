@@ -106,3 +106,13 @@ project "Saturn-SharedStorage"
 		{
 			["LD_DYLIB_INSTALL_NAME"] = "@rpath/libSaturn-SharedStorage.dylib",
 		}
+
+		-- XCode is retarded and doesn't support changing the output type
+		-- based on the config so we have to do this hacky workaround.
+		filter { "action:xcode4", "configurations:Dist" }
+			xcodebuildsettings
+			{
+				["MACH_O_TYPE"] = "staticlib",
+				["EXECUTABLE_PREFIX"] = "lib",
+				["EXECUTABLE_EXTENSION"] = "a",
+			}

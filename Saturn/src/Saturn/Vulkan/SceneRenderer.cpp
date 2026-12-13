@@ -1626,7 +1626,7 @@ namespace Saturn {
 
 	void SceneRenderer::InitVolumetricCloudsShadow()
 	{
-		// 1024 texels over 40 km (CLOUD_SHADOW_EXTENT_M) is ~39 m per texel, plenty for soft cloud shadows.
+		// 1024 texels over 40 km (CLOUD_SHADOW_EXTENT_M) is ~39 m per texel.
 		m_RendererData.CloudShadowMap = Ref<Image2D>::Create( ImageFormat::RED32F, 1024u, 1024u, 1u, 1u, 1u, ImageTiling::Optimal, true );
 		m_RendererData.CloudShadowMap->SetDebugName( "CloudShadowMap" );
 
@@ -1801,7 +1801,7 @@ namespace Saturn {
 
 	void SceneRenderer::InitAtmosSkyView()
 	{
-		// Multiple scattering LUT, 32x32 as is specified Hillaire 2020.
+		// Multiple scattering LUT, 32x32 as is specified in the Hillaire paper.
 		m_RendererData.MultiScatteringLutOut = Ref<Image2D>::Create( ImageFormat::RGBA16F, 32u, 32u, 1u, 1u, 1u, ImageTiling::Optimal, true );
 		m_RendererData.MultiScatteringLutOut->SetDebugName( "SkyMultiScatteringLut" );
 		m_RendererData.AtmosphereMultiScatteringValid = false;
@@ -2769,7 +2769,7 @@ namespace Saturn {
 				submeshTransform[ 0 ][ 3 ], submeshTransform[ 1 ][ 3 ], submeshTransform[ 2 ][ 3 ], submeshTransform[ 3 ][ 3 ]
 			};
 		}
-	}
+	} 
 
 	void SceneRenderer::SetViewportSize( uint32_t w, uint32_t h )
 	{
@@ -4573,6 +4573,23 @@ namespace Saturn {
 
 	void SceneRenderer::GTAODenoisePass()
 	{
+		const auto barrier = []( VkCommandBuffer commandBuffer,
+			VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
+			VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess )
+		{
+			VkMemoryBarrier2 barrier{ VK_STRUCTURE_TYPE_MEMORY_BARRIER_2 };
+			barrier.srcStageMask = srcStage;
+			barrier.srcAccessMask = srcAccess;
+			barrier.dstStageMask = dstStage;
+			barrier.dstAccessMask = dstAccess;
+
+			VkDependencyInfo dependencyInfo{ VK_STRUCTURE_TYPE_DEPENDENCY_INFO };
+			dependencyInfo.memoryBarrierCount = 1;
+			dependencyInfo.pMemoryBarriers = &barrier;
+
+			vkCmdPipelineBarrier2( commandBuffer, &dependencyInfo );
+		};
+
 		const auto commandBuffer = Renderer::Get()->ActiveCommandBuffer();
 
 		struct u_Params
@@ -4608,6 +4625,21 @@ namespace Saturn {
 				workGroups.x,
 				workGroups.y,
 				workGroups.z );
+
+			if( i + 1 < m_RendererData.GTAODenoisePassCount )
+			{
+				// TRANSITION: COMPUTE WRITE TO PS READ/WRITE
+				barrier( m_RendererData.CommandBuffer,
+					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT );
+			}
+			else
+			{
+				// TRANSITION: COMPUTE WRITE TO PS READ
+				barrier( m_RendererData.CommandBuffer,
+					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
+					VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT );
+			}
 
 			CmdEndDebugLabel( commandBuffer );
 		}

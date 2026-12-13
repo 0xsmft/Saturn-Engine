@@ -63,7 +63,7 @@ namespace Saturn::Auxiliary {
 			case Country::Bulgaria: return "Bulgaria";
 			case Country::BurkinaFaso: return "Burkina Faso";
 			case Country::Burundi: return "Burundi";
-			case Country::CaboVerde: return "Cabo Verde";
+			case Country::CaboVerde: return "Cabo Verde (Cape Verde)";
 			case Country::Cambodia: return "Cambodia";
 			case Country::Cameroon: return "Cameroon";
 			case Country::Canada: return "Canada";
@@ -223,7 +223,7 @@ namespace Saturn::Auxiliary {
 			case Country::Uruguay: return "Uruguay";
 			case Country::Uzbekistan: return "Uzbekistan";
 			case Country::Vanuatu: return "Vanuatu";
-			case Country::VaticanCity: return "VaticanCity";
+			case Country::VaticanCity: return "Vatican City";
 			case Country::Venezuela: return "Venezuela";
 			case Country::Vietnam: return "Vietnam";
 			case Country::Yemen: return "Yemen";

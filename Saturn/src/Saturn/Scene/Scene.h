@@ -122,8 +122,7 @@ namespace Saturn {
 		UUID ID;
 		std::string Tag = "Empty Entity";
 		SharedPtr<Entity> Parent;
-		// TODO: We could use Entity::StaticClass but then we have to include Entity.h, not really ideal
-		SClass* pClass = nullptr;
+		SClass* pClass = Entity::StaticClass();
 
 		// TODO: We could use TransformComponent but then we have to include Components.h, not really ideal
 		glm::vec3 Position = { 0.0f, 0.0f, 0.0f };

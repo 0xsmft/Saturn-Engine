@@ -37,7 +37,6 @@ namespace Saturn {
 
 	Input::Input()
 	{
-		SingletonStorage::AddSingleton( this );
 	}
 
 	bool Input::KeyPressed( RubyKey key )

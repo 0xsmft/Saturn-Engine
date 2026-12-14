@@ -317,7 +317,12 @@ namespace Saturn {
 
 		std::filesystem::copy( "content/Templates/premake5.lua", PremakePath, std::filesystem::copy_options::overwrite_existing );
 
-		std::ifstream ifs( PremakePath );
+		ReplacePlaceholderTokensInPremakeFile( PremakePath );
+	}
+
+	void Project::ReplacePlaceholderTokensInPremakeFile( const std::filesystem::path& rPath ) const
+	{
+		std::ifstream ifs( rPath );
 
 		std::string fileData;
 		if( ifs )
@@ -338,7 +343,7 @@ namespace Saturn {
 			pos = fileData.find( "__PROJECT_NAME__" );
 		}
 
-		std::ofstream fout( PremakePath );
+		std::ofstream fout( rPath );
 		fout << fileData;
 	}
 

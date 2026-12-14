@@ -237,10 +237,20 @@ namespace Saturn {
 
 	public:
 		//////////////////////////////////////////////////////////////////////////
-		// Premake, Building & Preparation for Distribution (Used in Editor)
+		// Premake, Building & Preparation for Distribution (Used in the editor and the project browser)
 
 		bool HasPremakeFile() const;
 		void CreatePremakeFile( bool force = false ) const;
+		
+		//
+		// For use by the project browser only!
+		// calling CreatePremakeFile() does this
+		// for you.
+		//
+		// @param rPath - path to the full premake lua file.
+		//
+		void ReplacePlaceholderTokensInPremakeFile( const std::filesystem::path& rPath ) const;
+		
 		void TryCopyCSharpTargetFiles( bool force = false ) const;
 
 		std::filesystem::path FindBuildTool() const;

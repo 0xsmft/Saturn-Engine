@@ -531,36 +531,18 @@ namespace Saturn {
 		templatesPath /= "content";
 		templatesPath /= "Templates";
 
+		ProjectConfig config;
+		config.Name = ProjectNameNoExt;
+		config.Path = ProjectFolderPath / ProjectName;
+		Ref<Project> newProject = Ref<Project>::Create( config );
+
 		{
-			const auto projectFilepath = templatesPath / "Project.sproject";
-			std::filesystem::copy( projectFilepath, ProjectFolderPath / "Project.sproject" );
-		}
-		{
-			const auto premakeBuildFile = templatesPath / "premake5.lua";
-			std::filesystem::copy( premakeBuildFile, ProjectFolderPath / "premake5.lua" );
-		}
+			const auto enginePremakeFilePath = templatesPath / "premake5.lua";
+			const auto projectPremakePath = ProjectFolderPath / "premake5.lua";
 
-		// New Project ref
-		Ref<Project> newProject = Ref<Project>::Create();
+			std::filesystem::copy( enginePremakeFilePath, projectPremakePath, std::filesystem::copy_options::overwrite_existing );
 
-		// Project file
-		{
-			std::ifstream stream( ProjectFolderPath / "Project.sproject" );
-			std::stringstream ss;
-			ss << stream.rdbuf();
-			stream.close();
-
-			std::string str = ss.str();
-			ReplaceToken( str, "%PROJECT_NAME%", ProjectNameNoExt );
-
-			std::ofstream out( ProjectFolderPath / "Project.sproject" );
-			out << str;
-			out.close();
-
-			newProject->GetConfig().Name = ProjectNameNoExt;
-			newProject->GetConfig().Path = ProjectFolderPath / ProjectName;
-
-			std::filesystem::rename( ProjectFolderPath / "Project.sproject", ProjectFolderPath / ProjectName );
+			newProject->ReplacePlaceholderTokensInPremakeFile( projectPremakePath );
 		}
 
 		std::filesystem::create_directory( ProjectFolderPath / "Assets" );

@@ -124,7 +124,6 @@ project "__PROJECT_NAME__"
 
 		filter "configurations:Dist"
 			runtime "Release"
-			symbols "on"
 
 			filter { "system:windows", "configurations:Dist" }
 				buildcommands
@@ -183,19 +182,19 @@ project "__PROJECT_NAME__"
 			filter { "system:macosx", "configurations:Release" }
 				buildcommands
 				{
-					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /BUILD /NAME:%{prj.name} /Apple /Release /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /BUILD /NAME:%{prj.name} /Apple /Release /PROJECT:" .. path.getabsolute(".")
 				}
 
 			filter { "system:macosx", "configurations:Release" }
 				rebuildcommands 
 				{
-					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /REBUILD /NAME:%{prj.name} /Apple /Release /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /REBUILD /NAME:%{prj.name} /Apple /Release /PROJECT:" .. path.getabsolute(".")
 				}
 
 			filter { "system:macosx", "configurations:Release" }
 				cleancommands
 				{
-					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /CLEAN /NAME:%{prj.name} /Apple /Release /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Release-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /CLEAN /NAME:%{prj.name} /Apple /Release /PROJECT:" .. path.getabsolute(".")
 				}
 
 		filter "configurations:Dist"
@@ -205,17 +204,17 @@ project "__PROJECT_NAME__"
 			filter { "system:macosx", "configurations:Dist" }
 				buildcommands
 				{
-					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /BUILD /NAME:%{prj.name} /Apple /Dist /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /BUILD /NAME:%{prj.name} /Apple /Dist /PROJECT:" .. path.getabsolute(".")
 				}
 
 			filter { "system:macosx", "configurations:Dist" }
 				rebuildcommands 
 				{
-					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /REBUILD /NAME:%{prj.name} /Apple /Dist /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /REBUILD /NAME:%{prj.name} /Apple /Dist /PROJECT:" .. path.getabsolute(".")
 				}
 
 			filter { "system:macosx", "configurations:Dist" }
 				cleancommands
 				{
-					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /CLEAN /NAME:%{prj.name} /Apple /Dist /PROJECT:%{wks.location}"
+					SaturnDir .. "/bin/Dist-macosx-AnyCPU/SaturnBuildTool/RT/Run.sh /CLEAN /NAME:%{prj.name} /Apple /Dist /PROJECT:" .. path.getabsolute(".")
 				}

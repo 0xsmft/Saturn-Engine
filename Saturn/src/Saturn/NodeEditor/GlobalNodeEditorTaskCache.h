@@ -46,12 +46,13 @@ namespace Saturn {
 
 		void ClearAll();
 
-		NodeTaskCache& GetTaskCache( UUID id );
-		NodeTaskCache& GetOrCreateTaskCache( UUID id );
+		NodeTaskCache& GetTaskCache( UUID graphID );
+		NodeTaskCache& GetOrCreateTaskCache( UUID graphID );
 
-		[[nodiscard]] bool DoesTaskCacheExist( UUID id ) const;
+		[[nodiscard]] bool DoesTaskCacheExist( UUID graphID ) const;
 
 	private:
+		//				GRAPH ID -> CACHE
 		std::unordered_map<UUID, NodeTaskCache> m_Caches;
 	};
 	

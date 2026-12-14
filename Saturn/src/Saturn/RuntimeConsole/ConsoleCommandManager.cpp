@@ -55,7 +55,7 @@ namespace Saturn {
 
 	static void CmmCmd_Help() 
 	{
-		ConsoleCommandManager::Get()->GetSink().Sink( "Type / to enter commands, wow so helpful." );
+		ConsoleCommandManager::Get()->GetSink().Sink( "Type / to enter commands, wow so helpful. /? to list all commands" );
 	}
 
 	static void CmmCmd_Info()

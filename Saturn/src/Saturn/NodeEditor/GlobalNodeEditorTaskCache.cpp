@@ -45,28 +45,28 @@ namespace Saturn {
 		m_Caches.clear();
 	}
 
-	NodeTaskCache& GlobalNodeEditorTaskCache::GetTaskCache( UUID id )
+	NodeTaskCache& GlobalNodeEditorTaskCache::GetTaskCache( UUID graphID )
 	{
-		auto itr = m_Caches.find( id );
+		auto itr = m_Caches.find( graphID );
 		SAT_CORE_ASSERT( itr != m_Caches.end() );
 
 		return itr->second;
 	}
 
-	NodeTaskCache& GlobalNodeEditorTaskCache::GetOrCreateTaskCache( UUID id )
+	NodeTaskCache& GlobalNodeEditorTaskCache::GetOrCreateTaskCache( UUID graphID )
 	{
-		auto itr = m_Caches.find( id );
+		auto itr = m_Caches.find( graphID );
 		if( itr == m_Caches.end() )
 		{
-			m_Caches.try_emplace( id );
+			m_Caches.try_emplace( graphID );
 		}
 
-		return m_Caches[ id ];
+		return m_Caches[ graphID ];
 	}
 
-	bool GlobalNodeEditorTaskCache::DoesTaskCacheExist( UUID id ) const
+	bool GlobalNodeEditorTaskCache::DoesTaskCacheExist( UUID graphID ) const
 	{
-		return m_Caches.contains( id );
+		return m_Caches.contains( graphID );
 	}
 
 }

@@ -29,6 +29,25 @@
       <Item Name="[Height]">Max.y - Min.y</Item>
     </Expand>
   </Type>
+
+  <Type Name="Saturn::Timer">
+    <DisplayString Condition="m_Stopped">{{Stopped, Elapsed={(m_Stop._MyDur._MyRep - m_Start._MyDur._MyRep) / 1000000.0,g} ms}}</DisplayString>
+    <DisplayString>{{Running}}</DisplayString>
+    <Expand>
+      <Item Name="[Start]">m_Start</Item>
+      <Item Name="[Stop]" Condition="m_Stopped">m_Stop</Item>
+      <Item Name="[Ticking]">!m_Stopped</Item>
+      <Item Name="[Elapsed (ms)]" Condition="m_Stopped">(m_Stop._MyDur._MyRep - m_Start._MyDur._MyRep) / 1000000.0</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="Saturn::Timestep">
+    <DisplayString>{{Time={m_Time}s}}</DisplayString>
+    <Expand>
+      <Item Name="[Time]">m_Time </Item>
+      <Item Name="[Time (ms)]">(m_Time * 1000.0f) / 1000000.0</Item>
+    </Expand>
+  </Type>
   
   <Type Name="ImVector&lt;*&gt;">
     <DisplayString>{{Size={Size} Capacity={Capacity}}}</DisplayString>

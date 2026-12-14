@@ -951,7 +951,7 @@ namespace Saturn {
 			else if( character == '\t' )
 			{
 				pGlyph = rFontGeo.GetGlyph( ' ' );
-				double advance = pGlyph->GetAdvance() * 4.0 /* NUMBER_OF_SPACES_PER_TAB */;
+				double advance = pGlyph->GetAdvance() * 4.0 /* kNumberOfSpacesPerTabs */;
 				x += fsScale * advance;
 				continue;
 			}

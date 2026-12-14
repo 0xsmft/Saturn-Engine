@@ -1628,7 +1628,7 @@ namespace Saturn {
 
 	void SceneRenderer::InitVolumetricCloudsShadow()
 	{
-		// 1024 texels over 40 km (CLOUD_SHADOW_EXTENT_M) is ~39 m per texel.
+		// 1024 texels over 40 km is ~39 m per texel.
 		m_RendererData.CloudShadowMap = Ref<Image2D>::Create( ImageFormat::RED32F, 1024u, 1024u, 1u, 1u, 1u, ImageTiling::Optimal, true );
 		m_RendererData.CloudShadowMap->SetDebugName( "CloudShadowMap" );
 

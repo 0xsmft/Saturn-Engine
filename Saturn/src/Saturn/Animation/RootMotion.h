@@ -226,7 +226,7 @@ namespace Saturn {
 		}
 
 	private:
-        RootMotionSettings m_Settings{};
+		RootMotionSettings m_Settings{};
 
 		glm::mat4 m_SkeletonTransform = glm::mat4( 1.0f );
 		glm::mat4 m_InverseSkeletonTransform = glm::mat4( 1.0f );
@@ -238,6 +238,6 @@ namespace Saturn {
 		glm::vec3 m_StartPosition = glm::vec3( 0.0f );
 		glm::quat m_InverseStartRotation = glm::quat( 1.0f, 0.0f, 0.0f, 0.0f );
 
-        RootMotionTransform m_FullCycle{};
+		RootMotionTransform m_FullCycle{};
 	};
 }

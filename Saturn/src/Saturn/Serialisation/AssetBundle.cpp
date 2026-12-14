@@ -79,14 +79,6 @@ namespace Saturn {
 		uint64_t BuildTime = 0llu;
 	};
 
-	struct AssetBundleEngineHeader
-	{
-		// .AB + type
-		const unsigned char Magic[ 4 ] = { 0x2E, 0x41, 0x42, 0x02 };
-		uint32_t Version = 0u;
-		size_t Assets = 0llu;
-	};
-
 	struct DumpFileHeader
 	{
 		// .PAK

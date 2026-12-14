@@ -105,7 +105,7 @@ namespace Saturn {
 	{
 		EnvironmentVariablesSerialiser::Deserialise();
 
-#if defined(SAT_PLATFORM_MACOS)
+#if defined(SAT_PLATFORM_MACOS) || defined(SAT_PLATFORM_LINUX)
 		// On platforms that do not have persistent environment variables
 		// we need to set them every time, we load them.
 		for( const auto& [ rKey, rValue ] : m_Variables )

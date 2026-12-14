@@ -1622,6 +1622,8 @@ namespace Saturn {
 
 		InitVolumetricCloudsRaymarch();
 		InitVolumetricCloudsShadow();
+
+		ResetAtmosphere();
 	}
 
 	void SceneRenderer::InitVolumetricCloudsShadow()
@@ -2805,8 +2807,13 @@ namespace Saturn {
 		const float size = m_RendererData.LightCullingWorkGroups.x * m_RendererData.LightCullingWorkGroups.y * 4.0f * 1024.0f;
 		m_RendererData.StorageBufferSet->Resize( 0, 14, ( size_t ) size );
 
-		// Cloud buffers depend on the viewport size, recreate before SceneComposite binds them.
 		InitVolumetricCloudsRaymarch();
+
+		// We need to reset atmosphere because the images have been recreated
+		// so it's best (on some drivers) to clear the images again.
+		// It's also important because if we never have a skylight
+		// then the images will never used and will be stuck in UNDEFINED
+		ResetAtmosphere();
 
 		InitSceneComposite();
 		InitLateComposite();

@@ -3646,10 +3646,13 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		if( m_pScene->GetDirectionalLightEntity().Expired() )
-			return;
-
 		m_RendererData.AtmosphereTimer.Reset();
+
+		if( m_pScene->GetDirectionalLightEntity().Expired() ) 
+		{
+			m_RendererData.AtmosphereTimer.ZeroAndStop();
+			return;
+		}
 
 		struct USkyData
 		{
@@ -3965,14 +3968,15 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
+		m_RendererData.AtmosphereVCTimer.Reset();
+
 		// Cannot render atmosphere with no sky light entity.
 		if( m_pScene->GetDirectionalLightEntity().Expired() ) 
 		{
+			m_RendererData.AtmosphereVCTimer.ZeroAndStop();
 			ClearAtmosphereImagesIfNeeded();
 			return;
 		}
-
-		m_RendererData.AtmosphereVCTimer.Reset();
 
 		struct UCameraData
 		{

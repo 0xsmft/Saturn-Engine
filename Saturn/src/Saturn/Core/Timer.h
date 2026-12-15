@@ -51,6 +51,17 @@ namespace Saturn {
 			m_Start = std::chrono::high_resolution_clock::now();
 			m_Stopped = false;
 		}
+
+		inline void Zero() 
+		{
+			m_Start = m_Stop = std::chrono::high_resolution_clock::now();
+		}
+
+		inline void ZeroAndStop() 
+		{
+			Zero();
+			m_Stopped = true;
+		}
 		
 		float Elapsed() const
 		{

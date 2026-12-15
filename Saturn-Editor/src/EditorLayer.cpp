@@ -296,6 +296,9 @@ namespace Saturn {
 		const std::string title = std::format( "{0} - Saturn", Project::GetActiveConfig().Name );
 		Application::Get()->GetWindow()->ChangeTitle( title );
 
+		Ref<Texture2D> icon = Ref<Texture2D>::Create( "content/Icons/Saturn.png", AddressingMode::Repeat, kTextureLoadFlagsNotFlipped );
+		Application::Get()->GetWindow()->SetIcon( icon );
+
 		// Create online API but not init it yet.
 		// Wait until runtime for that.
 		m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( Project::GetActiveProject()->GetOnlineAPIType() );

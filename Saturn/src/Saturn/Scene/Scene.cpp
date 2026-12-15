@@ -1992,8 +1992,6 @@ namespace Saturn {
 
 	SharedPtr<Entity> Scene::CreatePrefab( Ref<Prefab> prefabAsset, CreateEntityParameters& rEntityParameters )
 	{
-		SAT_CORE_ASSERT( !rEntityParameters.pClass, "It is invalid for the creation parameters to have a valid SClass, you must not change the SClass that is controlled by the Prefab asset!" );
-
 		SharedPtr<Entity> prefabEntity = prefabAsset->InstantiatePrefab( this );
 
 		if( !rEntityParameters.Tag.empty() )

@@ -1114,9 +1114,9 @@ namespace Saturn {
 		bitmapHeader.bV5Compression = BI_BITFIELDS;
 		// Input data from icon is always in RGBA, not BGRA
 		// little-endian, so format is ABGR
-		bitmapHeader.bV5RedMask    = 0x000000FF;
+		bitmapHeader.bV5RedMask    = 0x00FF0000;
 		bitmapHeader.bV5GreenMask  = 0x0000FF00;
-		bitmapHeader.bV5BlueMask   = 0x00FF0000;
+		bitmapHeader.bV5BlueMask   = 0x000000FF;
 		bitmapHeader.bV5AlphaMask  = 0xFF000000;
 
 		HDC dc = ::GetDC( m_Handle );
@@ -1137,7 +1137,18 @@ namespace Saturn {
 
 		Buffer TemporaryBuffer = icon->X31CopyToBuffer();
 
-		std::memcpy( dibPix, TemporaryBuffer.Data, icon->Width() * icon->Height() * 4 );
+		// The texture data is RGBA so we need to swap red and blue.
+		const uint8_t* pSrc = reinterpret_cast< const uint8_t* >( TemporaryBuffer.Data );
+		uint8_t* pDst = static_cast< uint8_t* >( dibPix );
+		const size_t pixelCount = static_cast< size_t >( icon->Width() ) * icon->Height();
+
+		for( size_t i = 0; i < pixelCount; ++i )
+		{
+			pDst[ i * 4 + 0 ] = pSrc[ i * 4 + 2 ];
+			pDst[ i * 4 + 1 ] = pSrc[ i * 4 + 1 ];
+			pDst[ i * 4 + 2 ] = pSrc[ i * 4 + 0 ];
+			pDst[ i * 4 + 3 ] = pSrc[ i * 4 + 3 ];
+		}
 
 		TemporaryBuffer.Free();
 

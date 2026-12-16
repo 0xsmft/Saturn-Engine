@@ -496,8 +496,8 @@ namespace Saturn {
 			rTc.Position += displacement;
 		}
 
-        // Must be normalized rotation so that everything is nice and
-        // uniform.
+		// Must be normalized rotation so that everything is nice and
+		// uniform.
 		rTc.SetRotation( glm::normalize( rotation * rRootMotion.Rotation ) );
 	}
 
@@ -936,7 +936,7 @@ namespace Saturn {
 					{
 						auto mesh = PhysicsDebugMeshes::Get().GetSphereMesh();
 
-                        submitSphereCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
+						submitSphereCollider( rEntity, mesh, mesh->GetMaterialRegistry() );
 					}
 					else if( auto* pCapsuleColliderComponent = rEntity->TryGetComponent<CapsuleColliderComponent>(); pCapsuleColliderComponent )
 					{

@@ -58,6 +58,11 @@ project "SaturnHeaderTool"
 			"SAT_PLATFORM_WINDOWS"
 		}
 
+		files
+		{
+			"Dist/Windows/SaturnHeaderTool.rc",
+		}
+
 	filter "system:linux"
 		systemversion "latest"
 

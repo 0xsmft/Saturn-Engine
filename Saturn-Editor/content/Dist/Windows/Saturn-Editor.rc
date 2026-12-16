@@ -1,0 +1,49 @@
+//
+// Fucking windows resource file.
+//
+
+#include <windows.h>
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK
+
+
+// The path is relative to this file.
+1 ICON "../../Icons/Saturn.ico"
+
+// Keep in sync with SAT_CURRENT_VERSION_STRING in Saturn/Core/Base.h please
+#define SAT_RC_VERSION        1,0,0,0
+#define SAT_RC_VERSION_STRING "1.0.0"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     SAT_RC_VERSION
+PRODUCTVERSION  SAT_RC_VERSION
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+#if defined( SAT_DEBUG )
+FILEFLAGS       VS_FF_DEBUG
+#else
+FILEFLAGS       0x0L
+#endif
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "080904b0" // English (UK), Unicode
+		BEGIN
+			VALUE "CompanyName",      "0xsmft"
+			VALUE "FileDescription",  "Saturn Editor"
+			VALUE "FileVersion",      SAT_RC_VERSION_STRING
+			VALUE "InternalName",     "Saturn-Editor"
+			VALUE "LegalCopyright",   "Copyright (c) 2020 - 2026 0xsmft"
+			VALUE "OriginalFilename", "Saturn-Editor.exe"
+			VALUE "ProductName",      "Saturn"
+			VALUE "ProductVersion",   SAT_RC_VERSION_STRING
+		END
+	END
+
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x809, 1200
+	END
+END

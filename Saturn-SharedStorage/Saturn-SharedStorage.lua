@@ -69,6 +69,15 @@ project "Saturn-SharedStorage"
 			kind "StaticLib"
 			defines { "SATURN_SS_STATIC" }
 
+	filter { "system:windows", "configurations:not Dist" }
+		files
+		{
+			"Dist/Windows/Saturn-SharedStorage.rc",
+		}
+
+	filter { "system:windows", "configurations:Debug or configurations:Debug-ASan" }
+		resdefines { "SAT_DEBUG" }
+
 	filter "action:xcode4"
 		externalincludedirs 
 		{

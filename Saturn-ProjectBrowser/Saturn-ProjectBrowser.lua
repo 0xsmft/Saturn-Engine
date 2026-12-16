@@ -77,6 +77,7 @@ project "Saturn-ProjectBrowser"
 		files 
 		{
 			"../Saturn/src/Saturn/Entry/Windows/**.cpp",
+			"Dist/Windows/Saturn-ProjectBrowser.rc",
 		}
 
 		filter { "system:windows", "configurations:Debug or configurations:Debug-ASan" }

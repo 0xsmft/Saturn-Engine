@@ -3,6 +3,7 @@ project "SaturnBuildTool"
 	kind "ConsoleApp"
 	links { "System" }
 	defines { "SAT_BUILDTOOOL_NETFRAMEWORK" }
+	icon "../Saturn-Editor/content/Icons/Saturn-BuildTools.ico"
 
 	targetdir ("../bin/" .. outputdir .. "/%{prj.name}")
 	objdir ("../bin-int/" .. outputdir .. "/%{prj.name}")

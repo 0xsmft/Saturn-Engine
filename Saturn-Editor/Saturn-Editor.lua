@@ -124,6 +124,7 @@ project "Saturn-Editor"
 		{
 			"../Saturn/visualisers/*.natvis",
 			"../Saturn/src/Saturn/Entry/Windows/**.cpp",
+			"content/Dist/Windows/Saturn-Editor.rc",
 		}
 
 		filter { "options:onlineapi=steam", "system:windows" }

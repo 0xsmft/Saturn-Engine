@@ -36,7 +36,9 @@ namespace Saturn {
 
 	enum class CameraMode
 	{
-		NONE, FLYCAM, ARCBALL
+		None, 
+		Flycam, 
+		Arcball
 	};
 
 	class EditorCamera : public Camera
@@ -44,17 +46,21 @@ namespace Saturn {
 	public:
 		EditorCamera() = default;
 		EditorCamera( const float Fov, const float Width, const float Height, const float NearPlane, const float FarPlane );
-		~EditorCamera() = default;
+		virtual ~EditorCamera() = default;
 
 		void OnUpdate( Timestep ts );
 
 		void Focus( const glm::vec3& focusPoint );
 		void OnEvent( Event& event );
+	
+		void UpdateCameraView();
 
 		CameraMode GetCurrentMode() const { return m_CameraMode; }
 
 		inline float GetDistance() const { return m_Distance; }
-		inline void SetDistance( float distance ) { m_Distance = distance; }
+
+		// Snaps straight to the distance
+		inline void SetDistance( float distance ) { m_Distance = distance; m_TargetDistance = distance; }
 
 		const glm::vec3& GetFocalPoint() const { return m_FocalPoint; }
 
@@ -69,14 +75,27 @@ namespace Saturn {
 		const glm::mat4& ViewMatrix() const { return m_ViewMatrix; }
 		glm::mat4 ViewProjection() const { return m_Projection * m_ViewMatrix; }
 
+		const glm::vec3& GetRotation() const { return m_Rotation; }
 		const glm::vec3& GetPosition() const { return m_Position; }
+
+		void SetPosition( const glm::vec3& rPosition );
+		void SetRotation( const glm::vec3& rRotation ) { m_Rotation = rRotation; }
 
 		float GetPitch() const { return m_Pitch; }
 		float GetYaw() const { return m_Yaw; }
 		float GetCameraSpeed() const;
-	private:
-		void UpdateCameraView();
 
+		bool IsSmoothingEnabled() const { return m_SmoothingEnabled; }
+		void SetSmoothingEnabled( bool enabled ) { m_SmoothingEnabled = enabled; }
+
+		float GetMovementSmoothing() const { return m_MovementSmoothing; }
+		float GetRotationSmoothing() const { return m_RotationSmoothing; }
+		float GetZoomSmoothing() const { return m_ZoomSmoothing; }
+
+		void SetMovementSmoothing( float val ) { m_MovementSmoothing = val; }
+		void SetRotationSmoothing( float val ) { m_RotationSmoothing = val; }
+		void SetZoomSmoothing( float val ) { m_ZoomSmoothing = val; }
+	private:
 		bool OnMouseScroll( RubyMouseScrollEvent& e );
 
 		void MousePan( const glm::vec2& delta );
@@ -93,20 +112,42 @@ namespace Saturn {
 		glm::vec3 m_FocalPoint;
 
 		bool m_Panning, m_Rotating;
+		bool  m_SmoothingEnabled = true;
 		glm::vec2 m_InitialMousePosition{};
 		glm::vec3 m_InitialFocalPoint, m_InitialRotation;
 
-		float m_Distance;
-		float m_NormalSpeed{ 0.002f };
+		float m_Distance = 1.0f;
+		float m_NormalSpeed = 0.002f;
 
-		CameraMode m_CameraMode{ CameraMode::ARCBALL };
+		// Smoothing state.
+		float m_TargetDistance = 1.0f;
+		float m_PendingYaw = 0.0f;
+		float m_PendingPitch = 0.0f;
+		float m_MovementSmoothing = 10.0f;
+		float m_RotationSmoothing = 25.0f;
+		float m_ZoomSmoothing = 12.0f;
 
-		float m_MinFocusDistance{ 100.0f };
+		CameraMode m_CameraMode = CameraMode::Arcball;
 
-		constexpr static float MIN_SPEED{ 0.0005f }, MAX_SPEED{ 2.0f };
+		float m_MinFocusDistance = 100.0f;
+
+		constexpr static float kMinSpeed = 0.0005f, kMaxSpeed = 2.0f;
+
+		// Closest the zoom gets to the focal point.
+		constexpr static float kMinZoomDistance = 1.0f;
+
+		// Just short of 90 degrees down/up,
+		// so the view never flips over.
+		// ~89 degrees
+		constexpr static float kMaxPitchRad = 1.5533f; 
+
+		// Fly speed per second.
+		constexpr static float kFlySpeedScale = 5000.0f;
+
+		constexpr static float kLookSensitivity = 2.5f;
 
 	private:
 		friend class EditorLayer;
-
 	};
+
 }

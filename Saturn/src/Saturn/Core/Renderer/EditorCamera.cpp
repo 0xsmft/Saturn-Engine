@@ -39,23 +39,19 @@
 constexpr auto SAT_PI = glm::pi<float>();
 
 namespace Saturn {
-	
+
 	EditorCamera::EditorCamera( const float Fov, const float Width, const float Height, const float NearPlane, const float FarPlane )
 		: Camera( Fov, Width, Height, NearPlane, FarPlane ), m_FocalPoint( 0.0f )
 	{
 		const glm::vec3 position = { -5, 5, 5 };
 		m_Distance = glm::distance( position, m_FocalPoint );
+		m_TargetDistance = m_Distance;
 
 		m_Yaw = 3.0f * ( float ) SAT_PI / 4.0f;
 		m_Pitch = SAT_PI / 4.0f;
 
 		m_Position = CalculatePosition();
-		const glm::quat orientation = GetOrientation();
-		m_Rotation = glm::eulerAngles( orientation ) * ( 180.0f / ( float ) SAT_PI );
-		m_ViewMatrix = glm::translate( glm::mat4( 1.0f ), m_Position ) * glm::toMat4( orientation );
-		m_ViewMatrix = glm::inverse( m_ViewMatrix );
-
-		UpdateFrustum( ViewProjection() );
+		UpdateCameraView();
 	}
 
 	static void DisableMouse()
@@ -68,65 +64,116 @@ namespace Saturn {
 		Input::Get().SetCursorMode( RubyCursorMode::Normal );
 	}
 
+	static float SmoothingAlpha( bool enabled, float rate, float dt )
+	{
+		if( !enabled || rate <= 0.0f )
+			return 1.0f;
+
+		return 1.0f - glm::exp( -rate * dt );
+	}
+
 	void EditorCamera::OnUpdate( const Timestep ts )
 	{
+		// Clamp so a long hitch (e.g. a breakpoint) 
+		// will not fling the camera.
+		const float dt = glm::clamp( ts.Seconds(), 0.0f, 0.1f );
+
 		const glm::vec2& mouse = Input::Get().MousePosition();
-		const glm::vec2 delta = ( mouse - m_InitialMousePosition ) * 0.002f;
+		const glm::vec2 mouseDelta = ( mouse - m_InitialMousePosition ) * 0.002f;
 
-		if( !m_IsActive )
+		m_InitialMousePosition = mouse;
+
+		const bool flying = m_IsActive && Input::Get().MouseButtonPressed( RubyMouseButton_Right );
+
+		glm::vec3 targetVelocity( 0.0f );
+
+		if( flying )
 		{
-			EnableMouse();
-
-			return;
-		}
-
-		if( Input::Get().MouseButtonPressed( RubyMouseButton_Right ) )
-		{
-			m_CameraMode = CameraMode::FLYCAM;
+			m_CameraMode = CameraMode::Flycam;
 			DisableMouse();
 
-			const float yawSign = GetUpDirection().y < 0 ? -1.0f : 1.0f;
-			const float speed = GetCameraSpeed();
+			const glm::vec3 worldUp = { 0.0f, 1.0f, 0.0f };
+			const glm::vec3 forward = GetForwardDirection();
+			const glm::vec3 right = glm::normalize( glm::cross( forward, worldUp ) );
 
-			if( Input::Get().KeyPressed( RubyKey_Q ) )
-				m_PositionDelta -= ts.Milliseconds() * speed * glm::vec3{ 0.f, yawSign, 0.f };
-			if( Input::Get().KeyPressed( RubyKey_E ) )
-				m_PositionDelta += ts.Milliseconds() * speed * glm::vec3{ 0.f, yawSign, 0.f };
-			if( Input::Get().KeyPressed( RubyKey_S ) )
-				m_PositionDelta -= ts.Milliseconds() * speed * m_Rotation;
-			if( Input::Get().KeyPressed( RubyKey_W ) )
-				m_PositionDelta += ts.Milliseconds() * speed * m_Rotation;
-			if( Input::Get().KeyPressed( RubyKey_A ) )
-				m_PositionDelta -= ts.Milliseconds() * speed * m_RightDirection;
-			if( Input::Get().KeyPressed( RubyKey_D ) )
-				m_PositionDelta += ts.Milliseconds() * speed * m_RightDirection;
+			glm::vec3 direction( 0.0f );
 
-			constexpr float maxRate{ 0.12f };
-			m_YawDelta += glm::clamp( yawSign * delta.x, -maxRate, maxRate );
-			m_PitchDelta += glm::clamp( delta.y, -maxRate, maxRate );
+			if( Input::Get().KeyPressed( RubyKey_Q ) ) direction -= worldUp;
+			if( Input::Get().KeyPressed( RubyKey_E ) ) direction += worldUp;
+			if( Input::Get().KeyPressed( RubyKey_S ) ) direction -= forward;
+			if( Input::Get().KeyPressed( RubyKey_W ) ) direction += forward;
+			if( Input::Get().KeyPressed( RubyKey_A ) ) direction -= right;
+			if( Input::Get().KeyPressed( RubyKey_D ) ) direction += right;
 
-			m_RightDirection = glm::cross( m_Rotation, glm::vec3{ 0.f, yawSign, 0.f } );
+			// Normalised so diagonals aren't faster.
+			if( glm::dot( direction, direction ) > 0.0f )
+				targetVelocity = glm::normalize( direction ) * GetCameraSpeed() * kFlySpeedScale;
 
-			m_Rotation = glm::rotate( glm::normalize( glm::cross( glm::angleAxis( -m_PitchDelta, m_RightDirection ),
-				glm::angleAxis( -m_YawDelta, glm::vec3{ 0.f, yawSign, 0.f } ) ) ), m_Rotation );
-
-			const float distance = glm::distance( m_FocalPoint, m_Position );
-			m_FocalPoint = m_Position + GetForwardDirection() * distance;
-			m_Distance = distance;
+			constexpr float kMaxMouseDelta = 0.12f;
+			m_PendingYaw   += glm::clamp( mouseDelta.x, -kMaxMouseDelta, kMaxMouseDelta ) * kLookSensitivity;
+			m_PendingPitch += glm::clamp( mouseDelta.y, -kMaxMouseDelta, kMaxMouseDelta ) * kLookSensitivity;
 		}
 		else
 		{
 			EnableMouse();
 		}
 
-		m_InitialMousePosition = mouse;
+		{
+			const float alpha = SmoothingAlpha( m_SmoothingEnabled, m_MovementSmoothing, dt );
+			m_PositionDelta = glm::mix( m_PositionDelta, targetVelocity, alpha );
 
-		m_Position += m_PositionDelta;
-		m_Yaw += m_YawDelta;
-		m_Pitch += m_PitchDelta;
+			if( targetVelocity == glm::vec3( 0.0f ) && glm::dot( m_PositionDelta, m_PositionDelta ) < 1e-6f )
+				m_PositionDelta = glm::vec3( 0.0f );
+		}
 
-		if( m_CameraMode == CameraMode::ARCBALL )
+		{
+			const float alpha = SmoothingAlpha( m_SmoothingEnabled, m_RotationSmoothing, dt );
+
+			const float yawStep = m_PendingYaw * alpha;
+			const float pitchStep = m_PendingPitch * alpha;
+
+			m_PendingYaw -= yawStep;
+			m_PendingPitch -= pitchStep;
+
+			if( glm::abs( m_PendingYaw ) < 1e-6f ) m_PendingYaw = 0.0f;
+			if( glm::abs( m_PendingPitch ) < 1e-6f ) m_PendingPitch = 0.0f;
+
+			m_Yaw += yawStep;
+			m_Pitch += pitchStep;
+
+			if( glm::abs( m_Pitch ) >= kMaxPitchRad )
+			{
+				m_Pitch = glm::clamp( m_Pitch, -kMaxPitchRad, kMaxPitchRad );
+				m_PendingPitch = 0.0f;
+			}
+		}
+
+		const glm::vec3 forward = GetForwardDirection();
+
+		if( flying )
+		{
+			m_Position += m_PositionDelta * dt;
+			m_FocalPoint = m_Position + forward * m_Distance;
+			m_TargetDistance = m_Distance;
+		}
+		else
+		{
+			m_FocalPoint += m_PositionDelta * dt;
+
+			if( m_CameraMode == CameraMode::Flycam )
+			{
+				m_Position += m_PositionDelta * dt;
+				m_FocalPoint = m_Position + forward * m_Distance;
+			}
+
+			const float alpha = SmoothingAlpha( m_SmoothingEnabled, m_ZoomSmoothing, dt );
+			m_Distance = glm::mix( m_Distance, m_TargetDistance, alpha );
+
+			if( glm::abs( m_Distance - m_TargetDistance ) < 1e-4f * glm::max( 1.0f, m_TargetDistance ) )
+				m_Distance = m_TargetDistance;
+
 			m_Position = CalculatePosition();
+		}
 
 		UpdateCameraView();
 	}
@@ -139,44 +186,50 @@ namespace Saturn {
 		if( Input::Get().KeyPressed( RubyKey_LeftShift ) )
 			speed *= 2 - glm::log( m_NormalSpeed );
 
-		return glm::clamp( speed, MIN_SPEED, MAX_SPEED );
+		return glm::clamp( speed, kMinSpeed, kMaxSpeed );
 	}
 
 	void EditorCamera::UpdateCameraView()
 	{
-		const float yawSign = GetUpDirection().y < 0 ? -1.0f : 1.0f;
+		// NB: Pitch is clamped at 89 degrees,
+		// so world up is always a valid up vector.
+		const glm::vec3 worldUp = { 0.0f, 1.0f, 0.0f };
+		const glm::vec3 forward = GetForwardDirection();
 
-		// Extra step to handle the problem when the camera direction is the same as the up vector
-		const float cosAngle = glm::dot( GetForwardDirection(), GetUpDirection() );
-		if( cosAngle * yawSign > 0.99f )
-			m_PitchDelta = 0.f;
-
-		const glm::vec3 lookAt = m_Position + GetForwardDirection();
-		m_Rotation = glm::normalize( lookAt - m_Position );
-		m_Distance = glm::distance( m_Position, m_FocalPoint );
-		m_ViewMatrix = glm::lookAt( m_Position, lookAt, glm::vec3{ 0.f, yawSign, 0.f } );
-
-		constexpr float dampingForMovement = 5.0f;
-		const float movementFactor = glm::exp( -dampingForMovement * Application::Get()->Time() );
-
-		// Damping for smooth camera
-		m_YawDelta *= 0.6f;
-		m_PitchDelta *= 0.6f;
-		m_PositionDelta *= movementFactor;
+		m_Rotation = forward;
+		m_RightDirection = glm::normalize( glm::cross( forward, worldUp ) );
+		m_ViewMatrix = glm::lookAt( m_Position, m_Position + forward, worldUp );
 
 		UpdateFrustum( ViewProjection() );
+	}
+
+	void EditorCamera::SetPosition( const glm::vec3& rPosition )
+	{
+		m_Position = rPosition;
+
+		// Keep the focal point in front of the new position and 
+		// drop any motion in progress, otherwise the next update 
+		// would pull the camera back.
+		m_FocalPoint = m_Position + GetForwardDirection() * m_Distance;
+		m_TargetDistance = m_Distance;
+		m_PositionDelta = glm::vec3( 0.0f );
 	}
 
 	void EditorCamera::Focus( const glm::vec3& focusPoint )
 	{
 		m_FocalPoint = focusPoint;
-		m_CameraMode = CameraMode::FLYCAM;
+		m_CameraMode = CameraMode::Flycam;
+
 		if( m_Distance > m_MinFocusDistance )
-		{
-			m_Distance -= m_Distance - m_MinFocusDistance;
-			m_Position = m_FocalPoint - GetForwardDirection() * m_Distance;
-		}
-		m_Position = m_FocalPoint - GetForwardDirection() * m_Distance;
+			m_Distance = m_MinFocusDistance;
+
+		// Just fucking jump straight there right now!
+		m_TargetDistance = m_Distance;
+		m_PositionDelta = glm::vec3( 0.0f );
+		m_PendingYaw = 0.0f;
+		m_PendingPitch = 0.0f;
+
+		m_Position = CalculatePosition();
 		UpdateCameraView();
 	}
 
@@ -198,30 +251,26 @@ namespace Saturn {
 
 	float EditorCamera::ZoomSpeed() const
 	{
-		float distance = m_Distance * 0.2f;
-		distance = glm::max( distance, 0.0f );
-		float speed = distance * distance;
-		speed = glm::min( speed, 50.0f ); // max speed = 50
-		return speed;
+		return glm::clamp( m_TargetDistance * 0.15f, 0.25f, 500.0f );
 	}
 
 	void EditorCamera::OnEvent( Event& event )
 	{
 		if( event.Type == EventType::MouseScroll )
-			OnMouseScroll( (RubyMouseScrollEvent&) event );
+			OnMouseScroll( ( RubyMouseScrollEvent& ) event );
 	}
 
 	bool EditorCamera::OnMouseScroll( RubyMouseScrollEvent& e )
 	{
 		if( Input::Get().MouseButtonPressed( RubyMouseButton_Right ) )
 		{
+			// Scroll changes the fly speed when flying.
 			m_NormalSpeed += e.GetOffsetY() * 0.3f * m_NormalSpeed;
-			m_NormalSpeed = std::clamp( m_NormalSpeed, MIN_SPEED, MAX_SPEED );
+			m_NormalSpeed = std::clamp( m_NormalSpeed, kMinSpeed, kMaxSpeed );
 		}
 		else
 		{
-			MouseZoom( e.GetOffsetY() * 0.1f );
-			UpdateCameraView();
+			MouseZoom( e.GetOffsetY() );
 		}
 
 		return true;
@@ -236,26 +285,28 @@ namespace Saturn {
 
 	void EditorCamera::MouseRotate( const glm::vec2& delta )
 	{
-		const float yawSign = GetUpDirection().y < 0.0f ? -1.0f : 1.0f;
-		m_YawDelta += yawSign * delta.x * RotationSpeed();
-		m_PitchDelta += delta.y * RotationSpeed();
+		m_PendingYaw += delta.x * RotationSpeed();
+		m_PendingPitch += delta.y * RotationSpeed();
 	}
 
-	void EditorCamera::MouseZoom( float delta )
+	void EditorCamera::MouseZoom( float notches )
 	{
-		m_Distance -= delta * ZoomSpeed();
-		const glm::vec3 forwardDir = GetForwardDirection();
-		m_Position = m_FocalPoint - forwardDir * m_Distance;
-		if( m_Distance < 1.0f )
+		// NB: Only moves the target, 
+		// OnUpdate will eases the camera towards it.
+		m_TargetDistance -= notches * ZoomSpeed();
+
+		if( m_TargetDistance < kMinZoomDistance )
 		{
-			m_FocalPoint += forwardDir * m_Distance;
-			m_Distance = 1.0f;
+			const float overshoot = kMinZoomDistance - m_TargetDistance;
+
+			m_FocalPoint += GetForwardDirection() * overshoot;
+			m_Distance += overshoot;
+			m_TargetDistance = kMinZoomDistance;
 		}
-		m_PositionDelta += delta * ZoomSpeed() * forwardDir;
 	}
 
 	glm::vec3 EditorCamera::CalculatePosition() const
 	{
-		return m_FocalPoint - GetForwardDirection() * m_Distance + m_PositionDelta;
+		return m_FocalPoint - GetForwardDirection() * m_Distance;
 	}
 }

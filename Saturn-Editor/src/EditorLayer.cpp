@@ -3585,11 +3585,54 @@ namespace Saturn {
 
 			if( Auxiliary::TreeNode( "Editor Camera" ) )
 			{
-				ImGui::Text( "Width %i, Height %i, Ratio %i", m_EditorCamera.GetViewportWidth(), m_EditorCamera.GetViewportHeight(), m_EditorCamera.GetAspectRatio() );
+				ImGui::Text( "Width %i, Height %i, Ratio %i", 
+					m_EditorCamera.GetViewportWidth(),
+					m_EditorCamera.GetViewportHeight(), 
+					m_EditorCamera.GetAspectRatio() );
 
 				const auto& rPosition = m_EditorCamera.GetPosition();
 				ImGui::Text( "Position X: %f, Y: %f, Z: %f", rPosition.x, rPosition.y, rPosition.z );
 
+				bool smoothing = m_EditorCamera.IsSmoothingEnabled();
+				bool changed = ImGui::Checkbox( "Smooth camera", &smoothing );
+
+				{
+					Auxiliary::ScopedDisabledFlag disabledIf( !smoothing );
+
+					float editingMovSmoothing = m_EditorCamera.GetMovementSmoothing();
+					if( ImGui::DragFloat( "Movement smoothing", &editingMovSmoothing, 0.1f, 1.0f, 100.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp ) )
+					{
+						m_EditorCamera.SetMovementSmoothing( editingMovSmoothing );
+						changed |= true;
+					}
+					
+					float editingRotationSmoothing = m_EditorCamera.GetRotationSmoothing();
+					if( ImGui::DragFloat( "Rotation smoothing", &editingRotationSmoothing, 0.1f, 1.0f, 100.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp ) )
+					{
+						m_EditorCamera.SetRotationSmoothing( editingRotationSmoothing );
+						changed |= true;
+					}
+					
+					float editingZoomSmoothing = m_EditorCamera.GetZoomSmoothing();
+					if( ImGui::DragFloat( "Zoom smoothing", &editingZoomSmoothing, 0.1f, 1.0f, 100.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp ) ) 
+					{
+						m_EditorCamera.SetZoomSmoothing( editingZoomSmoothing );
+						changed |= true;
+					}
+				}
+
+				// We want both cameras to share the same
+				// smoothing properties.
+				if( changed )
+				{
+					m_EditorCamera.SetSmoothingEnabled( smoothing );
+
+					m_SuspendedEditorCamera.SetSmoothingEnabled( smoothing );
+					m_SuspendedEditorCamera.SetMovementSmoothing( m_EditorCamera.GetMovementSmoothing() );
+					m_SuspendedEditorCamera.SetRotationSmoothing( m_EditorCamera.GetRotationSmoothing() );
+					m_SuspendedEditorCamera.SetZoomSmoothing( m_EditorCamera.GetZoomSmoothing() );
+				}
+				
 				Auxiliary::EndTreeNode();
 			}
 

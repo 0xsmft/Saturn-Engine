@@ -162,10 +162,10 @@ void main()
 		if(lightIndex >= u_Lights.nbLights)
 		    break;
 
-		PointLight light = u_Lights.Lights[i];
+		PointLight light = u_Lights.Lights[lightIndex];
 		vec4 pos = vec4( light.Position, 1.0 );
-		float radius = light.Radius;
-		radius += radius * 0.3f;
+		float radius = light.Radius * 3.1623;
+		radius += radius * 0.1f;
 
 		float dist = 0.0;
 		for( uint j = 0; j < 6; j++ ) 

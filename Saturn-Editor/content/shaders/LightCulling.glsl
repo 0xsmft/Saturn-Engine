@@ -187,9 +187,27 @@ void main()
 	// One thread should fill the global light buffer
 	if (gl_LocalInvocationIndex == 0)
 	{
-		uint offset = index * MAX_LIGHT_COUNT; // Determine bosition in global buffer
-		for (uint i = 0; i < visibleLightCount; i++) {
+		// Determine bosition in global buffer
+		uint offset = index * MAX_LIGHT_COUNT; 
+		for (uint i = 0; i < visibleLightCount; ++i) 
+		{
 			s_VisiblePointLightIndicesBuffer.Indices[offset + i] = visibleLightIndices[i];
 		}
+
+		// I'm sorry... this fix was only added in 2026 and we shipped games with
+		// this broken code.
+		// Forward Plus lighting was added by me (smft) in 2022 and when I was 
+		// following the refernce code I seemed to have this part.
+		//
+		// We need to mark the end of the light data buffer so that 
+		// in CalculatePointLights() it knows when it stop reading.
+		//
+		// Without this data from the previous frames where being read.
+		// 
+		// Also see:
+		// https://github.com/bcrusco/Forward-Plus-Renderer/blob/master/Forward-Plus/Forward-Plus/source/shaders/light_culling.comp.glsl#L153
+		//
+		if (visibleLightCount < MAX_LIGHT_COUNT)
+			s_VisiblePointLightIndicesBuffer.Indices[offset + visibleLightCount] = -1;
 	}
 }

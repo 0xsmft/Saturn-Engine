@@ -772,7 +772,72 @@ namespace Saturn {
 			return;
 		}
 
-#if defined(SAT_PLATFORM_WINDOWS)
+#if defined(SAT_PLATFORM_WINDOWS) || defined(SAT_PLATFORM_LINUX)
+		// This is kind of hacky... but if the content folder doesn't exists
+		// then we'll assume we've been launched from the bin folder
+		// in such a case we need to go back a few directories.
+		// So take this path as an example,
+		//
+		// C:\Saturn\SaturnRelease\bin\Debug-windows-x86_64\Saturn-Editor
+		//
+		// we need to go back to C:\Saturn\SaturnRelease\Saturn-Editor
+		// at each stage when we go back a directory we'll check if the content 
+		// folder exists.
+		// If we do not find a content folder we'll verify the fuck out of here.
+		// Also sorry for over-engineering this.
+
+		constexpr uint32_t kContentSearchResult_Success = 0u;
+		constexpr uint32_t kContentSearchResult_NoValidPaths = 1u;
+		constexpr uint32_t kContentSearchResult_Continue = 2u;
+		constexpr uint32_t kMaxSearchDepth = 5u;
+
+		// What application are we?
+		const std::filesystem::path applicationName = currentWorkingDir.stem();
+
+		const auto goBackAndCheck = [ applicationName ]( const std::filesystem::path& rParentPath, uint32_t& rMaxDepth ) -> std::pair<uint32_t, std::optional<std::filesystem::path>>
+		{
+			if( rMaxDepth + 1 > kMaxSearchDepth )
+				return std::make_pair( kContentSearchResult_NoValidPaths, std::nullopt );
+
+			++rMaxDepth;
+
+			if( !rParentPath.has_parent_path() )
+				return std::make_pair( kContentSearchResult_NoValidPaths, std::nullopt );
+
+			const auto parentPath = rParentPath.parent_path();
+
+			const auto resolvedPath = parentPath / applicationName;
+			const auto contentPath = resolvedPath / "content";
+
+			// If we know a content folder exists, we can set the path to the parent
+			// path of the content folder.
+			if( std::filesystem::exists( contentPath ) )
+				return std::make_pair( kContentSearchResult_Success, resolvedPath );
+
+			return std::make_pair( kContentSearchResult_Continue, parentPath );
+		};
+
+		uint32_t depthCount = 0u;
+		std::pair<uint32_t, std::optional<std::filesystem::path>> searchResult{ kContentSearchResult_NoValidPaths, currentWorkingDir };
+		while( true )
+		{
+			searchResult = goBackAndCheck( *searchResult.second, depthCount );
+
+			if( searchResult.first == kContentSearchResult_NoValidPaths )
+				break;
+
+			if( searchResult.first == kContentSearchResult_Success )
+			{
+				if( searchResult.second )
+				{
+					const auto& rPath = *searchResult.second;
+					std::filesystem::current_path( rPath );
+
+					return;
+				}
+			}
+		}
+
 		SAT_CORE_VERIFY( false, "Wrong working directory... looking for a content folder!" );
 
 #elif defined(SAT_PLATFORM_MACOS)

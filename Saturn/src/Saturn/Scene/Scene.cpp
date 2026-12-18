@@ -1132,11 +1132,26 @@ namespace Saturn {
 		const auto activeProject = Project::GetActiveProject();
 
 		g_AluraCanvas->PushFontSize( 32.0f );
-		g_AluraCanvas->TextFormatted( "Saturn Version {} ({}) " SAT_CURRENT_VERSION_BUILD_TAG, SAT_CURRENT_VERSION_STRING, SAT_CURRENT_VERSION );
+		g_AluraCanvas->TextFormatted( "Saturn version {} ({}) " SAT_CURRENT_VERSION_BUILD_TAG, SAT_CURRENT_VERSION_STRING, SAT_CURRENT_VERSION );
 		g_AluraCanvas->TextFormatted( "FPS: {}", Application::Get()->Framerate() );
+
+		// EnTT is great but no way to count the number of entities? (easily)
+//		g_AluraCanvas->TextFormatted( "Registry Entities: {}", m_Registry.size() );
+	
+		g_AluraCanvas->TextFormatted( "Real Entities: {}", m_EntityIDMap.size() );
+		g_AluraCanvas->TextFormatted( "Number of Controllers: {}", m_Controllers.size() );
 		g_AluraCanvas->TextFormatted( "Timestep: {:.2f}ms", Application::Get()->Time().Milliseconds() );
 
+		g_AluraCanvas->TextFormatted( "SceneRenderer::PreDepth: {:.2f}ms", sceneRenderer->m_RendererData.PreDepthTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::LightCulling: {:.2f}ms", sceneRenderer->m_RendererData.LightCullingTimer.ElapsedMilliseconds() );
 		g_AluraCanvas->TextFormatted( "SceneRenderer::GeometryPass: {:.2f}ms", sceneRenderer->m_RendererData.GeometryPassTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::Bloom: {:.2f}ms", sceneRenderer->m_RendererData.BloomTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::Atmosphere: {:.2f}ms", sceneRenderer->m_RendererData.AtmosphereTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::AtmosphereVC: {:.2f}ms", sceneRenderer->m_RendererData.AtmosphereVCTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::SSAO: {:.2f}ms", sceneRenderer->m_RendererData.SSAOTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::GTAO: {:.2f}ms", sceneRenderer->m_RendererData.GTAOTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::SMAA: {:.2f}ms", sceneRenderer->m_RendererData.SMAAPassTimer.ElapsedMilliseconds() );
+		g_AluraCanvas->TextFormatted( "SceneRenderer::SceneComp - PP: {:.2f}ms", sceneRenderer->m_RendererData.SceneCompPPTimer.ElapsedMilliseconds() );
 
 		g_AluraCanvas->TextFormatted( "Queue Wait: {:.2f}ms", Renderer::Get()->GetQueueWaitTime() );
 		g_AluraCanvas->TextFormatted( "Queue Present: {:.2f}ms", Renderer::Get()->GetQueuePresentTime() );

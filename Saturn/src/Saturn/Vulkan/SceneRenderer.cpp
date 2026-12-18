@@ -2922,7 +2922,7 @@ namespace Saturn {
 
 		UBPointLights u_Lights = {};
 
-		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), MAX_POINT_LIGHTS );
+		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), kMaxPointLights );
 		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), sizeof( PointLight ) * u_Lights.nbLights );
 
 		UBSceneData u_SceneData = {};
@@ -3604,7 +3604,7 @@ namespace Saturn {
 
 		u_ScreenData.FullResolution = { m_RendererData.Width, m_RendererData.Height };
 
-		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), MAX_POINT_LIGHTS );
+		u_Lights.nbLights = ( uint32_t ) std::min( m_pScene->m_Lights.PointLights.size(), kMaxPointLights );
 		std::memcpy( u_Lights.Lights, m_pScene->m_Lights.PointLights.data(), sizeof( PointLight )* u_Lights.nbLights );
 
 		m_RendererData.LightCullingMaterial->UploadDataToUB( 0, &u_Lights, offsetof( UBPointLights, Lights ) + sizeof( PointLight ) * u_Lights.nbLights );

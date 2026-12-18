@@ -48,10 +48,9 @@
 
 #include "Pipeline.h"
 
-constexpr size_t MAX_POINT_LIGHTS = 32llu;
-
 namespace Saturn {
 
+	constexpr size_t kMaxPointLights = 32llu;
 	constexpr uint32_t kHighestNumberOfShadowCascades = 4u;
 
 	struct DrawCommand
@@ -232,7 +231,7 @@ namespace Saturn {
 	struct UBPointLights
 	{
 		uint32_t nbLights = 0;
-		PointLight Lights[ MAX_POINT_LIGHTS ]{};
+		PointLight Lights[ kMaxPointLights ]{};
 	};
 
 	// Vertex, Binding 1

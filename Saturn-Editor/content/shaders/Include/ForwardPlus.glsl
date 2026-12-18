@@ -5,6 +5,7 @@
 #type header
 #pragma once
 
+#include <ForwardPlusConstants.glsl>
 #include <SharedBuffers.glsl>
 #include <Lighting.glsl>
 
@@ -15,7 +16,7 @@ int GetPointLightBufferIndex(int i)
 	ivec2 tileID = ivec2(gl_FragCoord) / ivec2(16, 16);
 	uint index = tileID.y * u_DebugData.TilesCountX + tileID.x;
 
-	uint offset = index * 1024;
+	uint offset = index * MAX_LIGHT_COUNT;
 	return s_VisiblePointLightIndicesBuffer.Indices[offset + i];
 }
 

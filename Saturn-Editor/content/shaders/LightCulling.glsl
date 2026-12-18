@@ -5,6 +5,8 @@
 #type compute
 #version 450 core
 
+#include <ForwardPlusConstants.glsl>
+
 struct PointLight
 {
 	vec3 Position;
@@ -20,7 +22,7 @@ struct PointLight
 layout(set = 0, binding = 0) uniform PointLightData
 {
 	uint nbLights;
-	PointLight Lights[512];
+	PointLight Lights[MAX_LIGHT_COUNT];
 } u_Lights;
 
 // Set and Binding must match with StaticMesh shader for our StorageBufferSet.
@@ -43,9 +45,6 @@ layout(set = 0, binding = 4) uniform Matrices
 } u_Matrices;
 
 layout(set = 0, binding = 6) uniform sampler2D u_PreDepth;
-
-#define MAX_LIGHT_COUNT 1024
-#define TILE_SIZE 16
 
 // Shared values between all the threads in the group
 shared uint minDepthInt;

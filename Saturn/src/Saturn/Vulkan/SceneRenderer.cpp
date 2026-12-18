@@ -42,6 +42,7 @@
 #include "Renderer2D.h"
 #include "AluraRenderer.h"
 #include "PipelineCache.h"
+#include "MemoryBarrierAuxiliary.h"
 
 #include "Saturn/Animation/SkeletonAsset.h"
 
@@ -4080,7 +4081,7 @@ namespace Saturn {
 		const VkImage historyImage     = m_RendererData.CloudsHistory->GetImage();
 		const VkImage shadowImage      = m_RendererData.CloudShadowMap->GetImage();
 
-		// Fills an image that is read by fragment shaders (SceneComposite / geometry pass)
+		// Fills an image that is read by the SceneComposite or geo pass,
 		// with a constant, used when clouds or cloud shadows are switched off.
 		auto clearForFragmentRead = [ & ]( VkImage image, float r, float g, float b, float a )
 		{
@@ -4125,7 +4126,7 @@ namespace Saturn {
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_WRITE_BIT,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT ),
 
-			// Last frame's reconstruction read the trace outputs, don't overwrite them early.
+			// Last frame's reconstruction read the trace outputs.
 			imageBarrier( traceImage,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_NONE,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT ),
@@ -4158,7 +4159,7 @@ namespace Saturn {
 				VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_TRANSFER_WRITE_BIT,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT ),
 
-			// Last frame's SceneComposite and copy read the output, don't overwrite it early.
+			// Last frame's SceneComposite and copy read the output.
 			imageBarrier( reconstructImage,
 				VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_COPY_BIT, VK_ACCESS_2_NONE,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT ),
@@ -4174,8 +4175,7 @@ namespace Saturn {
 
 		m_RendererData.CloudsReconstructPipeline->Unbind();
 
-		// 3. Copy the result into the history for next frame. A copy keeps every
-		//    descriptor binding static instead of ping-ponging two images.
+		// 3. Copy the result into the history for next frame.
 		barriers( {
 			imageBarrier( reconstructImage,
 				VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
@@ -4200,7 +4200,7 @@ namespace Saturn {
 		m_RendererData.CloudsPrevViewProj = viewProj;
 		m_RendererData.CloudsHistoryValid = true;
 
-		// 4. Cloud shadow map, sampled by the geometry pass (Lighting.glsl, CloudShadow()).
+		// 4. Cloud shadow map.
 		if( !rSettings.CastShadows )
 		{
 			clearForFragmentRead( shadowImage, 1.0f, 1.0f, 1.0f, 1.0f );
@@ -4282,6 +4282,24 @@ namespace Saturn {
 
 		m_RendererData.BloomComputePipeline->BindWithCommandBuffer( m_RendererData.CommandBuffer );
 
+		const auto waitForLastStep = [ & ]()
+		{
+			Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+				PipelineStageFlag::ComputeShader,
+				PipelineStageFlag::ComputeShader,
+				ShaderAccessFlags::ShaderWriteStorage,
+				ShaderAccessFlags::ShaderReadWriteSampledStorage );
+		};
+
+		// The finished frame has to be drawn before it is read, 
+		// and last frame's composite done reading the
+		// bloom images before they are written again.
+		Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+			PipelineStageFlag::FragmentColorAttachemntComputeShader,
+			PipelineStageFlag::ComputeShader,
+			ShaderAccessFlags::ColorAttachmentWriteStorageWrite,
+			ShaderAccessFlags::ShaderReadWriteSampledStorage );
+
 		// Prefilter
 		pc_Settings.Stage = ( uint8_t ) BloomStage::Prefilter;
 		CmdBeginDebugLabel( m_RendererData.CommandBuffer, "Prefilter" );
@@ -4298,6 +4316,7 @@ namespace Saturn {
 				workGroups.x,
 				workGroups.y,
 				workGroups.z );
+			waitForLastStep();
 		}
 		CmdEndDebugLabel( m_RendererData.CommandBuffer );
 
@@ -4323,6 +4342,8 @@ namespace Saturn {
 				workGroups.y,
 				workGroups.z );
 
+			waitForLastStep();
+
 			// B pass
 			pc_Settings.Lod = ( float ) i;
 
@@ -4333,6 +4354,8 @@ namespace Saturn {
 				workGroups.x,
 				workGroups.y,
 				workGroups.z );
+
+			waitForLastStep();
 		}
 		CmdEndDebugLabel( m_RendererData.CommandBuffer );
 
@@ -4353,6 +4376,8 @@ namespace Saturn {
 				workGroups.x,
 				workGroups.y,
 				workGroups.z );
+
+			waitForLastStep();
 		}
 		CmdEndDebugLabel( m_RendererData.CommandBuffer );
 
@@ -4373,9 +4398,18 @@ namespace Saturn {
 					workGroups.x,
 					workGroups.y,
 					workGroups.z );
+
+				waitForLastStep();
 			}
 		}
 		CmdEndDebugLabel( m_RendererData.CommandBuffer );
+
+		// The scene composite will sample the result.
+		Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+			PipelineStageFlag::ComputeShader,
+			PipelineStageFlag::FragmentShader,
+			ShaderAccessFlags::ShaderWriteStorage,
+			ShaderAccessFlags::ShaderRead );
 
 		m_RendererData.BloomTimer.Stop();
 	}
@@ -4467,13 +4501,35 @@ namespace Saturn {
 
 		const auto commandBuffer = Renderer::Get()->ActiveCommandBuffer();
 
+		Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+			PipelineStageFlag::EarlyFragmentTests | 
+			PipelineStageFlag::LateFragmentTests | 
+			PipelineStageFlag::ComputeShader | 
+			PipelineStageFlag::FragmentShader, // src stage
+			
+			PipelineStageFlag::ComputeShader, // dst stage
+			ShaderAccessFlags::DepthStencilAttachmentWrite,
+			ShaderAccessFlags::ShaderRead | ShaderAccessFlags::ShaderWriteStorage );
+
 		CmdBeginDebugLabel( commandBuffer, "GTAO-Prefilter" );
 		GTAOPrefilterPass();
 		CmdEndDebugLabel( commandBuffer );
 
+		Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+			PipelineStageFlag::ComputeShader,
+			PipelineStageFlag::ComputeShader,
+			ShaderAccessFlags::ShaderWriteStorage,
+			ShaderAccessFlags::ShaderRead | ShaderAccessFlags::ShaderWriteStorage );
+
 		CmdBeginDebugLabel( commandBuffer, "GTAO-MainPass" );
 		GTAOMainPass();
 		CmdEndDebugLabel( commandBuffer );
+
+		Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+			PipelineStageFlag::ComputeShader,
+			PipelineStageFlag::ComputeShader,
+			ShaderAccessFlags::ShaderWriteStorage,
+			ShaderAccessFlags::ShaderRead | ShaderAccessFlags::ShaderWriteStorage );
 
 		CmdBeginDebugLabel( commandBuffer, "GTAO-DenoiseEntry" );
 		GTAODenoisePass();
@@ -4584,23 +4640,6 @@ namespace Saturn {
 
 	void SceneRenderer::GTAODenoisePass()
 	{
-		const auto barrier = []( VkCommandBuffer commandBuffer,
-			VkPipelineStageFlags2 srcStage, VkAccessFlags2 srcAccess,
-			VkPipelineStageFlags2 dstStage, VkAccessFlags2 dstAccess )
-		{
-			VkMemoryBarrier2 barrier{ VK_STRUCTURE_TYPE_MEMORY_BARRIER_2 };
-			barrier.srcStageMask = srcStage;
-			barrier.srcAccessMask = srcAccess;
-			barrier.dstStageMask = dstStage;
-			barrier.dstAccessMask = dstAccess;
-
-			VkDependencyInfo dependencyInfo{ VK_STRUCTURE_TYPE_DEPENDENCY_INFO };
-			dependencyInfo.memoryBarrierCount = 1;
-			dependencyInfo.pMemoryBarriers = &barrier;
-
-			vkCmdPipelineBarrier2( commandBuffer, &dependencyInfo );
-		};
-
 		const auto commandBuffer = Renderer::Get()->ActiveCommandBuffer();
 
 		struct u_Params
@@ -4639,17 +4678,21 @@ namespace Saturn {
 
 			if( i + 1 < m_RendererData.GTAODenoisePassCount )
 			{
-				// TRANSITION: COMPUTE WRITE TO PS READ/WRITE
-				barrier( m_RendererData.CommandBuffer,
-					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT );
+				// BARRIER: COMPUTE WRITE TO PS READ/WRITE
+				Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+					PipelineStageFlag::ComputeShader,
+					PipelineStageFlag::ComputeShader,
+					ShaderAccessFlags::ShaderWriteStorage,
+					ShaderAccessFlags::ShaderRead | ShaderAccessFlags::ShaderWriteStorage );
 			}
 			else
 			{
-				// TRANSITION: COMPUTE WRITE TO PS READ
-				barrier( m_RendererData.CommandBuffer,
-					VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT,
-					VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT, VK_ACCESS_2_SHADER_SAMPLED_READ_BIT );
+				// BARRIER: COMPUTE WRITE TO PS READ
+				Auxiliary::GlobalMemoryBarrier( m_RendererData.CommandBuffer,
+					PipelineStageFlag::ComputeShader,
+					PipelineStageFlag::FragmentShader,
+					ShaderAccessFlags::ShaderWriteStorage,
+					ShaderAccessFlags::ShaderRead );
 			}
 
 			CmdEndDebugLabel( commandBuffer );

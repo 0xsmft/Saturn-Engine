@@ -437,7 +437,7 @@ namespace Saturn {
 				}
 				else
 				{
-					if( std::regex_search( line, match, std::regex( R"(SPROPERTY\(.*?\)\s+(\w+)\s+(\w+))", std::regex::extended ) ) )
+					if( std::regex_search( line, match, std::regex( R"(SPROPERTY\(.*?\)\s+(\w+)\s+(\w+))" ) ) )
 					{
 						const std::string type = match[ 1 ].str();
 						const std::string name = match[ 2 ].str();
@@ -673,12 +673,12 @@ namespace Saturn {
 					{
 						case SPropertyType::Asset:
 						{
-							fout << std::format( "const Saturn::SAssetProperty Prop_{0}( \"{0}\", {1}, &{2}::Get{0}, &{2}::Set{0}, AssetType::Unknown );\n", rProperty.GetName(), stringType, internalClassName );
+							fout << std::format( "const Saturn::SAssetProperty Prop_{0}( \"{0}\", {1}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ), AssetType::Unknown );\n", rProperty.GetName(), stringType, internalClassName );
 						} break;
 
 						default:
 						{
-							fout << std::format( "const Saturn::SProperty Prop_{0}( \"{0}\", {1}, &{2}::Get{0}, &{2}::Set{0} );\n", rProperty.GetName(), stringType, internalClassName );
+							fout << std::format( "const Saturn::SProperty Prop_{0}( \"{0}\", {1}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ) );\n", rProperty.GetName(), stringType, internalClassName );
 						} break;
 					}
 				}

@@ -132,7 +132,8 @@ namespace Saturn {
 
 		std::filesystem::path OpenFolder() const;
 
-		ApplicationSpecification& GetSpecification() { return m_Specification; }
+		const ApplicationSpecification& GetSpecification() { return m_Specification; }
+		const ApplicationSpecification& GetSpecification() const { return m_Specification; }
 
 		// Push a layer onto the application layer stack.
 		// When a layer is pushed the application does NOT

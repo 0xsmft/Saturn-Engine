@@ -161,6 +161,13 @@ namespace Saturn {
 		ImGuiInitInfo.MSAASamples = VulkanContext::Get()->GetMaxUsableMSAASamples();
 
 		ImGuiInitInfo.CheckVkResultFn = _VkCheckResult;
+		ImGuiInitInfo.CheckVkResultFn = []( VkResult Result )
+		{
+			if( Result == VK_SUBOPTIMAL_KHR )
+				return;
+
+			_VkCheckResult( Result );
+		};
 
 		ImGui_ImplVulkan_Init( &ImGuiInitInfo, VulkanContext::Get()->GetDefaultVulkanPass() );
 

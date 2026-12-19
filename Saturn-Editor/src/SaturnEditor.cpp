@@ -30,6 +30,10 @@
 
 #include "EditorLayer.h"
 
+#if defined(SAT_PLATFORM_WINDOWS)
+#include "Editor/Windows/JumpList.h"
+#endif
+
 #include "Saturn/Core/App.h"
 #include "Saturn/Core/ErrorDialog.h"
 #include "Saturn/Core/EngineSettings.h"
@@ -69,6 +73,12 @@ public:
 				}
 			}
 		}
+
+#if defined(SAT_PLATFORM_WINDOWS)
+		// On Windows, update the task bar actions list
+		// aka the JumpList.
+		Saturn::WindowsJumpList::UpdateJumpList( Saturn::EngineSettings::Get().GetAllRecentProjects() );
+#endif
 
 		LoadFonts();
 	}

@@ -794,7 +794,11 @@ namespace Saturn {
 		// What application are we?
 		const std::filesystem::path applicationName = currentWorkingDir.stem();
 
-		const auto goBackAndCheck = [ applicationName ]( const std::filesystem::path& rParentPath, uint32_t& rMaxDepth ) -> std::pair<uint32_t, std::optional<std::filesystem::path>>
+		const auto goBackAndCheck = [ 
+			applicationName,				
+			kContentSearchResult_Continue,	// Thanks to GCC and Clang for making us doing this bullshit
+			kContentSearchResult_NoValidPaths, 
+			kContentSearchResult_Success ]( const std::filesystem::path& rParentPath, uint32_t& rMaxDepth ) -> std::pair<uint32_t, std::optional<std::filesystem::path>>
 		{
 			if( rMaxDepth + 1 > kMaxSearchDepth )
 				return std::make_pair( kContentSearchResult_NoValidPaths, std::nullopt );

@@ -47,11 +47,6 @@ public:
 		Saturn::EngineSettingsSerialiser uss;
 		uss.Deserialise();
 
-		// Set our root content path.
-		// TODO: Remove this
-		// We can't remove until we no longer need editor assets for Dist.
-		RootContentPath = std::filesystem::current_path() / "content";
-
 		if( m_ProjectPath.empty() )
 		{
 			// TODO: if there is not startup project, then go to recent projects, if none, show dialog telling user to go to project browser.

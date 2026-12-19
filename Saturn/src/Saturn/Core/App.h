@@ -160,9 +160,6 @@ namespace Saturn {
 			m_MainThreadQueue.push_back( std::move( rrFunction ) );
 		}
 
-		std::filesystem::path& GetRootContentDir() { return RootContentPath; }
-		const std::filesystem::path& GetRootContentDir() const { return RootContentPath; }
-
 		constexpr bool HasFlag( ApplicationFlags flag ) const
 		{
 			return ( m_Specification.Flags & ( uint32_t ) flag ) != 0;
@@ -274,10 +271,6 @@ namespace Saturn {
 		// Concurrency (threading)
 		std::mutex m_Mutex;
 		std::condition_variable m_BlockCV;
-
-	protected:
-		// The path where the default content is. Path is absolute.
-		std::filesystem::path RootContentPath;
 
 	private:
 		std::vector<Layer*> m_Layers;

@@ -243,6 +243,12 @@ namespace Saturn {
 
 	void RuntimeLayer::OnUpdate( Timestep time )
 	{
+		if( g_AluraCanvas )
+		{
+			const RubyIVec2 windowPos = Application::Get()->GetWindow()->GetPosition();
+			g_AluraCanvas->SetPosition( { ( float ) windowPos.x, ( float ) windowPos.y } );
+		}
+
 		m_SceneRenderer->PreRender();
 
 		m_RuntimeScene->OnUpdate( time );

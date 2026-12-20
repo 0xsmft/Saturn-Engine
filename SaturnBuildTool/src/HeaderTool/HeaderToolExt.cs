@@ -44,10 +44,10 @@ namespace SaturnBuildTool
             } );
 
             // Args
-            Args.Add( " /NOMSG " );
-            Args.Add( string.Concat( " /SRC=", Shared.ProjectInfo.SourceDir ) );
-            Args.Add( string.Concat( " /OUT=", Shared.ProjectInfo.HeaderToolGeneratedRootPath ) );
-            Args.Add( string.Concat( " /FC=", Path.Combine( Shared.ProjectInfo.BuildDir, $"{Shared.ProjectInfo.Name}-{Shared.ProjectInfo.CurrentConfigKind}.recipe" ) ) );
+            Args.Add( "/NOMSG" );
+            Args.Add( string.Concat( "/SRC=", Shared.ProjectInfo.SourceDir ) );
+            Args.Add( string.Concat( "/OUT=", Shared.ProjectInfo.HeaderToolGeneratedRootPath ) );
+            Args.Add( string.Concat( "/FC=", Path.Combine( Shared.ProjectInfo.BuildDir, $"{Shared.ProjectInfo.Name}-{Shared.ProjectInfo.CurrentConfigKind}.recipe" ) ) );
 
             switch( Shared.ProjectInfo.CurrentConfigKind )
             {
@@ -55,29 +55,32 @@ namespace SaturnBuildTool
 
                 case ConfigKind.Debug:
                     {
-                        Args.Add( " /DEBUG" );
+                        Args.Add( "/DEBUG" );
                     }
                     break;
 
                 case ConfigKind.Release:
                     {
-                        Args.Add( " /RELEASE" );
+                        Args.Add( "/RELEASE" );
                     }
                     break;
 
                 case ConfigKind.Dist:
                     {
-                        Args.Add( " /DIST" );
+                        Args.Add( "/DIST" );
                     }
                     break;
             }
 
             if( CommandLineParser.Instance.FindFlag( "HOTRELOAD" ) ) 
             {
-                Args.Add( " /HOTRELOAD" );
+                Args.Add( "/HOTRELOAD" );
             }
 
-            processStart.Arguments = string.Join( "", Args );
+            foreach( string Arg in Args )
+            {
+                processStart.ArgumentList.Add( Arg );
+            }
 
             Console.WriteLine( "Generating Code..." );
             Stopwatch sw = Stopwatch.StartNew();

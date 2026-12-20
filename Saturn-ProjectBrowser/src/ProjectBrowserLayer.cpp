@@ -604,7 +604,7 @@ namespace Saturn {
 #else
 		commandLine /= "Saturn-Editor";
 #endif
-		commandLine += " " + rProject.Filepath.string();
+		commandLine += std::format( "\"{}\"", rProject.Filepath.string() );
 
 		DetachedProcess dp( commandLine.wstring(), workingDir.wstring() );
 

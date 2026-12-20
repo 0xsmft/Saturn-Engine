@@ -245,8 +245,14 @@ namespace Saturn {
 	{
 		if( g_AluraCanvas )
 		{
-			const RubyIVec2 windowPos = Application::Get()->GetWindow()->GetPosition();
+            auto* pWindow = Application::Get()->GetWindow();
+            
+			const RubyIVec2 windowPos = pWindow->GetPosition();
 			g_AluraCanvas->SetPosition( { ( float ) windowPos.x, ( float ) windowPos.y } );
+			
+			const RubyIVec2 windowSize = pWindow->GetSize();
+			if( windowSize.x > 0 && windowSize.y > 0 )
+				g_AluraCanvas->SetMouseScale( g_AluraCanvas->GetSize() / glm::vec2( windowSize.x, windowSize.y ) );
 		}
 
 		m_SceneRenderer->PreRender();

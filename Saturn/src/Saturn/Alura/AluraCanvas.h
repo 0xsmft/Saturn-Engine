@@ -413,6 +413,14 @@ namespace Saturn {
 			m_CanvasSize = rSize;
 		}
 
+		// Scales the mouse position (relative to the canvas position) into canvas units.
+		// Needed when the canvas is sized in framebuffer pixels but the mouse is reported
+		// in window units, e.g. points on a Retina display on macOS.
+		inline void SetMouseScale( const glm::vec2& rScale )
+		{
+			m_MouseScale = rScale;
+		}
+
 	private:
 		void ItemSize( const glm::vec2& rSize, bool floatingItem = false, float textBaselineY = -1.0f );
 		bool CanAddItem( const AluraRect& rBoundingBox );
@@ -512,6 +520,9 @@ namespace Saturn {
 
 		AluraStyle m_Style{};
 		AluraLayout m_Layout{};
+
+		// Kept last so existing member offsets don't change.
+		glm::vec2 m_MouseScale{ 1.0f, 1.0f };
 	};
 	
 }

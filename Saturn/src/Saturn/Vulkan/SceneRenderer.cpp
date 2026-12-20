@@ -4867,6 +4867,8 @@ namespace Saturn {
 			m_RendererData.SceneCompositeFlags |= SceneCompositeFlag_NoBloom;
 			m_RendererData.SceneCompositeMaterial->SetResource( "u_BloomTexture", Renderer::Get()->GetPinkTexture() );
 		}
+	
+		m_RendererData.BloomTimer.ZeroAndStop();
 	}
 
 	void SceneRenderer::DisableAO()
@@ -5374,11 +5376,15 @@ namespace Saturn {
 			{
 				m_RendererData.EnableBloom = true;
 				m_RendererData.SceneCompositeFlags &= ~SceneCompositeFlag_NoBloom;
+
+				m_RendererData.BloomTimer.ZeroAndStop();
 			}
 			else
 			{
 				m_RendererData.EnableBloom = false;
 				m_RendererData.SceneCompositeFlags |= SceneCompositeFlag_NoBloom;
+				
+				m_RendererData.BloomTimer.ZeroAndStop();
 			}
 		}
 	}

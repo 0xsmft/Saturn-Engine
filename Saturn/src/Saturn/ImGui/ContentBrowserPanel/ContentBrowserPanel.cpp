@@ -551,6 +551,29 @@ namespace Saturn {
 								m_CurrentImportPopup->Initialise();
 							}
 						}
+
+						if( type == AssetType::Texture )
+						{
+							if( ImGui::MenuItem( "Create Material from texture" ) )
+							{
+								auto newPath = std::filesystem::path( m_CurrentPath / rItem->Filename() );
+								newPath += std::filesystem::path( ".smaterial" );
+								
+								const uint32_t count = GetFilenameCount( std::format( "{0}.smaterial", rItem->Filename().string() ) );
+								if( count >= 1 )
+								{
+									newPath.replace_filename( std::format( "{0} ({1}).smaterial", rItem->Filename().string(), count ) );
+								}
+
+								m_CurrentCreationPopup = std::make_shared<MaterialAssetCreationPopup>( newPath );
+								m_CurrentCreationPopup->Initialise();
+								m_CurrentCreationPopup->SetOnCreateFunction( SAT_BIND_EVENT_FN( OnAssetCreated_FromPopup ) );
+								
+								PendingMaterialCreationData newData{};
+								newData.AlbedoTextureID = rItem->GetAssetID();
+								m_PendingMaterialCreationData = newData;
+							}
+						}
 					}
 				}
 
@@ -2215,6 +2238,31 @@ namespace Saturn {
 
 				asset->SetAbsolutePath( m_CurrentCreationPopup->GetDestinationPath() );
 				Ref<MaterialAsset> material = Ref<MaterialAsset>::Create( asset, nullptr, materialCreationPopup->GetShaderSource() );
+
+				if( m_PendingMaterialCreationData.has_value() )
+				{
+					const auto& rCreationData = *m_PendingMaterialCreationData;
+					Ref<TextureSourceAsset> tsa = AssetManager::Get()->GetAssetAs<TextureSourceAsset>( rCreationData.AlbedoTextureID );
+					
+					// So fucking bad....
+					// but we need to wait for the texture to be loaded
+					// and I don't want to make this code path even more
+					// complex.
+					//
+					// Also, we can only create assets and modify 
+					// m_Files on the main thread.
+					//
+					while( tsa->IsBeingLoaded() )
+					{
+						std::this_thread::yield();
+					}
+
+					material->SetAlbeoMap( tsa );
+
+					// TODO: Maybe queue this on the 
+					// render thread?
+					material->ForceUpdate();
+				}
 
 				MaterialAssetSerialiser mas;
 				mas.Serialise( material );

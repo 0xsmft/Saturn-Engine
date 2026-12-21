@@ -243,6 +243,29 @@ namespace Saturn {
 		bool m_IllegalClassName = false;
 		bool m_IsBlankFile = false;
 		std::string m_BlankFileExtension;
+
+		//
+		// Data to be set in the newly created
+		// material asset.
+		//
+		struct PendingMaterialCreationData
+		{
+			AssetID AlbedoTextureID = 0llu;
+		
+			// These are not used yet...
+			// the idea is that when we become smarter
+			// we can allow for multi-selection and
+			// that will allow us to select 4 textures
+			// and then we can figure out which texture
+			// is which and set accordingly.
+#if SAT_WITH_EXTRA_MATERIAL_CREATION_DATA
+			AssetID NormalTextureID = 0llu;
+			AssetID RoughnessTextureID = 0llu;
+			AssetID MetallicTextureID = 0llu;
+#endif
+		};
+
+		std::optional<PendingMaterialCreationData> m_PendingMaterialCreationData;
 	};
 
 }

@@ -146,6 +146,8 @@ namespace Saturn {
 		void RT_ApplyChanges();
 		void SetName( const std::string& rName ) { return m_Material->SetName( rName ); }
 
+		void ForceUpdate();
+
 	private:
 		void Default();
 
@@ -155,8 +157,6 @@ namespace Saturn {
 		void SetNormalMap( UUID AssetID );
 		void SetMetallicMap( UUID AssetID );
 		void SetRoughnessMap( UUID AssetID );
-
-		void ForceUpdate();
 
 		inline void MarkDirty() { m_ValuesChanged = true; }
 

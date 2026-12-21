@@ -122,18 +122,23 @@ namespace Saturn {
 
 			if( ImGui::Button( "Create" ) )
 			{
-				if( m_OnCreateFunction )
-					( m_OnCreateFunction ) ( );
+				m_CreationState = AssetCreationPopupState::Accepted;
+
+				if( m_OnActionFunction )
+					( m_OnActionFunction ) ( AssetCreationPopupState::Accepted );
 
 				Close();
-				m_CreationState = AssetCreationPopupState::Accepted;
 				ImGui::CloseCurrentPopup();
 			}
 
 			if( ImGui::Button( "Cancel" ) )
 			{
-				Close();
 				m_CreationState = AssetCreationPopupState::Rejected;
+
+				if( m_OnActionFunction )
+					( m_OnActionFunction ) ( AssetCreationPopupState::Rejected );
+
+				Close();
 				ImGui::CloseCurrentPopup();
 			}
 

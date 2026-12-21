@@ -567,7 +567,7 @@ namespace Saturn {
 
 								m_CurrentCreationPopup = std::make_shared<MaterialAssetCreationPopup>( newPath );
 								m_CurrentCreationPopup->Initialise();
-								m_CurrentCreationPopup->SetOnCreateFunction( SAT_BIND_EVENT_FN( OnAssetCreated_FromPopup ) );
+								m_CurrentCreationPopup->SetOnActionFunction( SAT_BIND_EVENT_FN( OnAssetCreated_OnStateChange ) );
 								
 								PendingMaterialCreationData newData{};
 								newData.AlbedoTextureID = rItem->GetAssetID();
@@ -664,7 +664,7 @@ namespace Saturn {
 
 				m_CurrentCreationPopup = std::make_shared<MaterialAssetCreationPopup>( newPath );
 				m_CurrentCreationPopup->Initialise();
-				m_CurrentCreationPopup->SetOnCreateFunction( SAT_BIND_EVENT_FN( OnAssetCreated_FromPopup ) );
+				m_CurrentCreationPopup->SetOnActionFunction( SAT_BIND_EVENT_FN( OnAssetCreated_OnStateChange ) );
 			}
 
 			if( ImGui::MenuItem( "New Shader" ) )
@@ -2223,15 +2223,13 @@ namespace Saturn {
 		}
 	}
 
-	void ContentBrowserPanel::OnAssetCreated_FromPopup()
+	void ContentBrowserPanel::OnAssetCreated_Accepted()
 	{
-		SAT_CORE_ASSERT( m_CurrentCreationPopup );
-
 		switch( m_CurrentCreationPopup->GetAssetType() )
 		{
 			case AssetType::Material:
 			{
-				const auto materialCreationPopup = std::dynamic_pointer_cast<MaterialAssetCreationPopup>( m_CurrentCreationPopup );
+				const auto materialCreationPopup = std::dynamic_pointer_cast< MaterialAssetCreationPopup >( m_CurrentCreationPopup );
 
 				const auto id = AssetManager::Get()->CreateAsset( AssetType::Material );
 				auto asset = AssetManager::Get()->FindAsset( id );
@@ -2243,7 +2241,7 @@ namespace Saturn {
 				{
 					const auto& rCreationData = *m_PendingMaterialCreationData;
 					Ref<TextureSourceAsset> tsa = AssetManager::Get()->GetAssetAs<TextureSourceAsset>( rCreationData.AlbedoTextureID );
-					
+
 					// So fucking bad....
 					// but we need to wait for the texture to be loaded
 					// and I don't want to make this code path even more
@@ -2262,6 +2260,8 @@ namespace Saturn {
 					// TODO: Maybe queue this on the 
 					// render thread?
 					material->ForceUpdate();
+
+					m_PendingMaterialCreationData.reset();
 				}
 
 				MaterialAssetSerialiser mas;
@@ -2273,6 +2273,45 @@ namespace Saturn {
 				FindAndRenameItem( asset->Name );
 			} break;
 
+			default:
+				break;
+		}
+	}
+
+	void ContentBrowserPanel::OnAssetCreated_Rejected()
+	{
+		switch( m_CurrentCreationPopup->GetAssetType() )
+		{
+			case AssetType::Material:
+			{
+				// Reset pending data if we have it.
+				if( m_PendingMaterialCreationData.has_value() )
+				{
+					m_PendingMaterialCreationData.reset();
+				}
+			} break;
+
+			default:
+				break;
+		}
+	}
+
+	void ContentBrowserPanel::OnAssetCreated_OnStateChange( AssetCreationPopupState state )
+	{
+		SAT_CORE_ASSERT( m_CurrentCreationPopup );
+
+		switch( state )
+		{
+			case AssetCreationPopupState::Accepted:
+			{
+				OnAssetCreated_Accepted();
+			} break;
+			
+			case AssetCreationPopupState::Rejected:
+			{
+				OnAssetCreated_Rejected();
+			} break;
+		
 			default:
 				break;
 		}

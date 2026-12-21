@@ -35,11 +35,9 @@
 #include "Saturn/GameFramework/SClass.h"
 
 #include "Saturn/ImGui/ImGuiWindow.h"
+#include "Saturn/ImGui/AssetCreationPopupState.h"
 
 #include <imgui.h>
-#include <filesystem>
-#include <functional>
-#include <map>
 
 #include <filewatch/filewatch.h>
 
@@ -162,7 +160,10 @@ namespace Saturn {
 		// Called from the current creation popup
 		// when the asset is created.
 		//
-		void OnAssetCreated_FromPopup();
+		void OnAssetCreated_OnStateChange( AssetCreationPopupState state );
+
+		void OnAssetCreated_Accepted();
+		void OnAssetCreated_Rejected();
 
 	private:
 		// The absolute current path

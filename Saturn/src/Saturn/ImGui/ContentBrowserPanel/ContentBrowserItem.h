@@ -69,6 +69,7 @@ namespace Saturn {
 		AssetID GetAssetID()  const   { if( m_Asset ) return m_Asset->ID; else return 0; }
 		Ref<Asset> GetAsset() const   { return m_Asset;         }
 
+		// Filename without extension
 		std::filesystem::path& Filename() { return m_Filename; }
 		const std::filesystem::path& Filename() const { return m_Filename; }
 		

@@ -28,24 +28,18 @@
 
 #pragma once
 
+#include "AssetCreationPopupState.h"
 #include "Saturn/Asset/MaterialAssetShaderSource.h"
 
 namespace Saturn {
 
-	enum class AssetCreationPopupState : uint8_t
-	{
-		Accepted,
-
-		Rejected,
-	};
-	
 	//
 	// Base class for all asset creation popups.
 	//
 	class AssetCreationPopupBase
 	{
 	public:
-		using OnAssetCreatedFunction = std::function<void()>;
+		using OnActionFunction = std::function<void( AssetCreationPopupState )>;
 	public:
 		AssetCreationPopupBase( const std::filesystem::path& rPathToCreateIn ) 
 			: m_DestinationPath( rPathToCreateIn )
@@ -59,7 +53,7 @@ namespace Saturn {
 
 	public:
 		void Close() { m_Open = false; }
-		void SetOnCreateFunction( OnAssetCreatedFunction&& rrFunc ) { m_OnCreateFunction = std::move( rrFunc ); }
+		void SetOnActionFunction( OnActionFunction&& rrFunc ) { m_OnActionFunction = std::move( rrFunc ); }
 
 	public:
 		[[nodiscard]] bool IsOpen() const { return m_Open; }
@@ -67,7 +61,7 @@ namespace Saturn {
 		const std::filesystem::path& GetDestinationPath() const { return m_DestinationPath; }
 
 	protected:
-		OnAssetCreatedFunction m_OnCreateFunction;
+		OnActionFunction m_OnActionFunction;
 		std::filesystem::path m_DestinationPath;
 
 		AssetCreationPopupState m_CreationState = AssetCreationPopupState::Rejected;
@@ -77,7 +71,7 @@ namespace Saturn {
 	//
 	// MaterialAssetCreationPopup
 	// 
-	// Class resposible for managing how a material asset should be created,
+	// Class responsible for managing how a material asset should be created,
 	// allows the user to pick a base shader.
 	//
 	class MaterialAssetCreationPopup : public AssetCreationPopupBase

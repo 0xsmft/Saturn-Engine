@@ -1722,6 +1722,18 @@ namespace Saturn {
 					if( cm.PhysicsMaterialAssetID != 0 )
 						m_CurrentAssetID = cm.PhysicsMaterialAssetID;
 				}
+
+				{
+					Auxiliary::ScopedDisabledFlag( cm.PhysicsMaterialAssetID == 0 );
+					
+					// TODO: What about prefabs?
+					// we should reset it to the prefab value
+					// and not zero.
+					if( ImGui::Button( "Reset" ) )
+					{
+						m_CurrentAssetID = cm.PhysicsMaterialAssetID = 0llu;
+					}
+				}
 			}
 			ImGui::EndHorizontal();
 

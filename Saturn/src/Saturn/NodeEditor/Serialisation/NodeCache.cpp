@@ -357,8 +357,8 @@ namespace Saturn {
 			SAT_CORE_ERROR( "NodeTaskCache header mismatch!" );
 
 			// Return true here because the task cache can just be re-created after we load fully.
-			// It is not necessary for a NodeEditor to have a valid task cache*
-			// *unless we are on Dist.
+			// It is not necessary for a NodeEditor to have a valid task cache,
+            // unless we are on Dist.
 
 #if defined(SAT_DIST)
 			return false;

@@ -76,7 +76,7 @@ namespace Saturn {
 
 		EngineSettingsSerialiser::Deserialise();
 
-		m_RecentProjectThread = std::thread( [this]() 
+		m_RecentProjectThread = std::thread( [ this ]()
 		{
 #if defined(SAT_PLATFORM_WINDOWS)
 			::SetThreadDescription( ::GetCurrentThread(), L"RecentProjectThread" );
@@ -87,11 +87,11 @@ namespace Saturn {
 			{
 				for( auto& path : rUserSettings.GetAllRecentProjects() )
 				{
-					auto Itr = std::find_if( m_RecentProjects.begin(), m_RecentProjects.end(), 
-						[path](const auto& rInfo)
-						{
-							return rInfo.Filepath == path;
-						} );
+					auto Itr = std::find_if( m_RecentProjects.begin(), m_RecentProjects.end(),
+						[ path ]( const auto& rInfo )
+					{
+						return rInfo.Filepath == path;
+					} );
 
 					if( Itr == m_RecentProjects.end() )
 					{
@@ -100,7 +100,7 @@ namespace Saturn {
 						ps.Deserialise( path );
 
 						Ref<Project> project = Project::GetActiveProject();
-						
+
 						if( project )
 						{
 							ProjectInformation info{};
@@ -109,7 +109,7 @@ namespace Saturn {
 							info.AssetPath = project->GetFullAssetPath();
 							info.LastWriteTime = std::format( "{0}", std::filesystem::last_write_time( path ) );
 							info.LastWriteTime = info.LastWriteTime.substr( 0, info.LastWriteTime.find_first_of( " " ) );
-					
+
 							info.ThumbnailTexture = m_NoIconTexture;
 
 							if( project->HasThumbnail() )
@@ -122,7 +122,7 @@ namespace Saturn {
 
 							// Reset.
 							Project::SetActiveProject( nullptr );
-						
+
 							m_ProjectsNeedSorting.store( true );
 						}
 					}
@@ -147,7 +147,7 @@ namespace Saturn {
 			}
 		} );
 
-		m_TitleBar.AddMenuBarFunction( [this]() 
+		m_TitleBar.AddMenuBarFunction( [ this ]()
 		{
 			if( ImGui::BeginMenu( "File" ) )
 			{

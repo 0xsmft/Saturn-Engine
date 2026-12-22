@@ -90,7 +90,7 @@ namespace Saturn {
 		SceneRendererSpecification spec{ 
 			.Width = 512u, 
 			.Height = 512u, 
-			.AOTechnique = AOTechnique::SSAO,
+			.AOTechnique = AOTechnique::GTAO,
 			.Flags = sceneRendererFlags,
 			.TargetScene = scene };
 

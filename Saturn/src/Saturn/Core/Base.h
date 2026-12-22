@@ -43,48 +43,6 @@ consteval auto BIT( Ty x ) { return 1 << x; }
 #define SAT_CONTACT_THREE_INNER(x,y,z) x##y##z
 #define SAT_CONTACT_THREE(x,y,z) SAT_CONTACT_THREE_INNER(x,y,z)
 
-//////////////////////////////////////////////////////////////////////////
-// VERSION
-template<typename Ty>
-consteval auto SAT_MAKE_VERSION( Ty major, Ty minor, Ty patch ) { return ( ( ( ( unsigned int ) ( major ) ) << 22 ) | ( ( ( unsigned int ) ( minor ) ) << 12 ) | ( ( unsigned int ) ( patch ) ) ); }
-
-// Current version is Release 1.0.0 (Release 1.0.0)
-constexpr auto SAT_CURRENT_VERSION = SAT_MAKE_VERSION( 0, 2, 8 );
-constexpr auto SAT_CURRENT_VERSION_STRING = "1.0.0";
-
-#define SAT_CURRENT_VERSION_BUILD_TAG "X31AP"
-
-#define SAT_DECODE_VERSION(source, major, minor, patch) \
-patch = (source) & 0xFF; \
-minor = ((source) >> 12) & 0x3FF;\
-major = (source) >> 22
-
-#define SAT_DECODE_VER_STRING( sourceVersion, string ) \
-{ \
-uint32_t major, minor, patch; \
-SAT_DECODE_VERSION( sourceVersion, major, minor, patch ); \
-string = std::format( "{0}.{1}.{2}", major, minor, patch ); \
-}
-
-// Key
-// A = Alpha ( BETA | ALPHA | PATCH )
-// X = Release ( MAJOR | MINOR | PATCH )
-constexpr auto SAT_VERSION_A_0_1_0 = SAT_MAKE_VERSION( 0, 1, 0 );
-constexpr auto SAT_VERSION_A_0_1_1 = SAT_MAKE_VERSION( 0, 1, 1 );
-constexpr auto SAT_VERSION_A_0_1_2 = SAT_MAKE_VERSION( 0, 1, 2 );
-constexpr auto SAT_VERSION_A_0_1_3 = SAT_MAKE_VERSION( 0, 1, 3 );
-constexpr auto SAT_VERSION_A_0_1_4 = SAT_MAKE_VERSION( 0, 1, 4 );
-constexpr auto SAT_VERSION_A_0_2_0 = SAT_MAKE_VERSION( 0, 2, 0 );
-constexpr auto SAT_VERSION_A_0_2_1 = SAT_MAKE_VERSION( 0, 2, 1 );
-constexpr auto SAT_VERSION_A_0_2_2 = SAT_MAKE_VERSION( 0, 2, 2 );
-constexpr auto SAT_VERSION_A_0_2_3 = SAT_MAKE_VERSION( 0, 2, 3 );
-constexpr auto SAT_VERSION_A_0_2_4 = SAT_MAKE_VERSION( 0, 2, 4 );
-constexpr auto SAT_VERSION_A_0_2_5 = SAT_MAKE_VERSION( 0, 2, 5 );
-constexpr auto SAT_VERSION_A_0_2_6 = SAT_MAKE_VERSION( 0, 2, 6 );
-constexpr auto SAT_VERSION_A_0_2_7 = SAT_MAKE_VERSION( 0, 2, 7 );
-
-constexpr auto SAT_VERSION_X_1_0_0_WIP = SAT_MAKE_VERSION( 0, 2, 8 );
-
 namespace Saturn::Core {
 
 	inline void BreakDebug()
@@ -108,6 +66,8 @@ constexpr unsigned int SK_MAX_BONES = 100u;
 #endif
 
 #define SAT_DISABLE_COPY( x ) x( const x& ) = delete; x& operator=( const x& ) = delete
+
+#include "Versioning.h"
 
 // Inject asserts
 #define __CORE_INCLUDED__

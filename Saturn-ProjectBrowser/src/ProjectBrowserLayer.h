@@ -45,7 +45,7 @@ namespace Saturn {
 
 		std::string LastWriteTime;
 	
-		uint64_t Version = SAT_CURRENT_VERSION;
+		uint64_t Version = kSaturnVersion;
 	};
 
 	class ProjectBrowserLayer : public Layer

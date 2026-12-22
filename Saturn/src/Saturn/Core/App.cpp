@@ -715,7 +715,7 @@ namespace Saturn {
 	{
 #if SAT_WITH_CRASHCATCH
 		CrashCatch::Config config;
-		config.appVersion = std::format( "{} {} " SAT_CURRENT_VERSION_BUILD_TAG, SAT_CURRENT_VERSION, SAT_CURRENT_VERSION_STRING );
+		config.appVersion = std::format( "{} {} " SAT_CURRENT_VERSION_BUILD_TAG, kSaturnVersion, SAT_CURRENT_VERSION_STRING );
 		config.buildConfig = GetCurrentConfigName();
 		config.dumpFileName = "Saturn_Engine";
 		config.dumpFolder = std::filesystem::current_path() / "Dumps";

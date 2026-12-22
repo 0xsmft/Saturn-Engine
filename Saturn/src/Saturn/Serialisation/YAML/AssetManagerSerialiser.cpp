@@ -166,7 +166,7 @@ namespace Saturn {
 			// If the version is before AssetVersion is added then we do not treat it as an error
 			// however, if its greater than SAT_VERSION_A_0_2_4 i.e. after the change
 			// then it is an error.
-			if( version <= SAT_VERSION_A_0_2_4 )
+			if( version <= kAlpha024VersionNum )
 			{
 				version = ( uint16_t ) AssetVersion::Latest;
 			}

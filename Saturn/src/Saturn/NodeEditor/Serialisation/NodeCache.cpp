@@ -47,7 +47,7 @@ namespace Saturn {
 
 	struct SettingsFileHeader
 	{
-		uint64_t Version = SAT_CURRENT_VERSION;
+		uint64_t Version = kSaturnVersion;
 		size_t SettingsCount = 0;
 		// .NCS
 		const unsigned char Magic[ 4 ] = { 0x2E, 0x4E, 0x43, 0x53 };

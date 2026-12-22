@@ -1132,7 +1132,7 @@ namespace Saturn {
 		const auto activeProject = Project::GetActiveProject();
 
 		g_AluraCanvas->PushFontSize( 32.0f );
-		g_AluraCanvas->TextFormatted( "Saturn version {} ({}) " SAT_CURRENT_VERSION_BUILD_TAG, SAT_CURRENT_VERSION_STRING, SAT_CURRENT_VERSION );
+		g_AluraCanvas->TextFormatted( "Saturn version {} ({}) " SAT_CURRENT_VERSION_BUILD_TAG, SAT_CURRENT_VERSION_STRING, kSaturnVersion );
 		g_AluraCanvas->TextFormatted( "FPS: {}", Application::Get()->Framerate() );
 
 		// EnTT is great but no way to count the number of entities? (easily)

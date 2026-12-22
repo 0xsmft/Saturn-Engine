@@ -429,7 +429,7 @@ namespace Saturn {
 
 		AssetBundleHeader header{};
 		header.Assets = pAssetManager->GetAssetRegistrySize();
-		header.Version = SAT_CURRENT_VERSION;
+		header.Version = kSaturnVersion;
 
 		RawSerialisation::WriteObject( header, fout );
 
@@ -476,7 +476,7 @@ namespace Saturn {
 
 			DumpFileHeader dfh;
 			dfh.Asset = DumpFileToAssetID.at( path );
-			dfh.Version = SAT_CURRENT_VERSION;
+			dfh.Version = kSaturnVersion;
 			dfh.OrginalSize = fileSize;
 			dfh.Offset = offset;
 
@@ -584,7 +584,7 @@ namespace Saturn {
 			return AssetBundleResult::InvalidFileHeader;
 		}
 
-		if( header.Version != SAT_CURRENT_VERSION )
+		if( header.Version != kSaturnVersion )
 		{
 			std::string decodedAssetBundleVer;
 			SAT_DECODE_VER_STRING( header.Version, decodedAssetBundleVer );
@@ -646,7 +646,7 @@ namespace Saturn {
 			}
 
 			// The version that the file was generated in must also match the engine version.
-			if( dfh.Version != SAT_CURRENT_VERSION )
+			if( dfh.Version != kSaturnVersion )
 			{
 				SAT_CORE_ERROR( "Pack file version mismatch!" );
 
@@ -734,7 +734,7 @@ namespace Saturn {
 		const auto unixTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() );
 
 		AssetBundleMinimalHeader header{};
-		header.Version = SAT_CURRENT_VERSION;
+		header.Version = kSaturnVersion;
 		header.BuildTime = unixTimeMs.count();
 
 		RawSerialisation::WriteObject( header, fout );
@@ -801,7 +801,7 @@ namespace Saturn {
 			return AssetBundleResult::InvalidFileHeader;
 		}
 
-		if( header.Version != SAT_CURRENT_VERSION )
+		if( header.Version != kSaturnVersion )
 		{
 			return AssetBundleResult::FileVersionMismatch;
 		}

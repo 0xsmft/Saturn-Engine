@@ -217,7 +217,7 @@ namespace Saturn {
 			return false;
 		}
 
-		if( header.EngineVersion != SAT_CURRENT_VERSION )
+		if( header.EngineVersion != kSaturnVersion )
 		{
 			SAT_CORE_ERROR( "[BuiltinResourceManager]: Invalid engine version!" );
 			return false;
@@ -323,7 +323,7 @@ namespace Saturn {
 		std::ofstream fout( outPath, std::ios::out | std::ios::binary );
 
 		BuiltinAssetBundleFileHeader header;
-		header.EngineVersion = SAT_CURRENT_VERSION;
+		header.EngineVersion = kSaturnVersion;
 
 		RawSerialisation::WriteObject( header, fout );
 

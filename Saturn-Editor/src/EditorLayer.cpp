@@ -2787,7 +2787,7 @@ namespace Saturn {
 
 			ImGui::PushStyleColor( ImGuiCol_Text, ImVec4{ 0.7f, 0.7f, 0.7f, 0.7f } );
 			ImGui::PushFont( italicsFont );
-			ImGui::Text( "Saturn Engine Version: %s (%d)", SAT_CURRENT_VERSION_STRING, SAT_CURRENT_VERSION );
+			ImGui::Text( "Saturn Engine Version: %s (%d)", SAT_CURRENT_VERSION_STRING, kSaturnVersion );
 			ImGui::PopFont();
 			ImGui::PopStyleColor();
 

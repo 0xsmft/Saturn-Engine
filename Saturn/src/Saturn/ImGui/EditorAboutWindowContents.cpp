@@ -41,7 +41,7 @@ namespace Saturn {
 	{
 		ImGui::Text( "Saturn Engine " SAT_PLATFORM_ARCHITECTURE_NAME " %s (%s build)", Application::GetCurrentPlatformName(), Application::GetCurrentConfigName() );
 
-		ImGui::Text( "Saturn Engine Version: %s (Internal Number: %i UBID: %s)", SAT_CURRENT_VERSION_STRING, SAT_CURRENT_VERSION, SAT_CURRENT_VERSION_BUILD_TAG );
+		ImGui::Text( "Saturn Engine Version: %s (Internal Number: %i UBID: %s)", SAT_CURRENT_VERSION_STRING, kSaturnVersion, SAT_CURRENT_VERSION_BUILD_TAG );
 
 		ImGui::Text( "Built on: %s %s", __DATE__, __TIME__ );
 
@@ -89,20 +89,20 @@ namespace Saturn {
 
 		if( Auxiliary::TreeNode( "Past version numbers" ) )
 		{
-			ImGui::Text( "Saturn version 0.1.0 (%u)", SAT_VERSION_A_0_1_0 ); // March '24
-			ImGui::Text( "Saturn version 0.1.1 (%u)", SAT_VERSION_A_0_1_1 ); // May '24
-			ImGui::Text( "Saturn version 0.1.2 (%u)", SAT_VERSION_A_0_1_2 ); // July '24
-			ImGui::Text( "Saturn version 0.1.3 (%u)", SAT_VERSION_A_0_1_3 ); // Sept '24
-			ImGui::Text( "Saturn version 0.1.4 (%u)", SAT_VERSION_A_0_1_4 ); // Jan '25
-			ImGui::Text( "Saturn version 0.2.0 (%u)", SAT_VERSION_A_0_2_0 ); // March '25
-			ImGui::Text( "Saturn version 0.2.1 (%u)", SAT_VERSION_A_0_2_1 ); // May '25
-			ImGui::Text( "Saturn version 0.2.2 (%u)", SAT_VERSION_A_0_2_2 ); // July '25
-			ImGui::Text( "Saturn version 0.2.3 (%u)", SAT_VERSION_A_0_2_3 ); // Jan '26
-			ImGui::Text( "Saturn version 0.2.4 (%u)", SAT_VERSION_A_0_2_4 ); // March '26
-			ImGui::Text( "Saturn version 0.2.5 (%u)", SAT_VERSION_A_0_2_5 ); // May '26
-			ImGui::Text( "Saturn version 0.2.6 (%u)", SAT_VERSION_A_0_2_6 ); // July '26
-			ImGui::Text( "Saturn version 0.2.7 (%u)", SAT_VERSION_A_0_2_7 ); // Sept '26
-			ImGui::Text( "Saturn version 1.0.0 (%u)", SAT_VERSION_X_1_0_0_WIP ); // Jan '27
+			ImGui::Text( "Saturn version 0.1.0 (%u)", kAlpha010VersionNum ); // March '24
+			ImGui::Text( "Saturn version 0.1.1 (%u)", kAlpha011VersionNum ); // May '24
+			ImGui::Text( "Saturn version 0.1.2 (%u)", kAlpha012VersionNum ); // July '24
+			ImGui::Text( "Saturn version 0.1.3 (%u)", kAlpha013VersionNum ); // Sept '24
+			ImGui::Text( "Saturn version 0.1.4 (%u)", kAlpha014VersionNum ); // Jan '25
+			ImGui::Text( "Saturn version 0.2.0 (%u)", kAlpha020VersionNum ); // March '25
+			ImGui::Text( "Saturn version 0.2.1 (%u)", kAlpha021VersionNum ); // May '25
+			ImGui::Text( "Saturn version 0.2.2 (%u)", kAlpha022VersionNum ); // July '25
+			ImGui::Text( "Saturn version 0.2.3 (%u)", kAlpha023VersionNum ); // Jan '26
+			ImGui::Text( "Saturn version 0.2.4 (%u)", kAlpha024VersionNum ); // March '26
+			ImGui::Text( "Saturn version 0.2.5 (%u)", kAlpha025VersionNum ); // May '26
+			ImGui::Text( "Saturn version 0.2.6 (%u)", kAlpha026VersionNum ); // July '26
+			ImGui::Text( "Saturn version 0.2.7 (%u)", kAlpha027VersionNum ); // Sept '26
+			ImGui::Text( "Saturn version 1.0.0 (%u)", kRelease100VersionNum ); // Jan '27
 
 			Auxiliary::EndTreeNode();
 		}

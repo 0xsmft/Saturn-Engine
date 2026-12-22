@@ -38,7 +38,14 @@
 
 #include "SharedGlobals.h"
 
+#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0_WIP
+#include "GameFrameworkNew.h"
+#endif
+
 namespace Saturn {
+
+	//////////////////////////////////////////////////////////////////////////
+	// OLD API
 
 	bool IptIsMouseLocked()
 	{
@@ -119,5 +126,101 @@ namespace Saturn {
 		Application::Get()->Close();
 #endif
 	}
+
+	// ^^^ OLD API
+	//////////////////////////////////////////////////////////////////////////
+
+	//////////////////////////////////////////////////////////////////////////
+	// New GameFramework vvvv
+
+#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0_WIP
+	Timestep GameFramework::GetTimestep()
+	{
+		return Application::Get()->Time();
+	}
+
+	float GameFramework::GetFPS()
+	{
+		return Application::Get()->Framerate();
+	}
+
+	void GameFramework::QuitApplication()
+	{
+		RcCloseApplication();
+	}
+
+	bool GameFramework::IsMouseLocked()
+	{
+		return Input::Get().GetCursorMode() == RubyCursorMode::Locked;
+	}
+
+	bool GameFramework::IsMouseButtonPressed( RubyMouseButton btn )
+	{
+		return Input::Get().MouseButtonPressed( btn );
+	}
+
+	bool GameFramework::IsKeyPressed( RubyKey key )
+	{
+		return Input::Get().KeyPressed( key );
+	}
+
+	void GameFramework::ShowMouseCursor()
+	{
+		Input::Get().SetCursorMode( RubyCursorMode::Normal );
+	}
+
+	void GameFramework::ForceShowMouseCursor()
+	{
+		Input::Get().SetCursorMode( RubyCursorMode::Normal, true );
+	}
+
+	void GameFramework::HideMouseCursor()
+	{
+		Input::Get().SetCursorMode( RubyCursorMode::Locked );
+	}
+
+	glm::vec2 GameFramework::GetMousePosition()
+	{
+		return Input::Get().MousePosition();
+	}
+
+	Ref<class Sound> GameFramework::RequestSound2D( AssetID id )
+	{
+		return AudioSystem::Get().RequestNewSound( id, UUID(), false );
+	}
+
+	Ref<class Sound> GameFramework::PlaySound2D( AssetID id )
+	{
+		return AudioSystem::Get().RequestNewSound( id );
+	}
+
+	Ref<class Sound> GameFramework::PlaySoundAtLocation( AssetID id, const glm::vec3& rPosition, bool playNow /*= true */ )
+	{
+		return AudioSystem::Get().PlaySoundAtLocation( id, UUID(), rPosition, playNow );
+	}
+
+	Ref<class GraphSound> GameFramework::PlayGraphSound( AssetID id )
+	{
+		return AudioSystem::Get().PlayGraphSound( id );
+	}
+
+	void GameFramework::FireAndForgetSound2D( AssetID id )
+	{
+		return AudioSystem::Get().FireAndForget( id );
+	}
+
+	Ref<Asset> GameFramework::FindAsset( AssetID id )
+	{
+		return AssetManager::Get()->FindAsset( id );
+	}
+
+	template<typename TAssetType>
+	Ref<TAssetType> GameFramework::GetAssetAs( AssetID id )
+	{
+		return AssetManager::Get()->GetAssetAs<TAssetType>( id );
+	}
+#endif
+
+	//////////////////////////////////////////////////////////////////////////
 
 }

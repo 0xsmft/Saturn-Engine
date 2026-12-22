@@ -77,10 +77,18 @@ namespace SaturnBuildTool
                 Args.Add( "/HOTRELOAD" );
             }
 
+#if SAT_BUILDTOOOL_NETFRAMEWORK
+            // So fucking bad...
+            // but MIRCOSLOP can FUCKING write code!!!
+            // why the fuck is Arguments a single string!!
+            string result = string.Join( " ", Args.ConvertAll( a => "\"" + a + "\"" ) );
+            processStart.Arguments = result;
+#else
             foreach( string Arg in Args )
             {
                 processStart.ArgumentList.Add( Arg );
             }
+#endif
 
             Console.WriteLine( "Generating Code..." );
             Stopwatch sw = Stopwatch.StartNew();

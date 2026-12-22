@@ -1467,6 +1467,19 @@ namespace Saturn {
 		m_EntitiesToDestroy.push_back( entity );
 	}
 
+	void Scene::ConvertToLocalSpace( SharedPtr<Entity> entity )
+	{
+		SharedPtr<Entity> parent = entity->TryGetParent();
+		if( !parent )
+			return;
+
+		auto& rTransform = entity->GetComponent<TransformComponent>();
+		const glm::mat4 parentTransform = GetTransformRelativeToParent( parent );
+		const glm::mat4 localTransform = glm::inverse( parentTransform ) * rTransform.GetTransform();
+
+		rTransform.SetTransform( localTransform );
+	}
+
 	template<typename... V>
 	static void BuildComponentHashInternal(
 		entt::registry& rReg,

@@ -266,6 +266,11 @@ namespace Saturn {
 		RemoveComponent<CameraShakeComponent>();
 	}
 
+	void Entity::ConvertTransformToLocalSpace()
+	{
+		m_Scene->ConvertToLocalSpace( SharedFromThis() );
+	}
+
 	//////////////////////////////////////////////////////////////////////////
 
 	void Entity::Serialise( const SharedPtr<Entity>& rObject, std::ofstream& rStream )

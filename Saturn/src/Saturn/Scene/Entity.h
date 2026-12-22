@@ -269,6 +269,12 @@ namespace Saturn {
 		//
 		void StopCameraShake();
 
+		//
+		// Convert the current transform
+		// into local space.
+		//
+		void ConvertTransformToLocalSpace();
+
 	public:
 		operator entt::entity() const { return m_EntityHandle; }
 		operator uint32_t() const { return ( uint32_t ) m_EntityHandle; }

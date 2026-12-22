@@ -228,6 +228,15 @@ namespace Saturn {
 		void DeleteEntity( const entt::entity handle, bool deleteChildren = true, UUID orphanParentID = 0 );
 
 		//
+		// Convert a world space transform
+		// into a local space one.
+		// 
+		// The world space transform must already be set
+		// in the entity.
+		//
+		void ConvertToLocalSpace( SharedPtr<Entity> entity );
+
+		//
 		// Runtime variant of DeleteEntity.
 		// 
 		// NB: This will add entity into a differed queue for deletion.

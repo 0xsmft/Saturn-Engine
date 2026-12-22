@@ -451,6 +451,8 @@ namespace Saturn {
 
 				if( !AllRotationLocked() )
 					tc.SetRotation( GetRotation() );
+
+				m_Entity->ConvertTransformToLocalSpace();
 			} break;
 
 			case PhysicsRigidBodyType::Static:
@@ -458,6 +460,8 @@ namespace Saturn {
 				TransformComponent& tc = m_Entity->GetComponent<TransformComponent>();
 				tc.Position = GetPosition();
 				tc.SetRotation( GetRotation() );
+
+				m_Entity->ConvertTransformToLocalSpace();
 			} break;
 
 			default: break;

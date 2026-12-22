@@ -58,6 +58,7 @@ namespace Saturn {
 		void ApplyForce( glm::vec3 ForceAmount, ForceMode Type );
 		void Rotate( const glm::vec3& rRotation );
 		void Rotate( const glm::quat& rRotation );
+		void Nudge( const glm::vec3& rDisplacement );
 		void SetPosition( const glm::vec3& rPosition );
 		void SetGravityFactor( float factor );
 

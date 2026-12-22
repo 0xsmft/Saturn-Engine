@@ -351,6 +351,32 @@ namespace Saturn {
 		PhysicsFoundation::Get()->GetBodyInterface()->SetRotation( m_BodyID, Auxiliary::GLMQToJoltQ( rRotation ), JPH::EActivation::Activate );
 	}
 
+	void PhysicsRigidBody::Nudge( const glm::vec3& rDisplacement )
+	{
+		switch( m_Type )
+		{
+			case PhysicsRigidBodyType::Static:
+				SAT_CORE_WARN( "[PhysicsRigidBody]: Cannot move immovable rigid body!" );
+				break;
+
+			case PhysicsRigidBodyType::Kinematic:
+			{
+				const auto& rCurrentPos = GetPosition();
+
+				PhysicsFoundation::Get()->GetBodyInterface()->MoveKinematic( m_BodyID, Auxiliary::GLMToJolt( rCurrentPos + rDisplacement ), JPH::Quat::sIdentity(), 0.0f );
+			} break;
+
+			case PhysicsRigidBodyType::Dynamic:
+			{
+				const auto& rCurrentPos = GetPosition();
+				PhysicsFoundation::Get()->GetBodyInterface()->SetPosition( m_BodyID, Auxiliary::GLMToJolt( rCurrentPos + rDisplacement ), JPH::EActivation::Activate );
+			} break;
+
+			default:
+				break;
+		}
+	}
+
 	void PhysicsRigidBody::SetPosition( const glm::vec3& rPosition )
 	{
 		switch( m_Type )

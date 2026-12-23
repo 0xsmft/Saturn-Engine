@@ -32,6 +32,7 @@
 #include "Saturn/Core/App.h"
 
 #include "Saturn/Vulkan/Shader.h"
+#include "Saturn/Vulkan/VulkanContext.h"
 
 #include "Raw/RawSerialisation.h"
 
@@ -43,9 +44,10 @@ namespace Saturn {
 	{
 		BeforeVersionWasAdded = 0,
 		ShaderDependencies = 1,
+		DriverInfo = 2,
 
 		Lowest = BeforeVersionWasAdded,
-		Latest = ShaderDependencies
+		Latest = DriverInfo
 	};
 
 	struct EditorShaderBundleHeader
@@ -83,6 +85,21 @@ namespace Saturn {
 		return true;
 	}
 
+	static void WriteDriverInfo( std::ofstream& rStream ) 
+	{
+		const auto& rDriverInfo = VulkanContext::Get()->GetDriverInfo();
+		RawSerialisation::WriteObjectChecked( rDriverInfo, rStream );
+	}
+
+	static bool ReadDriverInfoAndCompare( std::ifstream& rStream )
+	{
+		VulkanDriverInfo cachedDriverInfo{};
+		RawSerialisation::ReadObjectChecked( cachedDriverInfo, rStream );
+	
+		const auto& rCurrentDriverInfo = VulkanContext::Get()->GetDriverInfo();
+		return cachedDriverInfo == rCurrentDriverInfo;
+	}
+
 	template<typename RepType = std::chrono::milliseconds::rep>
 	static RepType GetLastWriteTimeUnixTimeMs( const std::filesystem::path& rPath ) 
 	{
@@ -113,6 +130,7 @@ namespace Saturn {
 		std::ofstream fout( cachePath, std::ios::binary | std::ios::trunc );
 
 		WriteHeader( fout );
+		WriteDriverInfo( fout );
 
 		for( auto&& [name, shader] : ShaderLibrary::Get().GetShaders() )
 		{
@@ -160,6 +178,23 @@ namespace Saturn {
 			// If we failed to read, then we know the editor will re-package it so make sure we mark this as a pending write.
 			s_PendingWrite = true;
 			return false;
+		}
+
+		if( header.EditorBundleVersion >= EditorShaderBundleVersion::DriverInfo )
+		{
+			// ReadDriverInfoAndCompare will return false
+			// if the saved driver info does not matched
+			// the current driver info.
+			//
+			// In such a case we need to rebuild the cache
+			// as the driver has most likely been updated.
+			if( !ReadDriverInfoAndCompare( stream ) ) 
+			{
+				SAT_CORE_WARN( "[EditorShaderBundle]: Driver information does not match! Rebuilding cache!" );
+
+				s_PendingWrite = true;
+				return false;
+			}
 		}
 
 		for( size_t i = 0; i < header.Shaders; ++i )
@@ -234,7 +269,7 @@ namespace Saturn {
 				s_PendingWrite = false;
 			}
 			else
-				SAT_CORE_WARN( "Failed to package editor shader bundle!" );
+				SAT_CORE_WARN( "[EditorShaderBundle]: Failed to package editor shader bundle!" );
 		}
 	}
 

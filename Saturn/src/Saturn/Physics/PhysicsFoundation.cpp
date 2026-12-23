@@ -116,7 +116,7 @@ namespace Saturn {
 			return;
 
 		SharedPtr<Entity> entityA = g_ActiveScene->FindEntityByHandle( ( entt::entity ) pBodyA->GetUserData() );
-		SharedPtr<Entity> entityB = g_ActiveScene->FindEntityByHandle( ( entt::entity ) pBodyA->GetUserData() );
+		SharedPtr<Entity> entityB = g_ActiveScene->FindEntityByHandle( ( entt::entity ) pBodyB->GetUserData() );
 
 		if( entityA && entityB )
 		{
@@ -137,24 +137,32 @@ namespace Saturn {
 	}
 	void PhysicsContact::DispatchAllContactEvents()
 	{
-		for( const auto& rAwatingEvent : m_PendingEvents )
+		for( const auto& rAwaitingEvent : m_PendingEvents )
 		{
-			switch( rAwatingEvent.Type )
+			SAT_CORE_ASSERT( rAwaitingEvent.pA != rAwaitingEvent.pB, "Entity collided with itself" );
+
+			switch( rAwaitingEvent.Type )
 			{
 				case PhysicsContactType::Hit:
 				case PhysicsContactType::HitTrigger:
 				{
-					rAwatingEvent.pA->OnEntityHit( rAwatingEvent.pB, rAwatingEvent.Type == PhysicsContactType::HitTrigger );
+					rAwaitingEvent.pA->OnEntityHit( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::HitTrigger );
 					
-					rAwatingEvent.pB->OnEntityHit( rAwatingEvent.pA, rAwatingEvent.Type == PhysicsContactType::HitTrigger );
+					rAwaitingEvent.pB->OnEntityHit( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::HitTrigger );
 				} break;
 
 				case PhysicsContactType::Leave:
 				case PhysicsContactType::LeaveTrigger:
 				{
-					rAwatingEvent.pA->OnEntityLeave( rAwatingEvent.pB, rAwatingEvent.Type == PhysicsContactType::LeaveTrigger );
+					rAwaitingEvent.pA->OnEntityLeave( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::LeaveTrigger );
+					rAwaitingEvent.pB->OnEntityLeave( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::LeaveTrigger );
+				} break;
 
-					rAwatingEvent.pB->OnEntityLeave( rAwatingEvent.pA, rAwatingEvent.Type == PhysicsContactType::LeaveTrigger );
+				case PhysicsContactType::Persisted:
+				case PhysicsContactType::PersistedTrigger:
+				{
+//					rAwaitingEvent.pA->OnEntityHitPersisted( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::PersistedTrigger );
+//					rAwaitingEvent.pB->OnEntityHitPersisted( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::PersistedTrigger );
 				} break;
 
 				default:

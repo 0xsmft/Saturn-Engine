@@ -44,7 +44,9 @@ namespace Saturn {
 		Hit,
 		HitTrigger,
 		Leave,
-		LeaveTrigger
+		LeaveTrigger,
+		Persisted,
+		PersistedTrigger,
 	};
 
 	struct PhysicsContactEventInfo

@@ -212,7 +212,7 @@ namespace Saturn {
 
 		const std::vector<uint64_t>& rParents = skeleton->GetParentIndices();
 		const uint32_t boneCount = glm::min( m_Context.get_compressed_tracks()->get_num_tracks(), ( uint32_t ) rParents.size() );
-		if( boneCount == 0 || boneCount > SK_MAX_BONES )
+		if( boneCount == 0 || boneCount > kSkMaxBones )
 			return;
 
 		m_RootMotionBoneIndex = FindRootMotionBone( rParents, boneCount );

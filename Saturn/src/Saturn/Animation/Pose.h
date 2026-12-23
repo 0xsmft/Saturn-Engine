@@ -35,7 +35,7 @@
 #include "RootMotion.h"
 
 namespace Saturn {
-
+	
 	struct AnimatorLocalTransfrom
 	{
 		glm::vec3 Position = glm::zero<glm::vec3>();
@@ -52,7 +52,7 @@ namespace Saturn {
 	{
 		// The root motion that was extracted from the root bone in the last tick (identity if root motion is not being used).
 		RootMotionTransform RootMotion;
-		std::array<AnimatorLocalTransfrom, SK_MAX_BONES> LocalTransforms;
+		std::array<AnimatorLocalTransfrom, kSkMaxBones> LocalTransforms;
 		float Duration = 0.0f;
 		float Timestamp = 0.0f;
 		// Number of bones

@@ -5015,13 +5015,13 @@ namespace Saturn {
 		auto& rBoneTransformMap = m_RendererData.BoneTransformMap[ rKey ];
 
 		const size_t boneCount = rBoneTransformMap.Data.size();
-		const size_t stride = SK_MAX_BONES + boneCount;
+		const size_t stride = kSkMaxBones + boneCount;
 
 		rBoneTransformMap.Stride = ( uint32_t ) stride;
 
 		if( rBoneTransformMap.Data.empty() )
 		{
-			rBoneTransformMap.Data.resize( SK_MAX_BONES );
+			rBoneTransformMap.Data.resize( kSkMaxBones );
 		}
 
 		auto skeleton = mesh->GetSkeletonAsset();

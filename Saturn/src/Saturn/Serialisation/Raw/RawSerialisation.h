@@ -239,7 +239,7 @@ namespace Saturn {
 		static void ReadObjectChecked( Ty& rObject, IStream& rStream )
 		{
 			// If trivial, read directly
-			if constexpr( std::is_trivial<Ty>() )
+			if constexpr( std::is_trivial<Ty>() || std::is_trivially_copyable<Ty>() )
 			{
 				ReadObject( rObject, rStream );
 			}

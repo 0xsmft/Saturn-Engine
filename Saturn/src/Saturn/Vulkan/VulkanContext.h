@@ -40,6 +40,27 @@ namespace Saturn {
 		VkPhysicalDeviceProperties DeviceProps ={};
 	};
 
+	//
+	// Information about the current
+	// vulkan driver.
+	//
+	struct VulkanDriverInfo
+	{
+		uint32_t DriverVersion = 0u;
+		uint32_t VendorID = 0u;
+		VkDriverId DriverID = ( VkDriverId ) 0u;
+	
+		bool operator==( const VulkanDriverInfo& rOther )
+		{
+			return rOther.DriverID == DriverID && rOther.VendorID == VendorID && rOther.DriverVersion == DriverVersion;
+		}
+
+		bool operator==( const VulkanDriverInfo& rOther ) const
+		{
+			return rOther.DriverID == DriverID && rOther.VendorID == VendorID && rOther.DriverVersion == DriverVersion;
+		}
+	};
+
 	class Renderer;
 
 	class VulkanContext
@@ -75,7 +96,7 @@ namespace Saturn {
 		Ref<Pass> GetDefaultPass() const { return m_DefaultPass; }
 		VkRenderPass GetDefaultVulkanPass() const { return m_DefaultPass->GetVulkanPass(); }
 
-		VkDriverId GetCurrentDriverID() const { return m_DriverID; }
+		VkDriverId GetCurrentDriverID() const { return m_DriverInformation.DriverID; }
 
 		//
 		// Returns true if the user is running the
@@ -118,6 +139,9 @@ namespace Saturn {
 
 		Swapchain& GetSwapchain() { return m_SwapChain; }
 
+		const VulkanDriverInfo& GetDriverInfo() { return m_DriverInformation; }
+		const VulkanDriverInfo& GetDriverInfo() const { return m_DriverInformation; }
+
 		VulkanAllocator* GetVulkanAllocator() { return m_Allocator.get(); }
 
 		//
@@ -149,7 +173,7 @@ namespace Saturn {
 
 		bool CheckValidationLayerSupport();
 
-		void SetCurrentDriverID();
+		void QueryDriverInformation();
 
 	private:
 		VkInstance m_Instance = nullptr;
@@ -176,7 +200,8 @@ namespace Saturn {
 		Ref<Pass> m_DefaultPass;
 
 		bool m_Terminated = false;
-		VkDriverId m_DriverID = ( VkDriverId )0u;
+		
+		VulkanDriverInfo m_DriverInformation;
 
 		std::vector<PhysicalDeviceProperties> m_DeviceProps;
 		

@@ -95,6 +95,8 @@ layout (set = 1, binding = 11) uniform sampler2D     u_BRDFLUTTexture;
 // Volumetric cloud shadow map
 layout (set = 1, binding = 16) uniform sampler2D     u_CloudShadowMap;
 
+layout (set = 1, binding = 17) uniform sampler2D     u_AOTexture;
+
 struct PBRParameters
 {
 	vec3 Albedo;

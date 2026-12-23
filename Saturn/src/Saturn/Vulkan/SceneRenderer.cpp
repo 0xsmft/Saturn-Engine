@@ -2880,7 +2880,11 @@ namespace Saturn {
 		CmdBeginDebugLabel( m_RendererData.CommandBuffer, "Static meshes" );
 		
 		// Set environment resource.
-		Renderer::Get()->SetSceneEnvironment( m_RendererData.ShadowCascades[ 0 ].Framebuffer->GetDepthAttachmentResource(), m_RendererData.SceneEnvironment, m_RendererData.BRDFLUT_Texture, m_RendererData.CloudShadowMap );
+		Renderer::Get()->SetSceneEnvironment( 
+			m_RendererData.ShadowCascades[ 0 ].Framebuffer->GetDepthAttachmentResource(), 
+			m_RendererData.SceneEnvironment, 
+			m_RendererData.BRDFLUT_Texture, 
+			m_RendererData.CloudShadowMap, GetGTAOOutput() );
 
 		RenderStaticMeshes();
 
@@ -4963,6 +4967,8 @@ namespace Saturn {
 		{
 			default:
 			case AOTechnique::None:
+			case AOTechnique::GTAO: 
+				// GTAO is applied in the geometry pass.
 				m_RendererData.SceneCompositeMaterial->SetResource( "u_AOTexture", Renderer::Get()->GetPinkTexture() );
 				break;
 
@@ -4973,11 +4979,15 @@ namespace Saturn {
 			case AOTechnique::HBAO:
 				m_RendererData.SceneCompositeMaterial->SetResource( "u_AOTexture", Renderer::Get()->GetPinkTexture() );
 				break;
-
-			case AOTechnique::GTAO:
-				m_RendererData.SceneCompositeMaterial->SetResource( "u_AOTexture", m_RendererData.GTAODenoisePassesInformation.back().OutImage );
-				break;
 		}
+	}
+
+	Ref<Image2D> SceneRenderer::GetGTAOOutput() const
+	{
+		if( m_AOTechnique != AOTechnique::GTAO || m_RendererData.GTAODenoisePassesInformation.empty() )
+			return nullptr;
+
+		return m_RendererData.GTAODenoisePassesInformation.back().OutImage;
 	}
 
 	void SceneRenderer::SendBoneDataToMap( Ref<SkeletalMesh> mesh, const StaticMeshKey& rKey, const std::vector<glm::mat4>& rBoneTransforms )
@@ -5211,6 +5221,12 @@ namespace Saturn {
 			ScopedDebugLabel label( m_RendererData.CommandBuffer, "LightCulling" );
 			LightCullingPass();
 		}
+
+		if( m_AOTechnique == AOTechnique::GTAO )
+		{
+			ScopedDebugLabel label( m_RendererData.CommandBuffer, "GTAO" );
+			GTAOPass();
+		}
 	
 		{
 			ScopedDebugLabel label( m_RendererData.CommandBuffer, "Atmosphere" );
@@ -5243,18 +5259,13 @@ namespace Saturn {
 			default:
 			case AOTechnique::None:
 			case AOTechnique::HBAO:
+			case AOTechnique::GTAO: // Already done before the geometry pass.
 				break;
 
 			case AOTechnique::SSAO:
 			{
 				ScopedDebugLabel label( m_RendererData.CommandBuffer, "SSAO" );
 				SSAOPass();
-			} break;
-
-			case AOTechnique::GTAO:
-			{
-				ScopedDebugLabel label( m_RendererData.CommandBuffer, "GTAO" );
-				GTAOPass();
 			} break;
 		}
 

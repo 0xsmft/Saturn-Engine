@@ -18,6 +18,12 @@ vec3 RotateVectorAboutY( float angle, vec3 vec )
 	return rotationMatrix * vec;
 }
 
+float AmbientOcclusion()
+{
+	vec2 uv = gl_FragCoord.xy / vec2( textureSize( u_AOTexture, 0 ) );
+	return clamp( textureLod( u_AOTexture, uv, 0.0 ).r, 0.0, 1.0 );
+}
+
 vec3 IBL( vec3 F0, vec3 Lr )
 {
 	vec3 irradiance = texture( u_EnvIrradianceTex, m_Params.Normal ).rgb;
@@ -35,5 +41,5 @@ vec3 IBL( vec3 F0, vec3 Lr )
 	vec2 specularBRDF = texture( u_BRDFLUTTexture, vec2( m_Params.NdotV, 1.0 - m_Params.Roughness ) ).rg;
 	vec3 specularIBL = specularIrradiance * ( F0 * specularBRDF.x + specularBRDF.y );
 	
-	return kd * diffuseIBL + specularIBL;
+	return ( kd * diffuseIBL + specularIBL ) * AmbientOcclusion();
 }

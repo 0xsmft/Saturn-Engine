@@ -234,13 +234,7 @@ void main()
 	GeometryPassColor = ACES( GeometryPassColor );
 	GeometryPassColor = GammaCorrect( GeometryPassColor, GAMMA );
 
-	if( ( pc_Params.Flags & SceneCompositeFlag_GTAO ) != 0 )
-	{
-		float ao = clamp( texture( u_AOTexture, vs_Input.TexCoord ).r, 0.0, 1.0 );
-		ao = min( ao * 1.5, 1.0 );
-		GeometryPassColor *= ao;
-	}
-	else
+	if( ( pc_Params.Flags & SceneCompositeFlag_GTAO ) == 0 )
 	{
 		float ao = texture( u_AOTexture, vs_Input.TexCoord ).r; 
 		GeometryPassColor *= ao;

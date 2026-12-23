@@ -98,7 +98,7 @@ namespace Saturn {
 
 		const std::vector<std::vector<VkWriteDescriptorSet>>& GetUniformBufferWriteDescriptors( Ref<UniformBufferSet>& rUniformBufferSet, Ref<Material>& rMaterialAsset );
 
-		void SetSceneEnvironment( Ref<Image2D> ShadowMap, const EnvironmentMap& rEnvironment, Ref<Texture2D> BRDF, Ref<Image2D> CloudShadowMap );
+		void SetSceneEnvironment( Ref<Image2D> ShadowMap, const EnvironmentMap& rEnvironment, Ref<Texture2D> BRDF, Ref<Image2D> CloudShadowMap, Ref<Image2D> AmbientOcclusion );
 
 		// Allocate command buffer.
 		VkCommandBuffer AllocateCommandBuffer( VkCommandPool CommandPool );

@@ -908,6 +908,9 @@ namespace Saturn {
 
 		void CreateBloomMaterials();
 		void BindSceneCompositeAOTexture();
+
+		// Null if GTAO is not in use.
+		Ref<Image2D> GetGTAOOutput() const;
 		void SendBoneDataToMap( Ref<SkeletalMesh> mesh, const StaticMeshKey& rKey, const std::vector<glm::mat4>& rBoneTransforms );
 
 		Ref<TextureCube> CreateDymanicSky();

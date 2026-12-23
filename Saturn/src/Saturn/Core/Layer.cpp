@@ -157,7 +157,7 @@ namespace Saturn {
 		ImGuiInitInfo.Queue = VulkanContext::Get()->GetGraphicsQueue();
 		ImGuiInitInfo.DescriptorPool = m_DescriptorPool;
 		ImGuiInitInfo.MinImageCount = 2u;
-		ImGuiInitInfo.ImageCount = MAX_FRAMES_IN_FLIGHT;
+		ImGuiInitInfo.ImageCount = kMaxFramesInFlight;
 		ImGuiInitInfo.MSAASamples = VulkanContext::Get()->GetMaxUsableMSAASamples();
 
 		ImGuiInitInfo.CheckVkResultFn = _VkCheckResult;
@@ -171,7 +171,7 @@ namespace Saturn {
 
 		ImGui_ImplVulkan_Init( &ImGuiInitInfo, VulkanContext::Get()->GetDefaultVulkanPass() );
 
-		for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_CommandBuffers[ i ] = VulkanContext::Get()->CreateSubCommandBuffer();
 

@@ -400,7 +400,7 @@ namespace Saturn {
 
 		// GRID
 		Ref<Pipeline> GridPipeline;
-		std::array<Ref<Material>, MAX_FRAMES_IN_FLIGHT> GridMaterials;
+		std::array<Ref<Material>, kMaxFramesInFlight> GridMaterials;
 
 		// SKYBOX
 		EnvironmentMap SceneEnvironment;

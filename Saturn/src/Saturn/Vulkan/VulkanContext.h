@@ -206,7 +206,7 @@ namespace Saturn {
 		std::vector<PhysicalDeviceProperties> m_DeviceProps;
 		
 		std::vector<std::function<void()>> m_TerminateResourceFuncs;
-		std::array< std::vector<std::function<void()>>, MAX_FRAMES_IN_FLIGHT> m_ResourceDestroyedFuncs;
+		std::array< std::vector<std::function<void()>>, kMaxFramesInFlight> m_ResourceDestroyedFuncs;
 
 		std::vector<const char*> m_DeviceExtensions  ={ VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME };
 

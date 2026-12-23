@@ -220,9 +220,9 @@ namespace Saturn {
 		m_RendererData.BRDFLUT_Texture = BuiltinResourceManager::Get()->GetOrLoadResource<Texture2D>( PackagedResourceType::BRDFLutTexture );
 
 		constexpr size_t kSkTransformCount = static_cast<size_t>( 1024 ) * 10;
-		m_RendererData.SubmeshTransformData.resize( MAX_FRAMES_IN_FLIGHT );
+		m_RendererData.SubmeshTransformData.resize( kMaxFramesInFlight );
 		
-		for( uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( uint32_t i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_RendererData.SubmeshTransformData[ i ].VertexBuffer = Ref<VertexBuffer>::Create( sizeof( TransformBufferData ) * kSkTransformCount );
 			m_RendererData.SubmeshTransformData[ i ].pData = new TransformBufferData[ kSkTransformCount ];
@@ -333,7 +333,7 @@ namespace Saturn {
 
 			m_RendererData.DynamicMeshMaterial = Ref<Material>::Create( m_RendererData.DynamicMeshShader, "DynamicMeshMat", 2 );
 
-			for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+			for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 			{
 				m_RendererData.DynamicMeshMaterial->SetSB( 15u, m_RendererData.SBBoneTransforms->Get( 2u, 15u, ( uint32_t ) i ) );
 			}
@@ -399,7 +399,7 @@ namespace Saturn {
 			m_RendererData.DirShadowMapMaterial = Ref<Material>::Create( m_RendererData.DirShadowMapShader, "ShdMap" );
 
 			m_RendererData.DirShadowMapDynamicMaterialSet2 = Ref<Material>::Create( m_RendererData.DirShadowMapDynamicShader, "DirShdMpSkS2", 1 );
-			for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+			for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 			{
 				m_RendererData.DirShadowMapDynamicMaterialSet2->SetSB( 15u, m_RendererData.SBBoneTransforms->Get( 2u, 15u, ( uint32_t ) i ) );
 			}
@@ -572,7 +572,7 @@ namespace Saturn {
 			m_RendererData.PreDepthDynamicPipeline = Ref<Pipeline>::Create( PipelineSpec );
 		}
 
-		for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_RendererData.PreDepthDynamicMaterialSet2->SetSB( 15u, m_RendererData.SBBoneTransforms->Get( 2u, 15u, ( uint32_t ) i ) );
 		}
@@ -2175,7 +2175,7 @@ namespace Saturn {
 		{
 			m_RendererData.GridShader = ShaderLibrary::Get().FindOrLoad( "Grid", "content/shaders/Grid.glsl" );
 		
-			for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+			for( auto i = 0; i < kMaxFramesInFlight; ++i )
 			{
 				m_RendererData.GridMaterials[ i ] = Ref<Material>::Create( m_RendererData.GridShader, "Grid" );
 			}

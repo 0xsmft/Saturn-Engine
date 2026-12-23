@@ -79,10 +79,10 @@ namespace Saturn {
 
 		// Setup vertex buffer
 		m_QuadVertexBuffers.resize( 1 );
-		m_QuadVertexBuffers[ 0 ].resize( MAX_FRAMES_IN_FLIGHT );
+		m_QuadVertexBuffers[ 0 ].resize( kMaxFramesInFlight );
 
 		m_CurrentQuadBases.resize( 1 );
-		m_CurrentQuadBases[ 0 ].resize( MAX_FRAMES_IN_FLIGHT );
+		m_CurrentQuadBases[ 0 ].resize( kMaxFramesInFlight );
 
 		m_pCurrentQuadPtr.resize( 1 );
 
@@ -100,7 +100,7 @@ namespace Saturn {
 		AddTextBuffer();
 		m_CurrentTextPtr.resize( 1 );
 
-		for( int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( int i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_QuadVertexBuffers[ 0 ][ i ] = Ref<VertexBuffer>::Create( s_MaxVertices * sizeof( QuadVertex ) );
 			m_CurrentQuadBases[ 0 ][ i ] = new QuadVertex[ s_MaxVertices ];
@@ -182,7 +182,7 @@ namespace Saturn {
 			m_TextShader = ShaderLibrary::Get().FindOrLoad( "MsdfText", "content/shaders/MsdfText.glsl" );
 		}
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_LineMaterials[ i ] = Ref<Material>::Create( m_LineShader, "DebugLineMaterial" );
 			m_QuadMaterials[ i ] = Ref<Material>::Create( m_QuadShader, "QuadMaterial" );
@@ -348,10 +348,10 @@ namespace Saturn {
 		std::vector< Ref<VertexBuffer> >& rNewVB = m_QuadVertexBuffers.emplace_back();
 		std::vector< QuadVertex* >& rNewBase = m_CurrentQuadBases.emplace_back();
 
-		rNewVB.resize( MAX_FRAMES_IN_FLIGHT );
-		rNewBase.resize( MAX_FRAMES_IN_FLIGHT );
+		rNewVB.resize( kMaxFramesInFlight );
+		rNewBase.resize( kMaxFramesInFlight );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			const uint64_t allocSize = s_MaxIndices * sizeof( QuadVertex );
 			rNewVB[ i ] = Ref<VertexBuffer>::Create( allocSize );
@@ -369,10 +369,10 @@ namespace Saturn {
 		std::vector< Ref<VertexBuffer> >& rNewVB = m_LineVertexBuffers.emplace_back();
 		std::vector< LineVertex* >& rNewBase = m_CurrentLineBases.emplace_back();
 
-		rNewVB.resize( MAX_FRAMES_IN_FLIGHT );
-		rNewBase.resize( MAX_FRAMES_IN_FLIGHT );
+		rNewVB.resize( kMaxFramesInFlight );
+		rNewBase.resize( kMaxFramesInFlight );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			const uint64_t allocSize = s_MaxLineIndices * sizeof( LineVertex );
 			rNewVB[ i ] = Ref<VertexBuffer>::Create( allocSize );
@@ -385,10 +385,10 @@ namespace Saturn {
 		std::vector< Ref<VertexBuffer> >& rNewVB = m_OnTopLineVertexBuffers.emplace_back();
 		std::vector< LineVertex* >& rNewBase = m_CurrentLineOnTopBases.emplace_back();
 
-		rNewVB.resize( MAX_FRAMES_IN_FLIGHT );
-		rNewBase.resize( MAX_FRAMES_IN_FLIGHT );
+		rNewVB.resize( kMaxFramesInFlight );
+		rNewBase.resize( kMaxFramesInFlight );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			const uint64_t allocSize = s_MaxLineIndices * sizeof( LineVertex );
 			rNewVB[ i ] = Ref<VertexBuffer>::Create( allocSize );
@@ -401,10 +401,10 @@ namespace Saturn {
 		std::vector< Ref<VertexBuffer> >& rNewVB = m_TriangleVertexBuffers.emplace_back();
 		std::vector< LineVertex* >& rNewBase = m_CurrentTriangleBases.emplace_back();
 
-		rNewVB.resize( MAX_FRAMES_IN_FLIGHT );
-		rNewBase.resize( MAX_FRAMES_IN_FLIGHT );
+		rNewVB.resize( kMaxFramesInFlight );
+		rNewBase.resize( kMaxFramesInFlight );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			const uint64_t allocSize = s_MaxSolidLineIndices * sizeof( LineVertex );
 			rNewVB[ i ] = Ref<VertexBuffer>::Create( allocSize );
@@ -417,10 +417,10 @@ namespace Saturn {
 		std::vector< Ref<VertexBuffer> >& rNewVB = m_TextVertexBuffers.emplace_back();
 		std::vector< TextVertex* >& rNewBase = m_CurrentTextBases.emplace_back();
 
-		rNewVB.resize( MAX_FRAMES_IN_FLIGHT );
-		rNewBase.resize( MAX_FRAMES_IN_FLIGHT );
+		rNewVB.resize( kMaxFramesInFlight );
+		rNewBase.resize( kMaxFramesInFlight );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			const uint64_t allocSize = s_MaxIndices * sizeof( TextVertex );
 			rNewVB[ i ] = Ref<VertexBuffer>::Create( allocSize );

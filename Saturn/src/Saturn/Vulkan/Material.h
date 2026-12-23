@@ -212,7 +212,7 @@ namespace Saturn {
 		std::string m_Name;
 		
 		// Binding -> UniformBuffers (per frame in flight)
-		std::unordered_map< uint32_t, std::array< Ref<UniformBuffer>, MAX_FRAMES_IN_FLIGHT > > m_UniformBuffers;
+		std::unordered_map< uint32_t, std::array< Ref<UniformBuffer>, kMaxFramesInFlight > > m_UniformBuffers;
 
 		// Binding Name -> Textures
 		std::unordered_map< std::string, Ref<Texture2D> > m_Textures;
@@ -222,7 +222,7 @@ namespace Saturn {
 		ShaderDescriptorSetTemplate m_DescriptorSetTemplate;
 		ShaderPushConstantTemplate m_ShaderPC{};
 
-		std::array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> m_DescriptorSets;
+		std::array<VkDescriptorSet, kMaxFramesInFlight> m_DescriptorSets;
 
 	private:
 		friend class MaterialAsset;

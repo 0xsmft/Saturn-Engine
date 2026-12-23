@@ -58,12 +58,12 @@ namespace Saturn {
 		VkFenceCreateInfo     FenceCreateInfo = { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
 		FenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-		m_FlightFences.resize( MAX_FRAMES_IN_FLIGHT );
-		m_AcquireSemaphores.resize( MAX_FRAMES_IN_FLIGHT );
+		m_FlightFences.resize( kMaxFramesInFlight );
+		m_AcquireSemaphores.resize( kMaxFramesInFlight );
 
 		m_SubmitSemaphores.resize( VulkanContext::Get()->GetSwapchain().GetImageCount() );
 
-		for( auto i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( auto i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			VK_CHECK( vkCreateFence( VulkanContext::Get()->GetDevice(), &FenceCreateInfo, nullptr, &m_FlightFences[ i ] ) );
 		
@@ -117,7 +117,7 @@ namespace Saturn {
 		PoolSizes.emplace_back( VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1000u );
 		PoolSizes.emplace_back( VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC, 1000u );
 
-		for( size_t i = 0llu; i < ( size_t )MAX_FRAMES_IN_FLIGHT; ++i )
+		for( size_t i = 0llu; i < ( size_t )kMaxFramesInFlight; ++i )
 		{
 			m_RendererDescriptorPools[ i ] = Ref<DescriptorPool>::Create( PoolSizes, 100000u );
 
@@ -127,7 +127,7 @@ namespace Saturn {
 
 	void Renderer::Terminate()
 	{
-		for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			vkDestroySemaphore( VulkanContext::Get()->GetDevice(), m_AcquireSemaphores[ i ], nullptr );
 		
@@ -263,7 +263,7 @@ namespace Saturn {
 				{
 					const auto& StorageWriteDescriptors = GetStorageBufferWriteDescriptors( sbSet, material );
 
-					for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT && StorageWriteDescriptors.size(); ++i )
+					for( size_t i = 0; i < kMaxFramesInFlight && StorageWriteDescriptors.size(); ++i )
 					{
 						// Add StorageWriteDescriptors onto wds
 						externalWds[ i ].reserve( externalWds[ i ].size() + StorageWriteDescriptors[ i ].size() );
@@ -327,7 +327,7 @@ namespace Saturn {
 				{
 					const auto& StorageWriteDescriptors = GetStorageBufferWriteDescriptors( sbSet, material );
 
-					for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT && StorageWriteDescriptors.size(); ++i )
+					for( size_t i = 0; i < kMaxFramesInFlight && StorageWriteDescriptors.size(); ++i )
 					{
 						// Add StorageWriteDescriptors onto wds
 						externalWds[ i ].reserve( externalWds[ i ].size() + StorageWriteDescriptors[ i ].size() );
@@ -379,9 +379,9 @@ namespace Saturn {
 		for( auto&& [binding, sb] : pDescriptorSet->StorageBuffers )
 		{
 			auto& wd = m_StorageBufferSets[ rStorageBufferSet.Get() ][ shaderHash ];
-			wd.resize( MAX_FRAMES_IN_FLIGHT );
+			wd.resize( kMaxFramesInFlight );
 
-			for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+			for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 			{
 				Ref<StorageBuffer> ub = rStorageBufferSet->Get( 0u, binding, ( uint32_t ) i );
 
@@ -421,9 +421,9 @@ namespace Saturn {
 		for( auto&& [binding, sb] : pDescriptorSet->UniformBuffers )
 		{
 			auto& wd = m_UniformBufferSets[ rUniformBufferSet.Get() ][ shaderHash ];
-			wd.resize( MAX_FRAMES_IN_FLIGHT );
+			wd.resize( kMaxFramesInFlight );
 
-			for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+			for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 			{
 				Ref<UniformBuffer> ub = rUniformBufferSet->Get( 0u, binding, ( uint32_t ) i );
 
@@ -478,7 +478,7 @@ namespace Saturn {
 			{
 				const auto& StorageWriteDescriptors = GetStorageBufferWriteDescriptors( rStorageBufferSet, mat );
 
-				for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+				for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 				{
 					// Add StorageWriteDescriptors onto wds
 					wds[ i ].reserve( wds[ i ].size() + StorageWriteDescriptors[ i ].size() );
@@ -532,7 +532,7 @@ namespace Saturn {
 			{
 				const auto& StorageWriteDescriptors = GetStorageBufferWriteDescriptors( rStorageBufferSet, mat );
 
-				for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+				for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 				{
 					// Add StorageWriteDescriptors onto wds
 					wds[ i ].reserve( wds[ i ].size() + StorageWriteDescriptors[ i ].size() );
@@ -766,7 +766,7 @@ namespace Saturn {
 		m_UniformBufferSets.clear();
 
 		// Move on to the next frame in flight index.
-		m_FrameInFlightIndex = ( m_FrameInFlightIndex + 1 ) % MAX_FRAMES_IN_FLIGHT;
+		m_FrameInFlightIndex = ( m_FrameInFlightIndex + 1 ) % kMaxFramesInFlight;
 	}
 
 	std::pair< Ref<VertexBuffer>, Ref<IndexBuffer> > Renderer::CreateFullscreenQuad()

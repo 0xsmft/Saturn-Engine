@@ -166,15 +166,15 @@ namespace Saturn {
 		std::vector<VkSemaphore> m_AcquireSemaphores;
 		std::vector<VkSemaphore> m_SubmitSemaphores;
 
-		std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> m_CommandBuffers{ VK_NULL_HANDLE };
+		std::array<VkCommandBuffer, kMaxFramesInFlight> m_CommandBuffers{ VK_NULL_HANDLE };
 		
 		Ref<Texture2D> m_PinkTexture;
 		Ref<TextureCube> m_PinkTextureCube;
 		Ref<TextureSourceAsset> m_PinkTextureSourceAsset;
 
-		VkDescriptorSet m_RendererDescriptorSets[ MAX_FRAMES_IN_FLIGHT ]{};
+		VkDescriptorSet m_RendererDescriptorSets[ kMaxFramesInFlight ]{};
 
-		Ref<DescriptorPool> m_RendererDescriptorPools[ MAX_FRAMES_IN_FLIGHT ];
+		Ref<DescriptorPool> m_RendererDescriptorPools[ kMaxFramesInFlight ];
 
 		// frame -> shader name -> set
 		std::unordered_map<StorageBufferSet*, std::unordered_map<UUID, std::vector<std::vector<VkWriteDescriptorSet>>>> m_StorageBufferSets;

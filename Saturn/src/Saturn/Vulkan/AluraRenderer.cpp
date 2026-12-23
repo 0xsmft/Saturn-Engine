@@ -69,13 +69,13 @@ namespace Saturn {
 
 	void AluraRenderer::InitBuffers()
 	{
-		m_QuadVertexBase.resize( MAX_FRAMES_IN_FLIGHT );
-		m_TextVertexBase.resize( MAX_FRAMES_IN_FLIGHT );
+		m_QuadVertexBase.resize( kMaxFramesInFlight );
+		m_TextVertexBase.resize( kMaxFramesInFlight );
 
-		m_VertexBuffers.resize( MAX_FRAMES_IN_FLIGHT );
-		m_TextVertexBuffers.resize( MAX_FRAMES_IN_FLIGHT );
+		m_VertexBuffers.resize( kMaxFramesInFlight );
+		m_TextVertexBuffers.resize( kMaxFramesInFlight );
 
-		for( size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i )
+		for( size_t i = 0; i < kMaxFramesInFlight; ++i )
 		{
 			m_VertexBuffers[ i ] = Ref<VertexBuffer>::Create( s_MaxVertices * sizeof( AluraQuadVertex ) );
 			m_QuadVertexBase[ i ] = new AluraQuadVertex[ s_MaxVertices ];

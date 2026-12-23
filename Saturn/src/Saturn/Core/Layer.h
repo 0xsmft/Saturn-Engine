@@ -72,6 +72,6 @@ namespace Saturn {
 		VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;
 		VkDescriptorSetLayout m_DescriptorLayout = VK_NULL_HANDLE;
 
-		std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> m_CommandBuffers{ VK_NULL_HANDLE };
+		std::array<VkCommandBuffer, kMaxFramesInFlight> m_CommandBuffers{ VK_NULL_HANDLE };
 	};
 }

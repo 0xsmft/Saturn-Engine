@@ -56,9 +56,12 @@ namespace Saturn {
 		}
 		else
 		{
-			const PhysicsInternalMaterial* pSaturnMaterial = static_cast< const PhysicsInternalMaterial* >( pMaterial );
-			rOutFriction = pSaturnMaterial->GetFriction();
-			rOutRestitution = pSaturnMaterial->GetRestitution();
+			const PhysicsInternalMaterial* pSaturnMaterial = dynamic_cast< const PhysicsInternalMaterial* >( pMaterial );
+			if( pSaturnMaterial )
+			{
+				rOutFriction = pSaturnMaterial->GetFriction();
+				rOutRestitution = pSaturnMaterial->GetRestitution();
+			}
 		}
 	}
 
@@ -84,6 +87,8 @@ namespace Saturn {
 
 		if( entityA && entityB )
 		{
+			std::unique_lock lock( m_Mutex );
+
 			auto& rEventA = m_PendingEvents.emplace_back();
 
 			// Handle entity A
@@ -97,6 +102,8 @@ namespace Saturn {
 			rEventB.Type = inBody1.IsSensor() ? PhysicsContactType::HitTrigger : PhysicsContactType::Hit;
 			rEventB.pA = entityB.Get();
 			rEventB.pB = entityA.Get();
+			
+			lock.unlock();
 		}
 
 		PhysAppendPhysMat( inBody1, inBody2, inManifold, ioSettings );
@@ -120,19 +127,23 @@ namespace Saturn {
 
 		if( entityA && entityB )
 		{
+			std::unique_lock lock( m_Mutex );
+
 			auto& rEventA = m_PendingEvents.emplace_back();
 
 			// Handle entity A
 			rEventA.Type = pBodyB->IsSensor() ? PhysicsContactType::LeaveTrigger : PhysicsContactType::Leave;
 			rEventA.pA = entityA.Get();
 			rEventA.pB = entityB.Get();
-
+			
 			auto& rEventB = m_PendingEvents.emplace_back();
 
 			// Handle entity B
 			rEventB.Type = pBodyA->IsSensor() ? PhysicsContactType::LeaveTrigger : PhysicsContactType::Leave;
 			rEventB.pA = entityB.Get();
 			rEventB.pB = entityA.Get();
+			
+			lock.unlock();
 		}
 	}
 	void PhysicsContact::DispatchAllContactEvents()
@@ -147,7 +158,6 @@ namespace Saturn {
 				case PhysicsContactType::HitTrigger:
 				{
 					rAwaitingEvent.pA->OnEntityHit( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::HitTrigger );
-					
 					rAwaitingEvent.pB->OnEntityHit( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::HitTrigger );
 				} break;
 
@@ -156,13 +166,6 @@ namespace Saturn {
 				{
 					rAwaitingEvent.pA->OnEntityLeave( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::LeaveTrigger );
 					rAwaitingEvent.pB->OnEntityLeave( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::LeaveTrigger );
-				} break;
-
-				case PhysicsContactType::Persisted:
-				case PhysicsContactType::PersistedTrigger:
-				{
-//					rAwaitingEvent.pA->OnEntityHitPersisted( rAwaitingEvent.pB, rAwaitingEvent.Type == PhysicsContactType::PersistedTrigger );
-//					rAwaitingEvent.pB->OnEntityHitPersisted( rAwaitingEvent.pA, rAwaitingEvent.Type == PhysicsContactType::PersistedTrigger );
 				} break;
 
 				default:
@@ -196,19 +199,23 @@ namespace Saturn {
 
 		if( entityA && entityB )
 		{
+			std::unique_lock lock( m_Mutex );
+
 			auto& rEventA = m_PendingEvents.emplace_back();
 
 			// Handle entity A
 			rEventA.Type = PhysicsContactType::Hit;
 			rEventA.pA = entityA.Get();
 			rEventA.pB = entityB.Get();
-
+			
 			auto& rEventB = m_PendingEvents.emplace_back();
 
 			// Handle entity B
 			rEventB.Type = PhysicsContactType::Hit;
 			rEventB.pA = entityB.Get();
 			rEventB.pB = entityA.Get();
+			
+			lock.unlock();
 		}
 	}
 
@@ -230,6 +237,8 @@ namespace Saturn {
 
 		if( entityA && entityB )
 		{
+			std::unique_lock lock( m_Mutex );
+
 			auto& rEventA = m_PendingEvents.emplace_back();
 
 			// Handle entity A
@@ -243,6 +252,8 @@ namespace Saturn {
 			rEventB.Type = PhysicsContactType::Leave;
 			rEventB.pA = entityB.Get();
 			rEventB.pB = entityA.Get();
+			
+			lock.unlock();
 		}
 	}
 
@@ -256,7 +267,6 @@ namespace Saturn {
 				case PhysicsContactType::HitTrigger:
 				{
 					rAwatingEvent.pA->OnEntityHit( rAwatingEvent.pB, rAwatingEvent.Type == PhysicsContactType::HitTrigger );
-
 					rAwatingEvent.pB->OnEntityHit( rAwatingEvent.pA, rAwatingEvent.Type == PhysicsContactType::HitTrigger );
 				} break;
 
@@ -264,7 +274,6 @@ namespace Saturn {
 				case PhysicsContactType::LeaveTrigger:
 				{
 					rAwatingEvent.pA->OnEntityLeave( rAwatingEvent.pB, rAwatingEvent.Type == PhysicsContactType::LeaveTrigger );
-
 					rAwatingEvent.pB->OnEntityLeave( rAwatingEvent.pA, rAwatingEvent.Type == PhysicsContactType::LeaveTrigger );
 				} break;
 

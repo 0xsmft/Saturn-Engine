@@ -87,6 +87,7 @@ namespace Saturn {
 		void IgnoreAll();
 
 	private:
+		std::mutex m_Mutex;
 		std::vector<PhysicsContactEventInfo> m_PendingEvents;
 		const JPH::BodyLockInterfaceNoLock* m_pBodyInterface = nullptr;
 	};
@@ -113,6 +114,7 @@ namespace Saturn {
 		void IgnoreAll();
 
 	private:
+		std::mutex m_Mutex;
 		std::vector<PhysicsContactEventInfo> m_PendingEvents;
 		const JPH::BodyLockInterfaceNoLock* m_pBodyInterface = nullptr;
 	};

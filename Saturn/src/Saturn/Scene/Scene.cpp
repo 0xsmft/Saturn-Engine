@@ -1464,7 +1464,11 @@ namespace Saturn {
 
 	void Scene::DestroyEntity( Entity* entity )
 	{
-		m_EntitiesToDestroy.push_back( entity );
+		const auto itr = std::find( m_EntitiesToDestroy.begin(), m_EntitiesToDestroy.end(), entity );
+		if( itr == m_EntitiesToDestroy.end() )
+		{
+			m_EntitiesToDestroy.push_back( entity );
+		}
 	}
 
 	void Scene::ConvertToLocalSpace( SharedPtr<Entity> entity )

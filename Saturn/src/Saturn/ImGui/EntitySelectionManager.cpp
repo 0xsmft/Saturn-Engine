@@ -75,6 +75,12 @@ namespace Saturn {
 
 	void EntitySelectionManager::Remove( const SharedPtr<Entity> entity )
 	{
+#if defined(SAT_ESM_STACKTRACE_ONCHANGE)
+		SAT_CORE_INFO( std::stacktrace::current() );
+#endif
+		std::vector<UUID> ids{ entity->GetUUID() };
+		Application::Get()->DispatchEvent<EntityDeselectedEvent>( ids );
+
 		for( auto& [sceneID, rSelections] : m_SelectedEntities )
 		{
 			if( sceneID != entity->GetScene()->GetInternalID() )
@@ -90,12 +96,6 @@ namespace Saturn {
 				break;
 			}
 		}
-
-#if defined(SAT_ESM_STACKTRACE_ONCHANGE)
-		SAT_CORE_INFO( std::stacktrace::current() );
-#endif
-		std::vector<UUID> ids( entity->GetUUID() );
-		Application::Get()->DispatchEvent<EntityDeselectedEvent>( ids );
 	}
 
 	void EntitySelectionManager::ClearSelection( Scene* pScene, bool skipEvent )

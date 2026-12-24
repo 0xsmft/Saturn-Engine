@@ -1642,6 +1642,13 @@ namespace Saturn {
 		if( m_wMainCameraEntity.Access().Get() == pEntity )
 			m_wMainCameraEntity.Reset();
 
+		// Remove from the selection list if the
+		// entity is selected.
+#if !defined(SAT_DIST)
+		if( auto* pESM = EntitySelectionManager::Get(); pESM )
+			pESM->Remove( pEntity->SharedFromThis() );
+#endif
+
 		if( pEntity->HasComponent<StaticMeshComponent>() )
 		{
 			auto& mc = pEntity->GetComponent<StaticMeshComponent>();

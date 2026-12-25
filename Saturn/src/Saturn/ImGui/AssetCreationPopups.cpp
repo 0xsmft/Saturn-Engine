@@ -70,7 +70,7 @@ namespace Saturn {
 
 			ImGui::Separator();
 
-			ImGui::Text( "Materials need a base shader, by default it's universal PBR shader." );
+			ImGui::Text( "Materials need a base shader, by default it's the universal PBR shader." );
 			ImGui::Text( "You can pick using the dropdown below what custom shader you'd like to pick." );
 			ImGui::Text( "You can leave this blank if you want to use the default shader." );
 

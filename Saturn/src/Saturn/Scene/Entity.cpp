@@ -88,12 +88,12 @@ namespace Saturn {
 
 	bool Entity::Valid()
 	{
-		return m_EntityHandle != entt::null || m_Scene->m_Registry.valid( m_EntityHandle );
+		return m_EntityHandle != entt::null && m_Scene->m_Registry.valid( m_EntityHandle );
 	}
 
 	bool Entity::Valid() const
 	{
-		return m_EntityHandle != entt::null || m_Scene->m_Registry.valid( m_EntityHandle );
+		return m_EntityHandle != entt::null && m_Scene->m_Registry.valid( m_EntityHandle );
 	}
 
 	void Entity::SetPosition( const glm::vec3& rPosition )

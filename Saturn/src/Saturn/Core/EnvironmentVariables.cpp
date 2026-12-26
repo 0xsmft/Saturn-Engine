@@ -68,26 +68,6 @@ namespace Saturn::Auxiliary {
 
 				return std::filesystem::path( res );
 			}
-			else
-			{
-				DWORD errorCode = ::GetLastError();
-				LPTSTR error = NULL;
-
-				::FormatMessage(
-					FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_IGNORE_INSERTS,
-					NULL,
-					result,
-					MAKELANGID( LANG_NEUTRAL, SUBLANG_DEFAULT ),
-					( LPTSTR ) &error,
-					0,
-					NULL
-				);
-
-				SAT_CORE_ASSERT( false, "HResult failed." );
-
-				::LocalFree( error );
-				error = NULL;
-			}
 		}
 #else
 		const char* pValue = getenv( rKey.c_str() );

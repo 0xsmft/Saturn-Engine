@@ -78,7 +78,7 @@ namespace Saturn {
 
 	bool NodeCacheSettings::WriteEditorSettings( SharedPtr<NodeEditor> rNodeEditor )
 	{
-		std::filesystem::path filepath = Project::GetActiveProject()->GetAppDataFolder();
+		std::filesystem::path filepath = Project::GetActiveProject()->GetAppDataFolderInEngineDir();
 
 		if( !std::filesystem::exists( filepath ) )
 			std::filesystem::create_directories( filepath );
@@ -96,7 +96,7 @@ namespace Saturn {
 
 	void NodeCacheSettings::ReadEditorSettings( NodeEditor* pNodeEditor )
 	{
-		std::filesystem::path filepath = Project::GetActiveProject()->GetAppDataFolder();
+		std::filesystem::path filepath = Project::GetActiveProject()->GetAppDataFolderInEngineDir();
 
 		if( !std::filesystem::exists( filepath ) )
 			return;

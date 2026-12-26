@@ -142,6 +142,13 @@ namespace Saturn {
 		// Absolute App Data path for this project (using either the publisher name or the project name)
 		std::filesystem::path GetAppDataFolder() const;
 
+		// Absolute App Data path for this project inside the engine directory.
+		//
+		// e.g. ../AppData/Saturn/{prj_name} instead of GetAppDataFolder() which would return
+		// ../AppData/{prj_name}
+		//
+		std::filesystem::path GetAppDataFolderInEngineDir() const;
+
 		// Absolute App Data path for this project (using either the publisher name or the project name)
 		std::filesystem::path GetUserDocumentsFolder() const;
 

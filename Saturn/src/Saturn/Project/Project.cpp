@@ -246,6 +246,14 @@ namespace Saturn {
 		return appData;
 	}
 
+	std::filesystem::path Project::GetAppDataFolderInEngineDir() const
+	{
+		std::filesystem::path appData = Application::Get()->GetAppDataFolder();
+		appData /= m_Config.Name;
+
+		return appData;
+	}
+
 	std::filesystem::path Project::GetUserDocumentsFolder() const
 	{
 		std::string folderName = ( m_Publisher.empty() ? m_Config.Name : m_Publisher );

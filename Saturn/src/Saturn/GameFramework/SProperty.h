@@ -75,6 +75,7 @@ namespace Saturn {
 		Asset,
 		EntityType, // SharedPtr<Entity>
 		Class,
+		Bool,
 		Unknown
 	};
 
@@ -100,6 +101,7 @@ namespace Saturn {
 			case SPropertyType::String: return "String";
 			case SPropertyType::Asset: return "Asset";
 			case SPropertyType::EntityType: return "Entity";
+			case SPropertyType::Bool: return "Bool";
 			case SPropertyType::Class: return "Class";
 			case SPropertyType::Unknown: return "Unknown";
 
@@ -155,6 +157,8 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( String,  std::string, true, true ); 
 
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( Asset,  uint64_t,	  false, false );
+
+	SAT_CREATE_PROPERTY_TYPE_TRAIT( Bool,   bool,	      false, false );
 
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( EntityType,  SharedPtr<Entity>, true, false );
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( Class,   SClass*,     false, false );

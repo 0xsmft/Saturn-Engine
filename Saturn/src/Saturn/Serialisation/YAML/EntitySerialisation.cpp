@@ -92,8 +92,11 @@ namespace Saturn {
 typename PropertyTypeTraits<Saturn::SPropertyType::PropertyType>::Type value = pProperty->Read<Saturn::SPropertyType::PropertyType>( entity.Get() ); \
 rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 } break
-
 				const SProperty* pProperty = pProperties[ i ];
+				
+				// Read only properties (currently) have no purpose in being saved.
+				if( pProperty->IsFlagSet( SPropertyFlags_ReadOnlyInEditor ) )
+					continue;
 
 				rEmitter << YAML::BeginMap;
 				rEmitter << YAML::Key << "Name" << YAML::Value << pProperty->GetName();

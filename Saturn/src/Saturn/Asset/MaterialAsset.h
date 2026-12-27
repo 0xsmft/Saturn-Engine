@@ -199,16 +199,53 @@ namespace Saturn {
 		friend class RawMaterialAssetSerialiser;
 	};
 	
+	//
+	// MaterialRegistry
+	// 
+	// A MaterialRegistry is a list of all materials that a mesh uses.
+	// 
+	// However, it's purpose changes depending on what it's used by.
+	// 
+	// If it's used by a mesh:
+	//  - Then it stores the list of "master" material assets
+	//	  Meshes that use any mesh will override the mesh.
+	//  - Changes to this material registry will replicate
+	//	  down to any mesh entities, so long as that slot has
+	//    not been overridden.
+	// 
+	// If it's used by an entity with a mesh component:
+	//	- Then it stores local overrides specific to that entity
+	//  - On duplication an entirely new material registry is created
+	//	  with the same properties as the source.
+	// - Every mesh has it's own material registry, two entities must not
+	//	 have the same material registry.
+	// - On creation of a new mesh component the material registry is created
+	//   from the asset.
+	// 
+	// It exists in every static/skeletal mesh and
+	// every entity that has a StaticMeshComponent/SkeletalMeshComponent.
+	//
 	class MaterialRegistry : public RefTarget
 	{
 	public:
+		// Create empty.
 		MaterialRegistry();
+		
+		// Create from the static meshes material registry.
 		MaterialRegistry( const Ref<StaticMesh>& mesh );
+		
+		// Create from the skeletal meshes material registry.
 		MaterialRegistry( const Ref<SkeletalMesh>& mesh );
+		
+		virtual ~MaterialRegistry();
 
-		~MaterialRegistry();
-
-		void Copy( const Ref<MaterialRegistry>& rSrc );
+		//
+		// Copy from another material registry
+		//
+		// Used during serialisation and when duplicating
+		// entities.
+		//
+		void Copy( const Ref<MaterialRegistry> src );
 
 		void AddAsset( uint32_t index );
 		void AddAsset( const Ref<MaterialAsset>& rAsset );

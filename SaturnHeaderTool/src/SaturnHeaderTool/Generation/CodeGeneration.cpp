@@ -175,12 +175,13 @@ namespace Saturn {
 			else if( str == "AssetID" )     return SPropertyType::Asset;
 			else if( str == "UUID" )        return SPropertyType::Uint64;
 			else if( IsValidPointer( str ) ) return SPropertyType::Class;
+			else if( str == "bool" )         return SPropertyType::Bool;
 			else if( str == "Ref<Entity>" ) return SPropertyType::EntityType;
 			else /*if( str == "Saturn::SPropertyType::Unknown" )*/ return SPropertyType::Unknown;
 		}
 		else
 		{
-			if( str == "float" )					return SPropertyType::Float;
+			if( str == "float" )						return SPropertyType::Float;
 			else if( str == "int" )						return SPropertyType::Int32;
 			else if( str == "double" )					return SPropertyType::Double;
 			else if( str == "uint8_t" )					return SPropertyType::Uint8;
@@ -197,6 +198,7 @@ namespace Saturn {
 			else if( str == "Saturn::AssetID" )			return SPropertyType::Asset;
 			else if( str == "Saturn::UUID" )			return SPropertyType::Uint64;
 			else if( IsValidPointer( str ) )            return SPropertyType::Class;
+			else if( str == "bool" )					return SPropertyType::Bool;
 			else if( str == "Saturn::Ref<Saturn::Entity>" )    return SPropertyType::EntityType;
 			else /*if( str == "Saturn::SPropertyType::Unknown" )*/ return SPropertyType::Unknown;
 		}
@@ -222,6 +224,7 @@ namespace Saturn {
 			case SPropertyType::String: return "Saturn::SPropertyType::String";
 			case SPropertyType::Asset: return "Saturn::SPropertyType::Asset";
 			case SPropertyType::EntityType: return "Saturn::SPropertyType::Entity";
+			case SPropertyType::Bool: return "Saturn::SPropertyType::Bool";
 			case SPropertyType::Class: return "Saturn::SPropertyType::Class";
 			case SPropertyType::Unknown: return "Saturn::SPropertyType::Unknown";
 

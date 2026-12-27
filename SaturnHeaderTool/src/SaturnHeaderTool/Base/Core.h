@@ -49,10 +49,19 @@ namespace Saturn {
 		std::string BaseClass;
 		uint64_t ClassFlags = 0 /* SClassFlags::None */;
 		uint64_t LineNumberForGeneratedBody = 0;
+		
+		// Temporary flags that are pending.
+		SPropertyFlags TemporaryPendingSPropertyFlags = SPropertyFlags_None;
 
+		//		 CLASS HASH -> SPROPERTY
 		std::map<uint64_t, SProperty> Properties;
 	};
 
+	//
+	// HeaderToolCommand
+	// 
+	// One command per file.
+	//
 	struct HeaderToolCommand
 	{
 		HeaderToolCommand( const std::filesystem::path& rFilepath, HeaderToolConfigKind config ) 

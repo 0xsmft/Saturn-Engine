@@ -168,7 +168,13 @@ namespace Saturn {
 		Ref<Saturn::MaterialRegistry> MaterialRegistry;
 
 		StaticMeshComponent() = default;
-		StaticMeshComponent( const StaticMeshComponent& other ) = default;
+		StaticMeshComponent( const StaticMeshComponent& rOther ) 
+			: AssetID( rOther.AssetID ), Mesh( rOther.Mesh )
+		{
+			MaterialRegistry = Ref<Saturn::MaterialRegistry>::Create();
+			MaterialRegistry->Copy( rOther.MaterialRegistry );
+		}
+
 		StaticMeshComponent( Ref<Saturn::StaticMesh>& rMesh )
 			: Mesh( rMesh ) {}
 
@@ -196,7 +202,18 @@ namespace Saturn {
 		bool LoopAnimation = false;
 
 		SkeletalMeshComponent() = default;
-		SkeletalMeshComponent( const SkeletalMeshComponent& other ) = default;
+
+		SkeletalMeshComponent( const SkeletalMeshComponent& rOther ) 
+			: AssetID( rOther.AssetID ), Mesh( rOther.Mesh ), AnimationControllerAssetID( rOther.AnimationControllerAssetID ),
+			  AnimatorType( rOther.AnimatorType ), LoopAnimation( rOther.LocalAnimator )
+		{
+			// NB: I'm not gonna copy LocalAnimator here 
+			// because really it should never be set here.
+			// As this ctor is only called from a copy.
+			MaterialRegistry = Ref<Saturn::MaterialRegistry>::Create();
+			MaterialRegistry->Copy( rOther.MaterialRegistry );
+		}
+
 		SkeletalMeshComponent( Ref<Saturn::SkeletalMesh>& rMesh )
 			: Mesh( rMesh ) 
 		{

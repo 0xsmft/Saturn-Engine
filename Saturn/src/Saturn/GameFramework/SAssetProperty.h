@@ -49,8 +49,8 @@ namespace Saturn {
 	{
 		SAssetProperty() = default;
 	public:
-		SAssetProperty( const std::string& rName, SPropertyType propType, const void* pGetFnp, void* pSetFnp, AssetType assetType )
-			: SProperty( rName, propType, pGetFnp, pSetFnp ), m_AssetType( assetType )
+		SAssetProperty( const std::string& rName, SPropertyType propType, SPropertyFlags flags, const void* pGetFnp, void* pSetFnp, AssetType assetType )
+			: SProperty( rName, propType, flags, pGetFnp, pSetFnp ), m_AssetType( assetType )
 		{
 		}
 

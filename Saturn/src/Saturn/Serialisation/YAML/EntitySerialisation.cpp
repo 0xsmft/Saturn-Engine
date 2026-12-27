@@ -613,10 +613,8 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 
 			const auto& nmsc = entity->GetComponent< NavigationMeshSpecificationComponent >();
 
-			const unsigned int bit = nmsc.HasBuilt ? 1 : 0;
-
 			rEmitter << YAML::Key << "Extent" << YAML::Value << nmsc.Extent;
-			rEmitter << YAML::Key << "HasBuilt" << YAML::Value << bit;
+			rEmitter << YAML::Key << "HasBuilt" << YAML::Value << nmsc.HasBuilt;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -1194,11 +1192,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 		{
 			auto& nms = DeserialisedEntity->AddComponent< NavigationMeshSpecificationComponent >();
 			nms.Extent = nmsc[ "Extent" ].as< glm::vec3 >();
-
-			uint8_t bit = nmsc[ "HasBuilt" ].as<uint8_t>();
-			unsigned int externalData = bit ? 1 : 0;
-
-			nms.HasBuilt = externalData;
+			nms.HasBuilt = nmsc[ "HasBuilt" ].as<bool>( false );
 		}
 
 		const auto btc = rEntityNode[ "BehaviourTreeComponent" ];

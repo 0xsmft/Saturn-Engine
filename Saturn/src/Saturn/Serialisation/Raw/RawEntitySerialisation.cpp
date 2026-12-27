@@ -345,9 +345,7 @@ namespace Saturn {
 				auto& nmsc = rEntity->GetComponent< NavigationMeshSpecificationComponent >();
 				
 				RawSerialisation::WriteVec3( nmsc.Extent, rStream );
-
-				uint8_t bit = nmsc.HasBuilt;
-				rStream.write( reinterpret_cast< const char* >( &bit ), sizeof( bit ) );
+				RawSerialisation::WriteObject( nmsc.HasBuilt, rStream );
 			} );
 
 		// Behaviour Tree Component
@@ -669,10 +667,7 @@ namespace Saturn {
 			{
 				auto& nmsc = rEntity->GetComponent< NavigationMeshSpecificationComponent >();
 				RawSerialisation::ReadVec3( nmsc.Extent, rStream );
-			
-				uint8_t bit = 0;
-				rStream.read( reinterpret_cast< char* >( &bit ), sizeof( bit ) );
-				nmsc.HasBuilt = bit ? true : false;
+				RawSerialisation::ReadObject( nmsc.HasBuilt, rStream );
 			} );
 
 		// Behaviour Tree Component

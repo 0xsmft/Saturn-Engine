@@ -502,7 +502,7 @@ namespace Saturn {
 	struct NavigationMeshSpecificationComponent
 	{
 		glm::vec3 Extent{};
-		unsigned int HasBuilt : 1 = 0;
+		bool HasBuilt = false;
 
 		NavigationMeshSpecificationComponent() = default;
 		NavigationMeshSpecificationComponent( const NavigationMeshSpecificationComponent& other ) = default;

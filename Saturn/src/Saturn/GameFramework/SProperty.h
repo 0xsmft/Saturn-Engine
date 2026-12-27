@@ -204,8 +204,8 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 		{
 		}
 
-		SProperty( const std::string& rName, SPropertyType propType, const void* pGetFnp, void* pSetFnp )
-			: m_Name( rName ), m_Type( propType ), m_pGetPropertyFunction( pGetFnp ), m_pSetPropertyFunction( pSetFnp )
+		SProperty( const std::string& rName, SPropertyType propType, SPropertyFlags flags, const void* pGetFnp, void* pSetFnp )
+			: m_Name( rName ), m_Type( propType ), m_Flags( flags ), m_pGetPropertyFunction( pGetFnp ), m_pSetPropertyFunction( pSetFnp )
 		{
 		}
 
@@ -271,6 +271,12 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 				m_Flags |= flag;
 			else
 				m_Flags &= ~flag;
+		}
+
+		// INTERNAL! FOR USE BY THE HEADER TOOL ONLY!
+		inline void SetFlags( SPropertyFlags flags ) 
+		{
+			m_Flags = flags;
 		}
 
 		[[nodiscard]] bool IsFlagSet( SPropertyFlags flag ) const { return ( m_Flags & ( SPropertyFlags_ ) flag ) != 0; }

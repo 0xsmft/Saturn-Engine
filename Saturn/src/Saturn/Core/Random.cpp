@@ -63,4 +63,14 @@ namespace Saturn {
 		return rangeDistribution( s_RandomEngine );
 	}
 
+	float Random::RandomChance( float probability )
+	{
+		return RandomFloatInRange( 0.0f, 1.0f ) < probability;
+	}
+
+	float Random::RandomChancePercentage( float percentage )
+	{
+		return RandomChance( percentage / 100.0f );
+	}
+
 }

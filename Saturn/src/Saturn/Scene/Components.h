@@ -224,7 +224,7 @@ namespace Saturn {
 	
 	struct VolumetricCloudSettings
 	{
-		bool Enabled = true;
+		bool Enabled = false;
 		bool CastShadows = true;
 
 		float BottomKm = 1.5f;

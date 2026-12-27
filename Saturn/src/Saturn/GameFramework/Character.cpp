@@ -341,6 +341,11 @@ namespace Saturn {
 		m_Sprinting = false;
 	}
 
+	void Character::PreformJump()
+	{
+		Jump();
+	}
+
 }
 
 #include "Saturn/GameFramework/Core/EngineGenerated.h"

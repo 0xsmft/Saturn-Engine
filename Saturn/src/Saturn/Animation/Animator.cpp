@@ -103,11 +103,11 @@ namespace Saturn {
 			case AnimatorType::Single:
 				m_SingleAnimationAsset = AssetManager::Get()->GetAssetAs<SkeletalAnimationAsset>( id );
 				break;
-		
+
 			case AnimatorType::AnimationControllerGraph:
 				m_AnimationControllerAsset = Ref<AnimationController>::Create( id );
 				break;
-		
+
 			default: break;
 		}
 
@@ -115,7 +115,7 @@ namespace Saturn {
 		m_State = AnimationState::Inactive;
 	}
 
-	void Animator::TickSingleAnim( Timestep ts ) 
+	void Animator::TickSingleAnim( Timestep ts )
 	{
 		if( !m_SingleAnimationAsset )
 			return;
@@ -125,7 +125,7 @@ namespace Saturn {
 			default:
 			case AnimationState::NotInitialised:
 			case AnimationState::Inactive:
-			case AnimationState::Paused: 
+			case AnimationState::Paused:
 				break;
 
 			case AnimationState::Playing:
@@ -365,11 +365,11 @@ namespace Saturn {
 				TickSingleAnim( ts );
 				break;
 
-			case AnimatorType::AnimationControllerGraph: 
+			case AnimatorType::AnimationControllerGraph:
 			{
 				// Tick AnimGraph
 				m_AnimationControllerAsset->Tick( ts );
-				
+
 				// Tick single anim asset... a bit screwy :(
 				if( m_SingleAnimationAsset )
 				{
@@ -416,7 +416,7 @@ namespace Saturn {
 			case AnimatorType::AnimationControllerGraph:
 				m_AnimationControllerAsset->Initialise( this );
 				break;
-			
+
 			default: break;
 		}
 	}
@@ -462,8 +462,8 @@ namespace Saturn {
 		for( uint32_t i = 0; i < ( uint32_t ) count; ++i )
 		{
 			const auto& lts = m_pOutPose->LocalTransforms[ i ];
-			const glm::mat4 local = glm::translate( glm::mat4( 1.0f ), lts.Position ) 
-				* glm::toMat4( lts.Rotation ) 
+			const glm::mat4 local = glm::translate( glm::mat4( 1.0f ), lts.Position )
+				* glm::toMat4( lts.Rotation )
 				* glm::scale( glm::mat4( 1.0f ), lts.Scale );
 
 			/*

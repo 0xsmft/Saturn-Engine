@@ -5593,7 +5593,7 @@ namespace Saturn {
 		args /= L"Saturn-Editor";
 		args /= L"Saturn-Editor" SAT_PLATFORM_SPECIAL_EXE_FILE_EXT;
 
-		args += std::format( " {}", rProjectPath.string() );
+		args += std::format( " \"{}\"", rProjectPath.string() );
 
 		DetachedProcess dp( args.wstring(), workingDir.wstring() );
 		Application::Get()->Close();

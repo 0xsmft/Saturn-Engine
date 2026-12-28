@@ -3427,26 +3427,32 @@ namespace Saturn {
 			}
 
 			ImGui::SeparatorText( "Debug" );
-			if( ImGui::MenuItem( "DEBUG: Open sandbox node editor" ) )
+			if( ImGui::BeginMenu( "Debug Options" ) )
 			{
-				if( !m_SandboxNodeEditorViewer )
-					m_SandboxNodeEditorViewer = Ref<SandboxNodeEditorViewer>::Create();
+				if( ImGui::MenuItem( "DEBUG: Open sandbox node editor" ) )
+				{
+					if( !m_SandboxNodeEditorViewer )
+						m_SandboxNodeEditorViewer = Ref<SandboxNodeEditorViewer>::Create();
 
-				m_SandboxNodeEditorViewer->ForceOpenWindow();
+					m_SandboxNodeEditorViewer->ForceOpenWindow();
 
-				m_ImGuiWindowManager->AddWindow( m_SandboxNodeEditorViewer, "SndboxVwr" );
+					m_ImGuiWindowManager->AddWindow( m_SandboxNodeEditorViewer, "SndboxVwr" );
+				}
+
+				if( ImGui::MenuItem( "DEBUG: Open message box & notification test" ) )  m_ShowDebugMsgBoxWindow ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Open editor debug window" ) )				m_ShowEditorDebugWindow ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Simulate Read Only state" ) )				m_ImGuiWindowManager->MarkAllWindowsAsReadOnly();
+				if( ImGui::MenuItem( "DEBUG: Reset Read Only state" ) )					m_ImGuiWindowManager->ResetReadOnlyState();
+				if( ImGui::MenuItem( "DEBUG: Mark scene as dirty" ) )					m_EditorScene->MarkDirty();
+				if( ImGui::MenuItem( "DEBUG: Flip viewport" ) )							m_DebugShowUnflippedViewport ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Show Alura Style live edit" ) )			m_ShowLiveAluraStyleEditor ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
+
+				if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
+
+				ImGui::EndMenu();
 			}
-
-			if( ImGui::MenuItem( "DEBUG: Open message box & notification test" ) )  m_ShowDebugMsgBoxWindow ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Open editor debug window" ) )				m_ShowEditorDebugWindow ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Simulate Read Only state" ) )				m_ImGuiWindowManager->MarkAllWindowsAsReadOnly();
-			if( ImGui::MenuItem( "DEBUG: Reset Read Only state" ) )					m_ImGuiWindowManager->ResetReadOnlyState();
-			if( ImGui::MenuItem( "DEBUG: Mark scene as dirty" ) )					m_EditorScene->MarkDirty();
-			if( ImGui::MenuItem( "DEBUG: Show Alura Style live edit" ) )			m_ShowLiveAluraStyleEditor ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
-
-            if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
-            
+			
 			ImGui::EndMenu();
 		}
 

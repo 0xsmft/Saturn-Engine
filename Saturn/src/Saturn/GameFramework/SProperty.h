@@ -183,14 +183,16 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 	//
 	// An SProperty wraps a reflected C++ type.
 	// 
-	// Any value that is preceeded with the SPROPERTY() macro
+	// Any value that is preceded with the SPROPERTY() macro
 	// will be picked up by the HeaderTool and the value will
 	// become reflected.
 	// 
-	// A value that's like:
+	// E.g. a value that's like:
 	// 
 	// SPROPERTY()
 	// float m_spHealth = 0.0f;
+	// 
+	// Will become a float SProperty.
 	// 
 	// SProperty's are set via the SObject's internal class.
 	// 
@@ -222,10 +224,10 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 		{
 			// SPropertyFlags_ReadOnlyInEditor is only available with the editor.
 #if !defined(SAT_DIST)
-			// SPropertyFlags_ReadOnlyInEditor will be defined in Dist.
 			if( IsFlagSet( SPropertyFlags_ReadOnlyInEditor ) ) 
 			{
 				// Unable to modify read only property!
+				SAT_CORE_ASSERT( false, "Attempt to modify a read only property!" );
 				return;
 			}
 #endif

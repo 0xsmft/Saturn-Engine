@@ -4369,7 +4369,10 @@ namespace Saturn {
 		ImGui::PushID( "VIEWPORT_IMAGE" );
 
 		// In the editor we only should flip the image UV, we don't have to flip anything else.
-		Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0, 1 }, { 1, 0 } );
+		if( m_DebugShowUnflippedViewport )
+			Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0.0, 0.0f }, { 1.0f, 1.0f } );
+		else
+			Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0, 1 }, { 1, 0 } );
 
 		if( ImGui::BeginDragDropTarget() )
 		{

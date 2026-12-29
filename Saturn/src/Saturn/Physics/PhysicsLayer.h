@@ -48,12 +48,12 @@ namespace Saturn {
 
 		bool operator==( const PhysicsLayer& rOther )
 		{
-			return Name == rOther.Name && PhysLayer == rOther.PhysLayer;
+			return Name == rOther.Name && PhysLayer == rOther.PhysLayer && LayerMask == rOther.LayerMask;
 		}
 
 		bool operator==( const PhysicsLayer& rOther ) const
 		{
-			return Name == rOther.Name && PhysLayer == rOther.PhysLayer;
+			return Name == rOther.Name && PhysLayer == rOther.PhysLayer && LayerMask == rOther.LayerMask;
 		}
 	};
 

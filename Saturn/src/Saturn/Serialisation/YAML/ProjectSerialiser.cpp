@@ -128,6 +128,27 @@ namespace Saturn {
 
 			out << YAML::EndSeq;
 
+			out << YAML::Key << "PhysLayers";
+			out << YAML::BeginMap;
+			out << YAML::Key << "PhysLayersCount" << YAML::Value << rProject->GetPhysicsLayers().size();
+			out << YAML::Key << "Layers";
+			out << YAML::BeginSeq;
+
+			for( const auto& rLayer : rProject->GetPhysicsLayers() )
+			{
+				out << YAML::BeginMap;
+
+				out << YAML::Key << "PhysLayer" << YAML::Value << rLayer.Name;
+				out << YAML::Key << "Layer" << YAML::Value << rLayer.PhysLayer;
+				
+				out << YAML::Key << "Mask" << YAML::Value << rLayer.LayerMask;
+
+				out << YAML::EndMap;
+			}
+
+			out << YAML::EndSeq;
+			out << YAML::EndMap;
+
 			out << YAML::Key << "SoundGroups";
 			out << YAML::BeginSeq;
 
@@ -262,6 +283,30 @@ namespace Saturn {
 #endif
 
 				newProject->AddActionBinding( ab );
+			}
+		}
+
+		const auto physicsLayers = project[ "PhysLayers" ];
+		if( physicsLayers )
+		{
+			const auto layerCount = physicsLayers[ "PhysLayersCount" ].as<uint64_t>( 0 );
+			const auto layers = physicsLayers[ "Layers" ];
+
+			if( layers.IsDefined() && layerCount > 0 )
+			{
+				newProject->GetPhysicsLayers().resize( layerCount );
+
+				size_t i = 0llu;
+				for( const auto& rLayer : layers )
+				{
+					PhysicsLayer& rPhysLayer = newProject->GetPhysicsLayers()[ i ];
+
+					rPhysLayer.Name      = rLayer[ "PhysLayer" ].as<std::string>();
+					rPhysLayer.PhysLayer = rLayer[ "Layer" ].as<JPH::ObjectLayer>( kDefaultObjectLayer );
+					rPhysLayer.LayerMask = rLayer[ "Mask" ].as<std::bitset<32>>();
+
+					++i;
+				}
 			}
 		}
 

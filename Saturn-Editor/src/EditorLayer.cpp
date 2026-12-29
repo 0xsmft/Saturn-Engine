@@ -2245,14 +2245,17 @@ namespace Saturn {
 #if defined(SAT_DEBUG)
 			if( ImGui::SmallButton( "DEBUG: Fill all" ) )
 			{
-				const auto layerRemaining = kMaxPhysicsLayers - ActiveProject->GetPhysicsLayers().size() + 1;
-				for( size_t i = ActiveProject->GetPhysicsLayers().size(); i < layerRemaining; ++i )
+				const auto layerCount = ActiveProject->GetPhysicsLayers().size();
+				for( size_t i = layerCount; i < kMaxPhysicsLayers; ++i )
 				{
 					PhysicsLayer layer{};
 					layer.PhysLayer = i;
 					layer.Name = "dbg";
+					// Collide with itself.
+					layer.LayerMask[ i ] = true;
 
 					ActiveProject->AddPhysicsLayer( layer );
+					m_ShouldSaveProject |= true;
 				}
 			}
 #endif
@@ -2306,21 +2309,14 @@ namespace Saturn {
 					for( size_t i = 0; i < numberOfCols - 1; ++i )
 					{
 						ImGui::TableNextColumn();
-						if( i == rLayer.PhysLayer )
-						{
-							ImGui::Text( "-" );
-						}
-						else
-						{
-							bool val = ( bool ) rLayer.LayerMask[ i ];
+						bool val = ( bool ) rLayer.LayerMask[ i ];
 
-							ImGui::PushID( i );
-							if( ImGui::Checkbox( "##nolb", &val ) )
-							{
-								rLayer.LayerMask[ i ] = ( u8 ) val;
-							}
-							ImGui::PopID();
+						ImGui::PushID( i );
+						if( ImGui::Checkbox( "##nolb", &val ) )
+						{
+							rLayer.LayerMask[ i ] = ( u8 ) val;
 						}
+						ImGui::PopID();
 					}
 					ImGui::PopID();
 				}
@@ -4374,11 +4370,11 @@ namespace Saturn {
 			{
 				auto& rRecentProjects = EngineSettings::Get().GetAllRecentProjects();
 
-				std::erase_if( rRecentProjects, 
+				std::erase_if( rRecentProjects,
 					[ this ]( const auto& rCandidate ) -> bool
 				{
 					return rCandidate == m_InvalidRecentProjectPath;
-				});
+				} );
 
 				EngineSettingsSerialiser ess;
 				ess.Serialise();
@@ -4430,8 +4426,12 @@ namespace Saturn {
 				PhysicsLayer newLayer{};
 				newLayer.PhysLayer = Project::GetActiveProject()->GetPhysicsLayers().size();
 				newLayer.Name = s_LayerName;
+				// Collide with itself.
+				newLayer.LayerMask[ newLayer.PhysLayer ] = true;
 
 				Project::GetActiveProject()->AddPhysicsLayer( newLayer );
+
+				m_ShouldSaveProject |= true;
 
 				s_LayerName.clear();
 				m_ShowCreateNewPhysicsLayerModal = false;

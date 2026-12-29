@@ -118,6 +118,7 @@ namespace Saturn {
 		void DrawSetPremakePathModal();
 		void DrawInvalidRecentProjectModal();
 		void DrawLiveAluraEditorWindow();
+		void DrawCreateNewPhysLayerModal();
 
 		// Viewport
 		void DrawViewport();
@@ -327,6 +328,7 @@ namespace Saturn {
 		bool m_PendingPremakeJobAfterPathIsSet = false;
 		bool m_ShowInvalidRecentProjectPathModal = false;
 		bool m_ShowLiveAluraStyleEditor = false;
+		bool m_ShowCreateNewPhysicsLayerModal = false;
 
 		// JobProgress
 		float m_OperationPercent = 0.0f;

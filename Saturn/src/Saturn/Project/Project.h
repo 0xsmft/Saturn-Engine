@@ -36,6 +36,8 @@
 #include "Saturn/GameFramework/ActionBinding.h"
 #include "Saturn/Audio/SoundGroup.h"
 
+#include "Saturn/Physics/PhysicsLayer.h"
+
 #include "Saturn/Online/OnlineSystemAPIType.h"
 
 #include "Saturn/Core/UUID.h"
@@ -163,6 +165,20 @@ namespace Saturn {
 		void RemoveActionBinding( const ActionBindingData& rBinding );
 
 		//////////////////////////////////////////////////////////////////////////
+		// Physics Layers
+
+		[[nodiscard]] bool CanAddNewPhysicsLayer() { return m_PhysicsLayers.size() < kMaxCustomPhysicsLayers; }
+
+		std::vector<PhysicsLayer>& GetPhysicsLayers() { return m_PhysicsLayers; }
+		const std::vector<PhysicsLayer>& GetPhysicsLayers() const { return m_PhysicsLayers; }
+
+		void AddPhysicsLayer( const PhysicsLayer& rLayer ) { m_PhysicsLayers.push_back( rLayer ); }
+		void RemovePhysicsLayer( const PhysicsLayer& rLayer );
+
+		PhysicsLayer& GetDefaultPhysicsLayer() { return m_PhysicsLayers[ 0 ]; }
+		const PhysicsLayer& GetDefaultPhysicsLayer() const { return m_PhysicsLayers[ 0 ]; }
+
+		//////////////////////////////////////////////////////////////////////////
 		// Sound Group
 
 		std::vector<Ref<SoundGroup>>& GetSoundGroups() { return m_SoundGroups; }
@@ -274,6 +290,7 @@ namespace Saturn {
 	private:
 		ProjectConfig m_Config;
 		std::vector<ActionBindingData> m_ActionBindings;
+		std::vector<PhysicsLayer> m_PhysicsLayers;
 		std::vector<Ref<SoundGroup>> m_SoundGroups;
 		UUID m_DefaultMaterialAsset = 0;
 		UUID m_DefaultPhysicsMaterialAsset = 0;

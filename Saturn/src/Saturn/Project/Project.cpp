@@ -61,6 +61,10 @@ namespace Saturn {
 	{
 		m_RootPath = m_Config.Path.parent_path();
 
+		auto& rDefaultLayer = m_PhysicsLayers.emplace_back();
+		rDefaultLayer.Name = "DefaultLayer";
+		rDefaultLayer.PhysLayer = kDefaultObjectLayer;
+
 #if !defined(SAT_DIST)
 		m_ThumbnailImagePath = GetFullCachePath() / "PerUser";
 
@@ -265,6 +269,11 @@ namespace Saturn {
 	void Project::RemoveActionBinding( const ActionBindingData& rBinding )
 	{
 		m_ActionBindings.erase( std::remove( m_ActionBindings.begin(), m_ActionBindings.end(), rBinding ), m_ActionBindings.end() );
+	}
+
+	void Project::RemovePhysicsLayer( const PhysicsLayer& rLayer )
+	{
+		m_PhysicsLayers.erase( std::remove( m_PhysicsLayers.begin(), m_PhysicsLayers.end(), rLayer ), m_PhysicsLayers.end() );
 	}
 
 	void Project::AddSoundGroup( const Ref<SoundGroup>& rGrp )

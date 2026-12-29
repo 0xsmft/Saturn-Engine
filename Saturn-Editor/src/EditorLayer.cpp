@@ -598,6 +598,7 @@ namespace Saturn {
 			if( m_ShowUndoRedoDebug )       m_GlobalUndoRedoGroup->OnImGuiRender( &m_ShowUndoRedoDebug );
 			if( m_ShowSetPremakePathModal ) DrawSetPremakePathModal();
 			if( m_ShowInvalidRecentProjectPathModal ) DrawInvalidRecentProjectModal();
+			if( m_ShowCreateNewPhysicsLayerModal )    DrawCreateNewPhysLayerModal();
 			if( m_ShowLiveAluraStyleEditor ) DrawLiveAluraEditorWindow();
 		}
 
@@ -2225,7 +2226,112 @@ namespace Saturn {
 				shouldSaveProject = true;
 			}
 
+			//////////////////////////////////////////////////////////////////////////
+
+			ImGui::PushFont( boldFont );
+			ImGui::Text( "Physics Layers" );
+			ImGui::Separator();
+			ImGui::PopFont();
+
+			ImGui::PushID( "##addnewphyslyr" );
+
+			Auxiliary::DisabledFlag disabledIfFull( !ActiveProject->CanAddNewPhysicsLayer() );
+			if( ImGui::SmallButton( "+" ) )
+			{
+				m_ShowCreateNewPhysicsLayerModal = true;
+			}
+			
+			ImGui::SameLine();
+
+#if defined(SAT_DEBUG)
+			if( ImGui::SmallButton( "DEBUG: Fill all" ) )
+			{
+				const auto layerRemaining = kMaxPhysicsLayers - ActiveProject->GetPhysicsLayers().size() + 1;
+				for( size_t i = ActiveProject->GetPhysicsLayers().size(); i < layerRemaining; ++i )
+				{
+					PhysicsLayer layer{};
+					layer.PhysLayer = i;
+					layer.Name = "dbg";
+
+					ActiveProject->AddPhysicsLayer( layer );
+				}
+			}
+#endif
+
+			disabledIfFull.Pop();
+
+			ImGui::SameLine();
+
+			// We need to add one because the default layer is not part 
+			// of the array.
+			ImGui::Text( "%d / %d", ActiveProject->GetPhysicsLayers().size(), kMaxPhysicsLayers );
+
+			ImGui::SameLine();
+
+			Auxiliary::DisabledFlag disabledIfEmpty( ActiveProject->GetPhysicsLayers().empty() );
+			if( ImGui::SmallButton( "-" ) )
+			{
+			}
+			disabledIfEmpty.Pop();
+
+			ImGui::PopID();
+
+			// Plus one because we have an empty column for the names.
+			const size_t numberOfCols = ActiveProject->GetPhysicsLayers().size() + 1;
+			if( ImGui::BeginTable( "##physlayertbl", numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
+			{
+				ImGui::TableSetupColumn( "##names", ImGuiTableColumnFlags_NoHeaderLabel );
+
+				for( const auto& rLayer : ActiveProject->GetPhysicsLayers() )
+				{
+					ImGui::TableSetupColumn( rLayer.Name.c_str() );
+				}
+
+				ImGui::TableHeadersRow();
+
+				//////////////////////
+
+				for( auto& rLayer : ActiveProject->GetPhysicsLayers() )
+				{
+					ImGui::TableNextRow();
+					ImGui::TableNextColumn();
+					ImGui::PushID( &rLayer );
+					ImGui::Text( "%s", rLayer.Name.c_str() );
+
+					if( ImGui::BeginItemTooltip() )
+					{
+						ImGui::Text( "Physics Layer - %d", rLayer.PhysLayer );
+						ImGui::EndTooltip();
+					}
+
+					for( size_t i = 0; i < numberOfCols - 1; ++i )
+					{
+						ImGui::TableNextColumn();
+						if( i == rLayer.PhysLayer )
+						{
+							ImGui::Text( "-" );
+						}
+						else
+						{
+							bool val = ( bool ) rLayer.LayerMask[ i ];
+
+							ImGui::PushID( i );
+							if( ImGui::Checkbox( "##nolb", &val ) )
+							{
+								rLayer.LayerMask[ i ] = ( u8 ) val;
+							}
+							ImGui::PopID();
+						}
+					}
+					ImGui::PopID();
+				}
+
+				ImGui::EndTable();
+			}
+
 			disabledFlagIfRuntime.Pop();
+
+			//////////////////////////////////////////////////////////////////////////
 
 			ImGui::PushFont( boldFont );
 			ImGui::Text( "Audio Groups" );
@@ -3445,8 +3551,8 @@ namespace Saturn {
 			if( ImGui::MenuItem( "DEBUG: Show Alura Style live edit" ) )			m_ShowLiveAluraStyleEditor ^= 1;
 			if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
 
-            if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
-            
+			if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
+			
 			ImGui::EndMenu();
 		}
 
@@ -4179,6 +4285,7 @@ namespace Saturn {
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowSetPremakePathModal );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_PendingPremakeJobAfterPathIsSet );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowInvalidRecentProjectPathModal );
+			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowCreateNewPhysicsLayerModal );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( Input::Get().CanSetCursorMode() );
 
 			ImGui::Text( "m_LastAutoSaveTime %.2f seconds", m_LastAutoSaveTime );
@@ -4302,6 +4409,48 @@ namespace Saturn {
 			}
 
 			ImGui::End();
+		}
+	}
+
+	void EditorLayer::DrawCreateNewPhysLayerModal()
+	{
+		static std::string s_LayerName;
+
+		// Force the popup to be open.
+		ImGui::OpenPopup( "Create new Physics Layer" );
+
+		if( ImGui::BeginPopupModal( "Create new Physics Layer", nullptr, ImGuiWindowFlags_NoSavedSettings ) )
+		{
+			ImGui::Text( "Name:" );
+			Auxiliary::InputText( "##name", &s_LayerName );
+
+			ImGui::BeginHorizontal( "##hzoptions" );
+
+			if( ImGui::Button( "Create" ) )
+			{
+				PhysicsLayer newLayer{};
+				newLayer.PhysLayer = Project::GetActiveProject()->GetPhysicsLayers().size();
+				newLayer.Name = s_LayerName;
+
+				Project::GetActiveProject()->AddPhysicsLayer( newLayer );
+
+				s_LayerName.clear();
+				m_ShowCreateNewPhysicsLayerModal = false;
+				ImGui::CloseCurrentPopup();
+			}
+
+			ImGui::Spring();
+
+			if( ImGui::Button( "Cancel" ) )
+			{
+				s_LayerName.clear();
+				m_ShowCreateNewPhysicsLayerModal = false;
+				ImGui::CloseCurrentPopup();
+			}
+
+			ImGui::EndHorizontal();
+
+			ImGui::EndPopup();
 		}
 	}
 

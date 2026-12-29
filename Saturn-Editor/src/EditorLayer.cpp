@@ -1546,7 +1546,6 @@ namespace Saturn {
 
 	void EditorLayer::DrawProjectSettingsWindow()
 	{
-		static bool shouldSaveProject = false;
 		bool canSaveProject = true;
 
 		ImGuiIO& rIO = ImGui::GetIO();
@@ -1554,7 +1553,7 @@ namespace Saturn {
 		ImGui::SetNextWindowPos( ImVec2( rIO.DisplaySize.x * 0.5f - 150.0f, rIO.DisplaySize.y * 0.5f - 150.0f ), ImGuiCond_Once );
 		if( ImGui::Begin( "Project settings", &m_ShowUserSettings ) )
 		{
-			if( shouldSaveProject )
+			if( m_ShouldSaveProject )
 			{
 				Auxiliary::DrawBlueWarningBox( "Project setting will save when the window is closed." );
 			}
@@ -1585,7 +1584,7 @@ namespace Saturn {
 				if( Auxiliary::InputText( "##prjdevver", &temporaryVerStr ) )
 				{
 					ActiveProject->SetDeveloperVersion( temporaryVerStr );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 			}
 			ImGui::EndHorizontal();
@@ -1608,7 +1607,7 @@ namespace Saturn {
 				if( Auxiliary::InputText( "##prjpub", &tempPub ) )
 				{
 					ActiveProject->SetPublisher( tempPub );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 			}
@@ -1617,7 +1616,7 @@ namespace Saturn {
 			if( !Auxiliary::FilesystemPathAuxiliary::IsStringValidAllowEmpty( ActiveProject->GetPublisher() ) )
 			{
 				Auxiliary::DrawRedWarningBox( "Invalid publisher name!" );
-				shouldSaveProject = false;
+				m_ShouldSaveProject = false;
 				canSaveProject = false;
 			}
 
@@ -1650,7 +1649,7 @@ namespace Saturn {
 
 				if( Auxiliary::DrawAssetFinder( AssetType::Scene, &s_OpenAssetFinderPopup, rConfig.StartupSceneID ) )
 				{
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1695,7 +1694,7 @@ namespace Saturn {
 
 				if( Auxiliary::DrawAssetFinder( AssetType::Scene, &s_OpenAssetFinderPopup, rConfig.EditorStartupSceneID ) )
 				{
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1742,7 +1741,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::Material, &s_OpenAssetFinderPopup, defaultMaterialID ) )
 				{
 					ActiveProject->SetDefaultMaterialAsset( defaultMaterialID );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1787,7 +1786,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::PhysicsMaterial, &s_OpenAssetFinderPopup, defaultMaterialID ) )
 				{
 					ActiveProject->SetDefaultPhysicsMaterialAsset( defaultMaterialID );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1832,7 +1831,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::Font, &s_OpenAssetFinderPopup, defaultFontAsset ) )
 				{
 					ActiveProject->SetDefaultFontAsset( defaultFontAsset );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1877,7 +1876,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::PhysSurfaceRegistry, &s_OpenAssetFinderPopup, defaultPhysReg ) )
 				{
 					ActiveProject->SetDefaultPhysRegAsset( defaultPhysReg );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1922,7 +1921,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::LocalisationTable, &s_OpenAssetFinderPopup, defaultLocTable ) )
 				{
 					ActiveProject->SetDefaultLocTableAsset( defaultLocTable );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1962,7 +1961,7 @@ namespace Saturn {
 				if( Auxiliary::DrawBoolControl( "Enable Auto Saves", enableAutoSaves ) )
 				{
 					ActiveProject->EnableAutoSaves( enableAutoSaves );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				Auxiliary::DisabledFlag disabledIfNoAutoSaves( !ActiveProject->IsAutoSavesEnabled() );
@@ -2004,7 +2003,7 @@ namespace Saturn {
 						intervalSeconds = displayValue * 3600.0f;
 					}
 
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 					ActiveProject->SetAutoSaveInterval( intervalSeconds );
 
 					// Reset timer because this value is incremented even when auto saves are disabled.
@@ -2082,7 +2081,7 @@ namespace Saturn {
 						{
 							if( !selected )
 							{
-								shouldSaveProject = true;
+								m_ShouldSaveProject = true;
 								ActiveProject->SetSavedDataLocation( ( GameSavedDataLocation ) i );
 							}
 						}
@@ -2115,7 +2114,7 @@ namespace Saturn {
 					// Not great, because what if we modify the name but it's the same
 					// as it was before?
 					// then saving would be unnecessary but this works sooo.
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				ImGui::SameLine(); // HACK, There seems to bug with the ImGui Layout as the InputText works fine when it's not in a Horizontal layout. (Update) Seems to be with certain IDs/labels
@@ -2147,7 +2146,7 @@ namespace Saturn {
 							rBinding.Type = ActionBindingType::Key;
 							rBinding.ActionName = result;
 
-							shouldSaveProject = true;
+							m_ShouldSaveProject = true;
 						}
 
 						if( IsSelected )
@@ -2178,7 +2177,7 @@ namespace Saturn {
 							rBinding.Type = ActionBindingType::Mouse;
 							rBinding.ActionName = result;
 
-							shouldSaveProject = true;
+							m_ShouldSaveProject = true;
 						}
 
 						if( IsSelected )
@@ -2193,7 +2192,7 @@ namespace Saturn {
 				if( ImGui::SmallButton( "-" ) )
 				{
 					rIt = ActiveProject->GetActionBindings().erase( rIt );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 				else
 				{
@@ -2223,7 +2222,7 @@ namespace Saturn {
 				}
 
 				ActiveProject->AddActionBinding( ab );
-				shouldSaveProject = true;
+				m_ShouldSaveProject = true;
 			}
 
 			//////////////////////////////////////////////////////////////////////////
@@ -2353,7 +2352,7 @@ namespace Saturn {
 				if( ImGui::SmallButton( "-" ) )
 				{
 					rIt = ActiveProject->GetSoundGroups().erase( rIt );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 				else
 				{
@@ -2389,7 +2388,7 @@ namespace Saturn {
 				}
 
 				ActiveProject->AddSoundGroup( group );
-				shouldSaveProject = true;
+				m_ShouldSaveProject = true;
 			}
 
 			ImGui::PopID();
@@ -2454,7 +2453,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Null );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 
@@ -2468,7 +2467,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Steam );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 #endif
@@ -2483,7 +2482,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Epic );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 #endif
@@ -2516,7 +2515,7 @@ namespace Saturn {
 					{
 						ActiveProject->SetOnlineAppID( id );
 
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 
 					ImGui::EndHorizontal();
@@ -2597,12 +2596,12 @@ namespace Saturn {
 		ImGui::End();
 
 		// Only save project if the window has been closed.
-		if( canSaveProject && ( shouldSaveProject && !m_ShowUserSettings ) )
+		if( canSaveProject && ( m_ShouldSaveProject && !m_ShowUserSettings ) )
 		{
 			ProjectSerialiser ps;
 			ps.Serialise();
 
-			shouldSaveProject = false;
+			m_ShouldSaveProject = false;
 		}
 	}
 

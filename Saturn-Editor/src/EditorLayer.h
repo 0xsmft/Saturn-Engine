@@ -329,6 +329,7 @@ namespace Saturn {
 		bool m_ShowInvalidRecentProjectPathModal = false;
 		bool m_ShowLiveAluraStyleEditor = false;
 		bool m_ShowCreateNewPhysicsLayerModal = false;
+		bool m_ShouldSaveProject = false;
 
 		// JobProgress
 		float m_OperationPercent = 0.0f;

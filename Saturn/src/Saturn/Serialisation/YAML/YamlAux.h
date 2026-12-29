@@ -167,9 +167,9 @@ namespace YAML {
 				return false;
 
 			rhs[ 0 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 1 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 2 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 3 ] = node[ 0 ].as<glm::vec4>();
+			rhs[ 1 ] = node[ 1 ].as<glm::vec4>();
+			rhs[ 2 ] = node[ 2 ].as<glm::vec4>();
+			rhs[ 3 ] = node[ 3 ].as<glm::vec4>();
 
 			return true;
 		}

@@ -79,7 +79,7 @@ namespace SaturnBuildTool
 
 #if SAT_BUILDTOOL_NETFRAMEWORK
             // So fucking bad...
-            // but MIRCOSLOP can FUCKING write code!!!
+            // but MIRCOSLOP can't FUCKING write code!!!
             // why the fuck is Arguments a single string!!
             string result = string.Join( " ", Args.ConvertAll( a => "\"" + a + "\"" ) );
             processStart.Arguments = result;

@@ -4451,7 +4451,7 @@ namespace Saturn {
 				ImGui::PushID( &rLayer ); // Layer addr ID
 				ImGui::Text( "%s", rLayer.Name.c_str() );
 
-				Auxiliary::DisabledFlag disabledIfDefault( rLayer.PhysLayer == 0 );
+				Auxiliary::DisabledFlag disabledIfDefault( rLayer.PhysLayer == 0 || rLayer.PhysLayer == 1 );
 				ImGui::SameLine();
 				if( ImGui::SmallButton( "-" ) )
 				{

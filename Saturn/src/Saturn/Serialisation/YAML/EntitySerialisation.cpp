@@ -476,6 +476,7 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 			rEmitter << YAML::Key << "Offset" << YAML::Value << bcc.Offset;
 			rEmitter << YAML::Key << "IsTrigger" << YAML::Value << bcc.IsTrigger;
 			rEmitter << YAML::Key << "AutoAdjustExtent" << YAML::Value << bcc.AutoAdjustExtent;
+			rEmitter << YAML::Key << "PhysicsLayerBit" << YAML::Value << bcc.PhysicsLayerBit;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -491,6 +492,7 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 			rEmitter << YAML::Key << "Radius" << YAML::Value << scc.Radius;
 			rEmitter << YAML::Key << "Offset" << YAML::Value << scc.Offset;
 			rEmitter << YAML::Key << "IsTrigger" << YAML::Value << scc.IsTrigger;
+			rEmitter << YAML::Key << "PhysicsLayerBit" << YAML::Value << scc.PhysicsLayerBit;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -507,6 +509,7 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 			rEmitter << YAML::Key << "Radius" << YAML::Value << ccc.Radius;
 			rEmitter << YAML::Key << "Offset" << YAML::Value << ccc.Offset;
 			rEmitter << YAML::Key << "IsTrigger" << YAML::Value << ccc.IsTrigger;
+			rEmitter << YAML::Key << "PhysicsLayerBit" << YAML::Value << ccc.PhysicsLayerBit;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -539,8 +542,8 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 			rEmitter << YAML::Key << "NoGravity" << YAML::Value << cmc.NoGravity;
 			rEmitter << YAML::Key << "ControlMovementInAir" << YAML::Value << cmc.ControlMovementInAir;
 			rEmitter << YAML::Key << "ControlRotationInAir" << YAML::Value << cmc.ControlRotationInAir;
-
 			rEmitter << YAML::Key << "PhysMat" << YAML::Value << cmc.PhysicsMaterialAssetID;
+			rEmitter << YAML::Key << "PhysicsLayerBit" << YAML::Value << cmc.PhysicsLayerBit;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -1094,6 +1097,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			b.Offset = bcc[ "Offset" ].as< glm::vec3 >();
 			b.IsTrigger = bcc[ "IsTrigger" ].as< bool >();
 			b.AutoAdjustExtent = bcc[ "AutoAdjustExtent" ].as< bool >( false );
+			b.PhysicsLayerBit = bcc[ "PhysicsLayerBit" ].as< u16 >( 0 );
 		}
 
 		const auto scc = rEntityNode[ "SphereColliderComponent" ];
@@ -1104,6 +1108,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			s.Radius = scc[ "Radius" ].as< float >();
 			s.Offset = scc[ "Offset" ].as< glm::vec3 >();
 			s.IsTrigger = scc[ "IsTrigger" ].as< bool >();
+			s.PhysicsLayerBit = scc[ "PhysicsLayerBit" ].as< u16 >( 0 );
 		}
 
 		const auto ccc = rEntityNode[ "CapsuleColliderComponent" ];
@@ -1115,6 +1120,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			c.Radius = ccc[ "Radius" ].as< float >();
 			c.Offset = ccc[ "Offset" ].as< glm::vec3 >();
 			c.IsTrigger = ccc[ "IsTrigger" ].as< bool >();
+			c.PhysicsLayerBit = ccc[ "PhysicsLayerBit" ].as< u16 >( 0 );
 		}
 
 		const auto rbc = rEntityNode[ "RigidbodyComponent" ];
@@ -1147,6 +1153,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			cm.ControlMovementInAir = cmc[ "ControlMovementInAir" ].as< bool >( false );
 			cm.ControlRotationInAir = cmc[ "ControlRotationInAir" ].as< bool >( false );
 			cm.PhysicsMaterialAssetID = cmc[ "PhysMat" ].as< uint64_t >( 0llu );
+			cm.PhysicsLayerBit		  = cmc[ "PhysLayerBit" ].as< u16 >( 0 );
 		}
 
 		const auto cc = rEntityNode[ "CameraComponent" ];

@@ -29,6 +29,8 @@
 #include "sppch.h"
 #include "ImGuiAuxiliary.h"
 
+#include "Saturn/Project/Project.h"
+
 #include <backends/imgui_impl_vulkan.h>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -1106,6 +1108,56 @@ namespace Saturn::Auxiliary {
 			IM_COL32( 0, 0, 255, 255 ), 2.0f, ImDrawFlags_RoundCornersAll );
 
 		ImGui::TextUnformatted( rString.c_str() );
+	}
+
+	bool DrawPhysicsLayerPicker( const std::string& rLabel, u16& rChosenLayerBitIndex )
+	{
+		bool modified = false;
+
+		ImGui::PushID( rLabel.c_str() );
+
+		ImGui::Columns( 2 );
+		ImGui::SetColumnWidth( 0, 125.0f );
+
+		ImGui::Text( "%s", rLabel.c_str() );
+
+		ImGui::NextColumn();
+
+		ImGui::PushMultiItemsWidths( 1, ImGui::CalcItemWidth() );
+		ImGui::PushStyleVar( ImGuiStyleVar_ItemSpacing, ImVec2{ 0, 0 } );
+
+		const auto ActiveProject = Project::GetActiveProject();
+
+		SAT_CORE_ASSERT( rChosenLayerBitIndex <= kMaxPhysicsLayers );
+
+		const auto& rSelectedPhysLayer = ActiveProject->GetPhysicsLayers()[ rChosenLayerBitIndex ];
+
+		if( ImGui::BeginCombo( "##phslayerCombo", rSelectedPhysLayer.Name.c_str() ) )
+		{
+			for( const auto& rLayer : ActiveProject->GetPhysicsLayers() )
+			{
+				const bool selected = ( rLayer.PhysLayer == rChosenLayerBitIndex );
+
+				if( ImGui::Selectable( rLayer.Name.c_str(), selected ) )
+				{
+					rChosenLayerBitIndex = rLayer.PhysLayer;
+
+					if( !selected )
+						modified = true;
+				}
+			}
+
+			ImGui::EndCombo();
+		}
+
+		ImGui::PopItemWidth();
+		ImGui::PopStyleVar();
+
+		ImGui::Columns( 1 );
+
+		ImGui::PopID();
+
+		return modified;
 	}
 
 }

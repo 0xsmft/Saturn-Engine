@@ -327,6 +327,18 @@ namespace Saturn {
 		bool IsTrigger = false;
 		bool AutoAdjustExtent = false;
 
+		// We only store the internal
+		// number and not the whole physics layer.
+		//
+		// What this means that is if we have a new layer
+		// called Transparent and it's layer bit is 2
+		// the value of PhysicsLayer will equal 2.
+		//
+		// TLDR: PhysicsLayerBit is the bit index
+		//		 of the layer mask, (0-31).
+		//
+		u16 PhysicsLayerBit = 0;
+
 		BoxColliderComponent() = default;
 		BoxColliderComponent( const glm::vec3& extents ) : HalfExtents( extents ) { }
 	};
@@ -335,6 +347,18 @@ namespace Saturn {
 	{
 		glm::vec3 Offset = { 0.0f, 0.0f, 0.0f };
 		float Radius = 1.0f;
+
+		// We only store the internal
+		// number and not the whole physics layer.
+		//
+		// What this means that is if we have a new layer
+		// called Transparent and it's layer bit is 2
+		// the value of PhysicsLayer will equal 2.
+		//
+		// TLDR: PhysicsLayerBit is the bit index
+		//		 of the layer mask, (0-31).
+		//
+		u16 PhysicsLayerBit = 0;
 
 		bool IsTrigger = false;
 
@@ -349,6 +373,18 @@ namespace Saturn {
 		float Radius = 1.0f;
 		float HalfHeight = 1.0f;
 
+		// We only store the internal
+		// number and not the whole physics layer.
+		//
+		// What this means that is if we have a new layer
+		// called Transparent and it's layer bit is 2
+		// the value of PhysicsLayer will equal 2.
+		//
+		// TLDR: PhysicsLayerBit is the bit index
+		//		 of the layer mask, (0-31).
+		//
+		u16 PhysicsLayerBit = 0;
+
 		bool IsTrigger = false;
 
 		CapsuleColliderComponent() = default;
@@ -361,6 +397,19 @@ namespace Saturn {
 		PhysicsCharacterController* CharacterMovement = nullptr;
 
 		float StepOffset = 0.3f;
+
+		// We only store the internal
+		// number and not the whole physics layer.
+		//
+		// What this means that is if we have a new layer
+		// called Transparent and it's layer bit is 2
+		// the value of PhysicsLayer will equal 2.
+		//
+		// TLDR: PhysicsLayerBit is the bit index
+		//		 of the layer mask, (0-31).
+		//
+		u16 PhysicsLayerBit = 0;
+
 		bool NoGravity = false;
 		bool ControlMovementInAir = false;
 		bool ControlRotationInAir = false;

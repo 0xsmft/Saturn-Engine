@@ -249,6 +249,8 @@ namespace Saturn::Auxiliary {
 	//
 	extern void DrawBlueWarningBox( const std::string& rString );
 
+	extern bool DrawPhysicsLayerPicker( const std::string& rLabel, u16& rChosenLayerBitIndex );
+
 	template<typename Function>
 	inline bool DrawAssetFinder( AssetType allowedTypes, AssetID lastID, bool* rOpen, Function&& rrFunction )
 	{

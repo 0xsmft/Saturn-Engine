@@ -66,6 +66,11 @@ namespace Saturn {
 		rDefaultLayer.PhysLayer = kDefaultObjectLayer;
 		rDefaultLayer.LayerMask.flip();
 
+		auto& rDefaultMovingLayer = m_PhysicsLayers.emplace_back();
+		rDefaultMovingLayer.Name = "DefaultLayerMoving";
+		rDefaultMovingLayer.PhysLayer = kDefaultObjectLayerMoving;
+		rDefaultMovingLayer.LayerMask.flip();
+
 #if !defined(SAT_DIST)
 		m_ThumbnailImagePath = GetFullCachePath() / "PerUser";
 

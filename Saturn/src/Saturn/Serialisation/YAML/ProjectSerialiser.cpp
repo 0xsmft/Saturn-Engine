@@ -292,16 +292,21 @@ namespace Saturn {
 			const auto layerCount = physicsLayers[ "PhysLayersCount" ].as<uint64_t>( 0 );
 			const auto layers = physicsLayers[ "Layers" ];
 
-			if( layers.IsDefined() && layerCount > 0 )
+			// Just in case the project now has more
+			// default layers that it did when it was saved,
+			// we still want to keep the data that was stored.
+			const size_t resizeCount = std::max( layerCount, newProject->GetPhysicsLayers().size() );
+
+			if( layers.IsDefined() && resizeCount > 0 )
 			{
-				newProject->GetPhysicsLayers().resize( layerCount );
+				newProject->GetPhysicsLayers().resize( resizeCount );
 
 				size_t i = 0llu;
 				for( const auto& rLayer : layers )
 				{
 					PhysicsLayer& rPhysLayer = newProject->GetPhysicsLayers()[ i ];
 
-					rPhysLayer.Name      = rLayer[ "PhysLayer" ].as<std::string>();
+					rPhysLayer.Name = rLayer[ "PhysLayer" ].as<std::string>();
 					rPhysLayer.PhysLayer = rLayer[ "Layer" ].as<JPH::ObjectLayer>( kDefaultObjectLayer );
 					rPhysLayer.LayerMask = rLayer[ "Mask" ].as<std::bitset<32>>();
 

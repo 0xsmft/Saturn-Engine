@@ -343,7 +343,7 @@ namespace Saturn {
 		const auto ActiveProject = Project::GetActiveProject();
 		const auto& rPhysicsLayers = ActiveProject->GetPhysicsLayers();
 
-		m_pPhysicsLayerCollisionTable = new JPH::ObjectLayerPairFilterTable( rPhysicsLayers.size() );
+		m_pPhysicsLayerCollisionTable = new JPH::ObjectLayerPairFilterTable( static_cast< JPH::uint >( rPhysicsLayers.size() ) );
 
 		for( const auto& rLayer : rPhysicsLayers )
 		{
@@ -352,11 +352,11 @@ namespace Saturn {
 				const u8 bit = rLayer.LayerMask[ i ];
 				if( bit )
 				{
-					m_pPhysicsLayerCollisionTable->EnableCollision( rLayer.PhysLayer, i );
+					m_pPhysicsLayerCollisionTable->EnableCollision( rLayer.PhysLayer, static_cast< JPH::ObjectLayer >( i ) );
 				}
 				else
 				{
-					m_pPhysicsLayerCollisionTable->DisableCollision( rLayer.PhysLayer, i );
+					m_pPhysicsLayerCollisionTable->DisableCollision( rLayer.PhysLayer, static_cast< JPH::ObjectLayer >( i ) );
 				}
 			}
 		}

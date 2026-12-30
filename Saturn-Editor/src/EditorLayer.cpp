@@ -4342,7 +4342,7 @@ namespace Saturn {
 			if( ImGui::Button( "Create" ) )
 			{
 				PhysicsLayer newLayer{};
-				newLayer.PhysLayer = Project::GetActiveProject()->GetPhysicsLayers().size();
+				newLayer.PhysLayer = static_cast<JPH::ObjectLayer>( Project::GetActiveProject()->GetPhysicsLayers().size() );
 				newLayer.Name = s_LayerName;
 				// Collide with itself.
 				newLayer.LayerMask[ newLayer.PhysLayer ] = true;
@@ -4404,7 +4404,7 @@ namespace Saturn {
 			for( size_t i = layerCount; i < kMaxPhysicsLayers; ++i )
 			{
 				PhysicsLayer layer{};
-				layer.PhysLayer = i;
+				layer.PhysLayer = static_cast< JPH::ObjectLayer >( i );
 				layer.Name = "dbg";
 				// Collide with itself.
 				layer.LayerMask[ i ] = true;
@@ -4431,7 +4431,7 @@ namespace Saturn {
 
 		// Plus one because we have an empty column for the names.
 		const size_t numberOfCols = ActiveProject->GetPhysicsLayers().size() + 1;
-		if( ImGui::BeginTable( "##physlayertbl", numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
+		if( ImGui::BeginTable( "##physlayertbl", ( int ) numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
 		{
 			ImGui::TableSetupColumn( "##names", ImGuiTableColumnFlags_NoHeaderLabel );
 
@@ -4476,7 +4476,7 @@ namespace Saturn {
 					ImGui::TableNextColumn();
 					bool val = ( bool ) rLayer.LayerMask[ i ];
 
-					ImGui::PushID( i ); // index ID
+					ImGui::PushID( ( int ) i ); // index ID
 					if( ImGui::Checkbox( "##nolb", &val ) )
 					{
 						rLayer.LayerMask[ i ] = ( u8 ) val;

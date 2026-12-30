@@ -599,6 +599,7 @@ namespace Saturn {
 			if( m_ShowSetPremakePathModal ) DrawSetPremakePathModal();
 			if( m_ShowInvalidRecentProjectPathModal ) DrawInvalidRecentProjectModal();
 			if( m_ShowCreateNewPhysicsLayerModal )    DrawCreateNewPhysLayerModal();
+			if( m_PopoutPhysLayerTable )	 DrawPoppedOutPhysLayerWindows();
 			if( m_ShowLiveAluraStyleEditor ) DrawLiveAluraEditorWindow();
 		}
 
@@ -2225,6 +2226,8 @@ namespace Saturn {
 				m_ShouldSaveProject = true;
 			}
 
+			disabledFlagIfRuntime.Pop();
+
 			//////////////////////////////////////////////////////////////////////////
 
 			ImGui::PushFont( boldFont );
@@ -2232,99 +2235,14 @@ namespace Saturn {
 			ImGui::Separator();
 			ImGui::PopFont();
 
-			ImGui::PushID( "##addnewphyslyr" );
-
-			Auxiliary::DisabledFlag disabledIfFull( !ActiveProject->CanAddNewPhysicsLayer() );
-			if( ImGui::SmallButton( "+" ) )
+			if( !m_PopoutPhysLayerTable )
 			{
-				m_ShowCreateNewPhysicsLayerModal = true;
+				DrawPhysLayerTableAndControls();
 			}
-			
-			ImGui::SameLine();
-
-#if defined(SAT_DEBUG)
-			if( ImGui::SmallButton( "DEBUG: Fill all" ) )
+			else
 			{
-				const auto layerCount = ActiveProject->GetPhysicsLayers().size();
-				for( size_t i = layerCount; i < kMaxPhysicsLayers; ++i )
-				{
-					PhysicsLayer layer{};
-					layer.PhysLayer = i;
-					layer.Name = "dbg";
-					// Collide with itself.
-					layer.LayerMask[ i ] = true;
-
-					ActiveProject->AddPhysicsLayer( layer );
-					m_ShouldSaveProject |= true;
-				}
+				ImGui::Text( "This area has been popped out into a separate window." );
 			}
-#endif
-
-			disabledIfFull.Pop();
-
-			ImGui::SameLine();
-
-			// We need to add one because the default layer is not part 
-			// of the array.
-			ImGui::Text( "%d / %d", ActiveProject->GetPhysicsLayers().size(), kMaxPhysicsLayers );
-
-			ImGui::SameLine();
-
-			Auxiliary::DisabledFlag disabledIfEmpty( ActiveProject->GetPhysicsLayers().empty() );
-			if( ImGui::SmallButton( "-" ) )
-			{
-			}
-			disabledIfEmpty.Pop();
-
-			ImGui::PopID();
-
-			// Plus one because we have an empty column for the names.
-			const size_t numberOfCols = ActiveProject->GetPhysicsLayers().size() + 1;
-			if( ImGui::BeginTable( "##physlayertbl", numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
-			{
-				ImGui::TableSetupColumn( "##names", ImGuiTableColumnFlags_NoHeaderLabel );
-
-				for( const auto& rLayer : ActiveProject->GetPhysicsLayers() )
-				{
-					ImGui::TableSetupColumn( rLayer.Name.c_str() );
-				}
-
-				ImGui::TableHeadersRow();
-
-				//////////////////////
-
-				for( auto& rLayer : ActiveProject->GetPhysicsLayers() )
-				{
-					ImGui::TableNextRow();
-					ImGui::TableNextColumn();
-					ImGui::PushID( &rLayer );
-					ImGui::Text( "%s", rLayer.Name.c_str() );
-
-					if( ImGui::BeginItemTooltip() )
-					{
-						ImGui::Text( "Physics Layer - %d", rLayer.PhysLayer );
-						ImGui::EndTooltip();
-					}
-
-					for( size_t i = 0; i < numberOfCols - 1; ++i )
-					{
-						ImGui::TableNextColumn();
-						bool val = ( bool ) rLayer.LayerMask[ i ];
-
-						ImGui::PushID( i );
-						if( ImGui::Checkbox( "##nolb", &val ) )
-						{
-							rLayer.LayerMask[ i ] = ( u8 ) val;
-						}
-						ImGui::PopID();
-					}
-					ImGui::PopID();
-				}
-
-				ImGui::EndTable();
-			}
-
-			disabledFlagIfRuntime.Pop();
 
 			//////////////////////////////////////////////////////////////////////////
 
@@ -4450,6 +4368,125 @@ namespace Saturn {
 			ImGui::EndHorizontal();
 
 			ImGui::EndPopup();
+		}
+	}
+
+	void EditorLayer::DrawPoppedOutPhysLayerWindows()
+	{
+		if( ImGui::Begin( "Physics Layers", &m_PopoutPhysLayerTable ) )
+		{
+			DrawPhysLayerTableAndControls();
+		}
+
+		ImGui::End();
+	}
+
+	void EditorLayer::DrawPhysLayerTableAndControls()
+	{
+		Ref<Project> ActiveProject = Project::GetActiveProject();
+		Auxiliary::ScopedDisabledFlag disabledFlagIfRuntime( m_RequestRuntime );
+
+		ImGui::PushID( "##addnewphyslyr" );
+
+		Auxiliary::DisabledFlag disabledIfFull( !ActiveProject->CanAddNewPhysicsLayer() );
+		if( ImGui::SmallButton( "+" ) )
+		{
+			m_ShowCreateNewPhysicsLayerModal = true;
+		}
+		ImGui::PopID();
+
+		ImGui::SameLine();
+
+#if defined(SAT_DEBUG)
+		if( ImGui::SmallButton( "DEBUG: Fill all" ) )
+		{
+			const auto layerCount = ActiveProject->GetPhysicsLayers().size();
+			for( size_t i = layerCount; i < kMaxPhysicsLayers; ++i )
+			{
+				PhysicsLayer layer{};
+				layer.PhysLayer = i;
+				layer.Name = "dbg";
+				// Collide with itself.
+				layer.LayerMask[ i ] = true;
+
+				ActiveProject->AddPhysicsLayer( layer );
+				m_ShouldSaveProject |= true;
+			}
+		}
+#endif
+		disabledIfFull.Pop();
+
+		ImGui::SameLine();
+
+		// We need to add one because the default layer is not part 
+		// of the array.
+		ImGui::Text( "%d / %d", ActiveProject->GetPhysicsLayers().size(), kMaxPhysicsLayers );
+
+		ImGui::SameLine();
+
+		if( ImGui::SmallButton( m_PopoutPhysLayerTable ? "Pop in" : "Pop out" ) )
+		{
+			m_PopoutPhysLayerTable ^= 1;
+		}
+
+		// Plus one because we have an empty column for the names.
+		const size_t numberOfCols = ActiveProject->GetPhysicsLayers().size() + 1;
+		if( ImGui::BeginTable( "##physlayertbl", numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
+		{
+			ImGui::TableSetupColumn( "##names", ImGuiTableColumnFlags_NoHeaderLabel );
+
+			for( const auto& rLayer : ActiveProject->GetPhysicsLayers() )
+			{
+				ImGui::TableSetupColumn( rLayer.Name.c_str() );
+			}
+
+			ImGui::TableHeadersRow();
+
+			//////////////////////
+
+			for( auto& rLayer : ActiveProject->GetPhysicsLayers() )
+			{
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				ImGui::PushID( &rLayer ); // Layer addr ID
+				ImGui::Text( "%s", rLayer.Name.c_str() );
+
+				Auxiliary::DisabledFlag disabledIfDefault( rLayer.PhysLayer == 0 );
+				ImGui::SameLine();
+				if( ImGui::SmallButton( "-" ) )
+				{
+					ActiveProject->RemovePhysicsLayer( rLayer );
+
+					disabledIfDefault.Pop();
+					ImGui::PopID(); // Layer addr ID
+					break;
+				}
+				disabledIfDefault.Pop();
+
+				if( ImGui::BeginItemTooltip() )
+				{
+					ImGui::Text( "Physics Layer - %d", rLayer.PhysLayer );
+					ImGui::EndTooltip();
+				}
+
+				// FIXME: I do feel like theres a better way to do this
+				//		  not the most performant way to do this.
+				for( size_t i = 0; i < numberOfCols - 1; ++i )
+				{
+					ImGui::TableNextColumn();
+					bool val = ( bool ) rLayer.LayerMask[ i ];
+
+					ImGui::PushID( i ); // index ID
+					if( ImGui::Checkbox( "##nolb", &val ) )
+					{
+						rLayer.LayerMask[ i ] = ( u8 ) val;
+					}
+					ImGui::PopID(); // index ID
+				}
+				ImGui::PopID(); // Layer addr ID
+			}
+
+			ImGui::EndTable();
 		}
 	}
 

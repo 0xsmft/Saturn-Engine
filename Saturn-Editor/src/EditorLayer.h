@@ -119,6 +119,8 @@ namespace Saturn {
 		void DrawInvalidRecentProjectModal();
 		void DrawLiveAluraEditorWindow();
 		void DrawCreateNewPhysLayerModal();
+		void DrawPoppedOutPhysLayerWindows();
+		void DrawPhysLayerTableAndControls();
 
 		// Viewport
 		void DrawViewport();
@@ -330,6 +332,7 @@ namespace Saturn {
 		bool m_ShowLiveAluraStyleEditor = false;
 		bool m_ShowCreateNewPhysicsLayerModal = false;
 		bool m_ShouldSaveProject = false;
+		bool m_PopoutPhysLayerTable = false;
 
 		// JobProgress
 		float m_OperationPercent = 0.0f;

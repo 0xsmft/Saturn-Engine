@@ -4,7 +4,7 @@ using System.Linq;
 
 using System.Reflection;
 
-#if SAT_BUILDTOOOL_NETFRAMEWORK
+#if SAT_BUILDTOOL_NETFRAMEWORK
 using System.CodeDom.Compiler;
 #else
 using System.IO;
@@ -18,7 +18,7 @@ namespace SaturnBuildTool
     {
         public static Assembly CompileCSharpFiles( string[] paths )
         {
-#if SAT_BUILDTOOOL_NETFRAMEWORK
+#if SAT_BUILDTOOL_NETFRAMEWORK
             // Set up CS build system.
             Dictionary<string, string> providerOptions = new Dictionary<string, string>
             {

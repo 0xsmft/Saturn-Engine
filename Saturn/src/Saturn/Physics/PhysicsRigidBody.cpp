@@ -93,7 +93,7 @@ namespace Saturn {
 			Auxiliary::GLMToJolt( rWorldSpaceTs.Position ),
 			Auxiliary::GLMQToJoltQ( glm::normalize( rWorldSpaceTs.GetRotation() ) ),
 			( JPH::EMotionType ) m_Type,
-			m_Type == PhysicsRigidBodyType::Static ? PhysLayerNotMoving : PhysLayerMoving
+			m_Shape->GetPhysicsLayer()
 		);
 		settings.mIsSensor = m_Shape->IsTrigger();
 

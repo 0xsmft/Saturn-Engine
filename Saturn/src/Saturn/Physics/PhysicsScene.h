@@ -64,6 +64,7 @@ namespace Saturn {
 		void BuildNavMesh( RecastInputGeometryExpData& rData, AABB& rReflectiveBounds );
 
 	private:
+		void InitFoundationForRT();
 		void InitialiseNewBody( SharedPtr<Entity>& rEntity, RigidbodyComponent& rRigidbodyComponent );
 		void AddNewController( SharedPtr<Entity>& rEntity );
 

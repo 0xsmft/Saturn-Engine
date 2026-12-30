@@ -35,6 +35,7 @@
 
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Collision/Shape/Shape.h>
+#include <Jolt/Physics/Collision/ObjectLayer.h>
 
 namespace Saturn {
 
@@ -58,6 +59,7 @@ namespace Saturn {
 	public:
 		JPH::ShapeRefC GetShape() const { return m_Shape; }
 		PhysicsShapeType GetType() const { return m_Type; }
+		JPH::ObjectLayer GetPhysicsLayer() const { return m_PhysicsLayer; }
 
 	protected:
 		Ref<PhysicsMaterialAsset> GetMaterial( Ref<StaticMesh> mesh, UUID physMaterialAssetID );
@@ -65,6 +67,7 @@ namespace Saturn {
 	protected:
 		SharedPtr<Entity> m_Entity;
 		JPH::Ref<JPH::Shape> m_Shape = nullptr;
+		JPH::ObjectLayer m_PhysicsLayer = 1 /*kDefaultObjectLayerMoving*/;
 		PhysicsShapeType m_Type = PhysicsShapeType::Unknown;
 	};
 

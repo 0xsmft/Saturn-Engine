@@ -174,7 +174,7 @@ namespace Saturn {
 		JPH::Ref<JPH::CharacterVirtualSettings> settings = new JPH::CharacterVirtualSettings();
 		settings->mShape = m_Shape->GetShape();
 		settings->mInnerBodyShape = m_Shape->GetShape();
-		settings->mInnerBodyLayer = PhysLayerMoving;
+		settings->mInnerBodyLayer = m_Shape->GetPhysicsLayer();
 
 		m_Controller = new JPH::CharacterVirtual( 
 			settings, 

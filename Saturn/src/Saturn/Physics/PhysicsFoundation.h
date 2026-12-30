@@ -35,6 +35,8 @@
 #include <Jolt/Physics/PhysicsSystem.h>
 #include <Jolt/Physics/Body/BodyActivationListener.h>
 #include <Jolt/Physics/Character/CharacterVirtual.h>
+#include <Jolt/Physics/Collision/ObjectLayerPairFilterTable.h>
+#include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterTable.h>
 
 namespace Saturn {
 
@@ -129,13 +131,37 @@ namespace Saturn {
 	class JoltObjectVsBroadPhaseLayerFilter : public JPH::ObjectVsBroadPhaseLayerFilter
 	{
 	public:
+		virtual ~JoltObjectVsBroadPhaseLayerFilter() { Cleanup(); }
+
+		void BuildTable();
+		void Cleanup();
+	
+	public:
 		virtual bool ShouldCollide( JPH::ObjectLayer layer1, JPH::BroadPhaseLayer layer2 ) const override;
+
+	public:
+		JPH::ObjectVsBroadPhaseLayerFilterTable* GetInternalTable() const { return m_pInternalTable; }
+
+	private:
+		JPH::ObjectVsBroadPhaseLayerFilterTable* m_pInternalTable = nullptr;
 	};
 
 	class JoltObjectLayerPairFilter : public JPH::ObjectLayerPairFilter
 	{
 	public:
+		virtual ~JoltObjectLayerPairFilter() { Cleanup(); }
+
+		void BuildTable();
+		void Cleanup();
+
+	public:
 		virtual bool ShouldCollide( JPH::ObjectLayer inLayer1, JPH::ObjectLayer inLayer2 ) const override;
+
+	public:
+		JPH::ObjectLayerPairFilterTable* GetPhysicsLayerCollisionTable() const { return m_pPhysicsLayerCollisionTable; }
+
+	private:
+		JPH::ObjectLayerPairFilterTable* m_pPhysicsLayerCollisionTable = nullptr;
 	};
 
 	enum PhysicsBroadPhaseLayer
@@ -146,17 +172,14 @@ namespace Saturn {
 		PhysBPL_COUNT,
 	};
 
-	static constexpr JPH::BroadPhaseLayer PhysBPLayerNotMoving( 0 );
-	static constexpr JPH::BroadPhaseLayer PhysBPLayerMoving( 1 );
-
-	static constexpr JPH::ObjectLayer PhysLayerNotMoving( 0 );
-	static constexpr JPH::ObjectLayer PhysLayerMoving( 1 );
-
+	static constexpr JPH::BroadPhaseLayer kPhysBPLayerNotMoving( 0 );
+	static constexpr JPH::BroadPhaseLayer kPhysBPLayerMoving( 1 );
+	
 	class JoltBPLayerInterface : public JPH::BroadPhaseLayerInterface
 	{
 	public:
 		JoltBPLayerInterface();
-		~JoltBPLayerInterface();
+		virtual ~JoltBPLayerInterface();
 
 		uint32_t GetNumBroadPhaseLayers() const override;
 		JPH::BroadPhaseLayer GetBroadPhaseLayer( JPH::ObjectLayer inLayer ) const override;
@@ -181,16 +204,25 @@ namespace Saturn {
 		~PhysicsFoundation();
 
 		void Init();
+		void PrepForRT();
+		void OnPhysicsSceneDestroy();
 		void Terminate();
-
+		
 		JPH::JobSystem*		GetJobSystem()     const { return m_pJobSystem; }
 		JPH::PhysicsSystem* GetPhysicsSystem() const { return m_pPhysicsSystem; }
 		JPH::BodyInterface* GetBodyInterface() const { return m_pBodyInterface; }
 		JPH::TempAllocator* GetTempAllocator() const { return m_pTempAllocator; }
+
 		const JPH::NarrowPhaseQuery& GetNarrowPhaseQuery() const;
 
 		PhysicsCooking& GetCooking() { return m_Cooking; }
 		const PhysicsCooking& GetCooking() const { return m_Cooking; }
+
+		JoltBPLayerInterface& GetBroadPhaseLayerInterface() { return m_BPLayerInterface; }
+		const JoltBPLayerInterface& GetBroadPhaseLayerInterface() const { return m_BPLayerInterface; }
+
+		JoltObjectLayerPairFilter& GetObjectLayerFilter() { return m_ObjectLayerPairFilter; }
+		const JoltObjectLayerPairFilter& GetObjectLayerFilter() const { return m_ObjectLayerPairFilter; }
 
 		std::shared_ptr<PhysicsContact> GetContactHandler() { return m_ContactHandler; }
 		std::shared_ptr<PhysicsCharacterContact> GetCharacterContactHandler() { return m_CharacterContactHandler; }
@@ -206,7 +238,7 @@ namespace Saturn {
 		std::shared_ptr<PhysicsCharacterContact> m_CharacterContactHandler;
 		JoltBodyActivationListener m_BodyActivationListener;
 		JoltObjectVsBroadPhaseLayerFilter m_ObjectVsBPLayerFilter{};
-		JoltObjectLayerPairFilter m_ObjectVsObjectLayerFilter{};
+		JoltObjectLayerPairFilter m_ObjectLayerPairFilter{};
 		JoltBPLayerInterface m_BPLayerInterface{};
 
 	private:

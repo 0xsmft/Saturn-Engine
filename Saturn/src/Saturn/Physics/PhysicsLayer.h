@@ -36,6 +36,7 @@
 namespace Saturn {
 
 	static constexpr JPH::ObjectLayer kDefaultObjectLayer = JPH::ObjectLayer( 0 );
+	static constexpr JPH::ObjectLayer kDefaultObjectLayerMoving = JPH::ObjectLayer( 1 );
 	
 	static constexpr u32 kMaxPhysicsLayers = 32u;
 	static constexpr u32 kMaxCustomPhysicsLayers = kMaxPhysicsLayers;

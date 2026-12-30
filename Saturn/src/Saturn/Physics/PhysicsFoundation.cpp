@@ -33,6 +33,7 @@
 #include "PhysicsMaterialAsset.h"
 
 #include "Saturn/Scene/Scene.h"
+#include "Saturn/Project/Project.h"
 
 #include <Jolt/RegisterTypes.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
@@ -305,44 +306,79 @@ namespace Saturn {
 
 	//////////////////////////////////////////////////////////////////////////
 
+	void JoltObjectVsBroadPhaseLayerFilter::BuildTable()
+	{
+		SAT_CORE_ASSERT( !m_pInternalTable, "JoltObjectVsBroadPhaseLayerFilter: m_pInternalTable already valid!" );
+
+		const auto& rBPInterface = PhysicsFoundation::Get()->GetBroadPhaseLayerInterface();
+		const auto& rLayerFilter = PhysicsFoundation::Get()->GetObjectLayerFilter();
+
+		SAT_CORE_ASSERT( rLayerFilter.GetPhysicsLayerCollisionTable(), "No collision table created for object vs object filter!" );
+		
+		const auto* pTable = rLayerFilter.GetPhysicsLayerCollisionTable();
+
+		m_pInternalTable = new JPH::ObjectVsBroadPhaseLayerFilterTable( 
+			rBPInterface, 2, 
+			*pTable, pTable->GetNumObjectLayers() );
+	}
+
+	void JoltObjectVsBroadPhaseLayerFilter::Cleanup()
+	{
+		SAT_JPH_TERMINATE_ITEM( m_pInternalTable );
+	}
+
 	bool JoltObjectVsBroadPhaseLayerFilter::ShouldCollide( JPH::ObjectLayer layer1, JPH::BroadPhaseLayer layer2 ) const
 	{
-		switch( layer1 )
-		{
-			case PhysLayerNotMoving:
-				return layer2 == PhysBPLayerMoving;
+		SAT_CORE_ASSERT( m_pInternalTable, "BuildTable() not called before the physics simulation!" );
 
-			case PhysLayerMoving:
-				return true;
-
-			default:
-				return false;
-		}
+		return m_pInternalTable->ShouldCollide( layer1, layer2 );
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 
+	void JoltObjectLayerPairFilter::BuildTable()
+	{
+		SAT_CORE_ASSERT( !m_pPhysicsLayerCollisionTable, "m_pPhysicsLayerCollisionTable already exists!" );
+
+		const auto ActiveProject = Project::GetActiveProject();
+		const auto& rPhysicsLayers = ActiveProject->GetPhysicsLayers();
+
+		m_pPhysicsLayerCollisionTable = new JPH::ObjectLayerPairFilterTable( rPhysicsLayers.size() );
+
+		for( const auto& rLayer : rPhysicsLayers )
+		{
+			for( size_t i = 0; i < std::min( rPhysicsLayers.size(), rLayer.LayerMask.size() ); ++i )
+			{
+				const u8 bit = rLayer.LayerMask[ i ];
+				if( bit )
+				{
+					m_pPhysicsLayerCollisionTable->EnableCollision( rLayer.PhysLayer, i );
+				}
+				else
+				{
+					m_pPhysicsLayerCollisionTable->DisableCollision( rLayer.PhysLayer, i );
+				}
+			}
+		}
+	}
+
+	void JoltObjectLayerPairFilter::Cleanup()
+	{
+		SAT_JPH_TERMINATE_ITEM( m_pPhysicsLayerCollisionTable );
+	}
+
 	bool JoltObjectLayerPairFilter::ShouldCollide( JPH::ObjectLayer inLayer1, JPH::ObjectLayer inLayer2 ) const
 	{
-		switch( inLayer1 )
-		{
-			case PhysLayerNotMoving:
-				return inLayer2 == PhysLayerMoving;
-
-			case PhysLayerMoving:
-				return true;
-
-			default:
-				return false;
-		}
+		SAT_CORE_ASSERT( m_pPhysicsLayerCollisionTable, "BuildTable() not called before the physics simulation! (obj vs obj)" );
+		return m_pPhysicsLayerCollisionTable->ShouldCollide( inLayer1, inLayer2 );
 	}
 
 	//////////////////////////////////////////////////////////////////////////
 
 	JoltBPLayerInterface::JoltBPLayerInterface()
 	{
-		m_ObjectToBroadPhase[ PhysLayerMoving ] = PhysBPLayerMoving;
-		m_ObjectToBroadPhase[ PhysLayerNotMoving ] = PhysBPLayerNotMoving;
+		m_ObjectToBroadPhase[ kDefaultObjectLayerMoving ] = kPhysBPLayerMoving;
+		m_ObjectToBroadPhase[ kDefaultObjectLayer ] = kPhysBPLayerNotMoving;
 	}
 
 	JoltBPLayerInterface::~JoltBPLayerInterface()
@@ -356,7 +392,14 @@ namespace Saturn {
 
 	JPH::BroadPhaseLayer JoltBPLayerInterface::GetBroadPhaseLayer( JPH::ObjectLayer inLayer ) const
 	{
-		return m_ObjectToBroadPhase[ inLayer ];
+		if( inLayer == kDefaultObjectLayer )
+		{
+			return kPhysBPLayerNotMoving;
+		}
+		else
+		{
+			return kPhysBPLayerMoving;
+		}
 	}
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
@@ -405,7 +448,7 @@ namespace Saturn {
 		m_pTempAllocator = new JPH::TempAllocatorImpl( 300 * 1024 * 1024 );
 
 		m_pPhysicsSystem = new JPH::PhysicsSystem();
-		m_pPhysicsSystem->Init( 1024, 0, 1024, 1024, m_BPLayerInterface, m_ObjectVsBPLayerFilter, m_ObjectVsObjectLayerFilter );
+		m_pPhysicsSystem->Init( 1024, 0, 1024, 1024, m_BPLayerInterface, m_ObjectVsBPLayerFilter, m_ObjectLayerPairFilter );
 
 		m_ContactHandler = std::make_shared<PhysicsContact>( &m_pPhysicsSystem->GetBodyLockInterfaceNoLock() );
 		m_CharacterContactHandler = std::make_shared<PhysicsCharacterContact>( &m_pPhysicsSystem->GetBodyLockInterfaceNoLock() );
@@ -414,6 +457,18 @@ namespace Saturn {
 		m_pPhysicsSystem->SetBodyActivationListener( &m_BodyActivationListener );
 
 		m_pBodyInterface = &m_pPhysicsSystem->GetBodyInterface();
+	}
+
+	void PhysicsFoundation::PrepForRT()
+	{
+		m_ObjectLayerPairFilter.BuildTable();
+		m_ObjectVsBPLayerFilter.BuildTable();
+	}
+
+	void PhysicsFoundation::OnPhysicsSceneDestroy()
+	{
+		m_ObjectLayerPairFilter.Cleanup();
+		m_ObjectVsBPLayerFilter.Cleanup();
 	}
 
 	void PhysicsFoundation::Terminate()

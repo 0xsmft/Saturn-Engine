@@ -50,6 +50,7 @@ namespace Saturn {
 	PhysicsScene::PhysicsScene( Ref<Scene> scene )
 		: m_Scene( scene )
 	{
+		InitFoundationForRT();
 		CreateScene();
 	}
 
@@ -77,6 +78,8 @@ namespace Saturn {
 		}
 
 		m_Scene = nullptr;
+
+		PhysicsFoundation::Get()->OnPhysicsSceneDestroy();
 	}
 
 	void PhysicsScene::CreateScene()
@@ -214,6 +217,11 @@ namespace Saturn {
 		*pOut = outHit;
 
 		return outHit.Success;
+	}
+
+	void PhysicsScene::InitFoundationForRT()
+	{
+		PhysicsFoundation::Get()->PrepForRT();
 	}
 
 	void PhysicsScene::InitialiseNewBody( SharedPtr<Entity>& rEntity, RigidbodyComponent& rRigidbodyComponent )

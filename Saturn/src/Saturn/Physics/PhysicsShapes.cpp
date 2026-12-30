@@ -143,6 +143,9 @@ namespace Saturn {
 		shapeSettings.mMaterial = materialAsset->GetNative();
 
 		m_Shape = shapeSettings.Create().Get();
+
+		// Set phys layer.
+		m_PhysicsLayer = bcc.PhysicsLayerBit;
 	}
 
 	void BoxShape::SetTrigger( bool isTrigger )
@@ -199,6 +202,9 @@ namespace Saturn {
 		sphereSetting.mMaterial = materialAsset->GetNative();
 
 		m_Shape = sphereSetting.Create().Get();
+
+		// Set phys layer.
+		m_PhysicsLayer = scc.PhysicsLayerBit;
 	}
 
 	void SphereShape::SetTrigger( bool isTrigger )
@@ -257,6 +263,9 @@ namespace Saturn {
 		capsuleSetting.mMaterial = materialAsset->GetNative();
 
 		m_Shape = capsuleSetting.Create().Get();
+
+		// Set phys layer.
+		m_PhysicsLayer = cap.PhysicsLayerBit;
 	}
 
 	void CapsuleShape::SetTrigger( bool isTrigger )

@@ -2,7 +2,7 @@
 
 [assembly: AssemblyCopyright( "Copyright (c) 2020 - 2026 0xsmft" )]
 
-#if SAT_BUILDTOOOL_NETFRAMEWORK
+#if SAT_BUILDTOOL_NETFRAMEWORK
 [assembly: AssemblyTitle( "Saturn Build Tool" )]
 [assembly: AssemblyCompany( "0xsmft" )]
 [assembly: AssemblyProduct( "Saturn" )]

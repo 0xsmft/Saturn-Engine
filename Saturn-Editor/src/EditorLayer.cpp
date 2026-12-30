@@ -1006,8 +1006,13 @@ namespace Saturn {
 		canvasSpecification.MasterFontAssetID = Project::GetActiveProject()->GetDefaultFontAsset();
 		canvasSpecification.LocalisationTableAssetID = Project::GetActiveProject()->GetDefaultLocTableAsset();
 
+		// How about some fucking information on this
+		// variable visual studio?
 		if( g_AluraCanvas )
+		{
 			delete g_AluraCanvas;
+			g_AluraCanvas = nullptr;
+		}
 
 		g_AluraCanvas = new AluraCanvas( canvasSpecification );
 		g_AluraCanvas->SetContext( m_SceneRenderer->GetAluraRenderer() );
@@ -1075,7 +1080,10 @@ namespace Saturn {
 		m_RuntimeScene = nullptr;
 
 		m_RequestRuntime = false;
+		
 		m_LastRuntimeAttemptFailed = true;
+
+		PopAluraLayer();
 
 		PushNotification( "Runtime request blocked. No camera was found after BeginPlay was called!", 15.0f );
 	}

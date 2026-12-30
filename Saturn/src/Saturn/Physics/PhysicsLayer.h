@@ -43,8 +43,8 @@ namespace Saturn {
 	struct PhysicsLayer
 	{
 		std::string Name;
-		JPH::ObjectLayer PhysLayer = JPH::cObjectLayerInvalid;
 		std::bitset<32> LayerMask{ 0u };
+		JPH::ObjectLayer PhysLayer = JPH::cObjectLayerInvalid;
 
 		bool operator==( const PhysicsLayer& rOther )
 		{

@@ -121,6 +121,8 @@ namespace Saturn {
 		const JPH::BodyLockInterfaceNoLock* m_pBodyInterface = nullptr;
 	};
 
+	//////////////////////////////////////////////////////////////////////////
+
 	class JoltBodyActivationListener : public JPH::BodyActivationListener
 	{
 	public:
@@ -128,6 +130,28 @@ namespace Saturn {
 		virtual void OnBodyDeactivated( const JPH::BodyID& inBodyID, uint64_t inBodyUserData ) override;
 	};
 
+	//////////////////////////////////////////////////////////////////////////
+
+	//
+	// JoltObjectVsBroadPhaseLayerFilter
+	// 
+	// Object layer (phys layer) vs BroadPhase layer.
+	// 
+	// This is a wrapper of a wrapper.
+	// 
+	// ObjectVsBroadPhaseLayerFilterTable is a child of ObjectVsBroadPhaseLayerFilter
+	// just like this class.
+	// 
+	// The reason why is because the physics foundation is created early on during application
+	// initialisation before a project is loaded and because this class has to be given to the
+	// physics system, this class must be created at the same time.
+	// 
+	// The problem is that the physics layers may change, the user the goes to start the simulation
+	// and the layers have not updated.
+	// 
+	// So the solution is that the we build the real table when the physics scene is created
+	// which then means that the physics layers will be all up-to-date.
+	//
 	class JoltObjectVsBroadPhaseLayerFilter : public JPH::ObjectVsBroadPhaseLayerFilter
 	{
 	public:
@@ -146,6 +170,23 @@ namespace Saturn {
 		JPH::ObjectVsBroadPhaseLayerFilterTable* m_pInternalTable = nullptr;
 	};
 
+	//
+	// JoltObjectLayerPairFilter
+	// 
+	// Object layer (phys layer) vs object layer.
+	// 
+	// This is a wrapper of a wrapper.
+	// 
+	// The reason why is because the physics foundation is created early on during application
+	// initialisation before a project is loaded and because this class has to be given to the
+	// physics system, this class must be created at the same time.
+	// 
+	// The problem is that the physics layers may change, the user the goes to start the simulation
+	// and the layers have not updated.
+	// 
+	// So the solution is that the we build the real table when the physics scene is created
+	// which then means that the physics layers will be all up-to-date.
+	//
 	class JoltObjectLayerPairFilter : public JPH::ObjectLayerPairFilter
 	{
 	public:
@@ -164,17 +205,16 @@ namespace Saturn {
 		JPH::ObjectLayerPairFilterTable* m_pPhysicsLayerCollisionTable = nullptr;
 	};
 
-	enum PhysicsBroadPhaseLayer
-	{
-		PhysBPL_NotMoving,
-		PhysBPL_Moving,
-
-		PhysBPL_COUNT,
-	};
+	//////////////////////////////////////////////////////////////////////////
 
 	static constexpr JPH::BroadPhaseLayer kPhysBPLayerNotMoving( 0 );
 	static constexpr JPH::BroadPhaseLayer kPhysBPLayerMoving( 1 );
+
+	static constexpr size_t kPhysBPLayerCount = 2;
 	
+	//////////////////////////////////////////////////////////////////////////
+	// BROADPHASE LAYER INTERFACE 
+
 	class JoltBPLayerInterface : public JPH::BroadPhaseLayerInterface
 	{
 	public:
@@ -189,7 +229,7 @@ namespace Saturn {
 #endif
 
 	private:
-		JPH::BroadPhaseLayer m_ObjectToBroadPhase[ PhysicsBroadPhaseLayer::PhysBPL_COUNT ];
+		JPH::BroadPhaseLayer m_ObjectToBroadPhase[ kPhysBPLayerCount ];
 	};
 
 	//////////////////////////////////////////////////////////////////////////

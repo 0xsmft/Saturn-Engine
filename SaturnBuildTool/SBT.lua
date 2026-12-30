@@ -2,7 +2,7 @@ project "SaturnBuildTool"
 	language "C#"
 	kind "ConsoleApp"
 	links { "System" }
-	defines { "SAT_BUILDTOOOL_NETFRAMEWORK" }
+	defines { "SAT_BUILDTOOL_NETFRAMEWORK" }
 	icon "../Saturn-Editor/content/Icons/Saturn-BuildTools.ico"
 
 	targetdir ("../bin/" .. outputdir .. "/%{prj.name}")

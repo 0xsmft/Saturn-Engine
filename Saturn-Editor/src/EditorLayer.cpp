@@ -4339,6 +4339,7 @@ namespace Saturn {
 
 			ImGui::BeginHorizontal( "##hzoptions" );
 
+			Auxiliary::DisabledFlag disabledIfEmpty( s_LayerName.empty() );
 			if( ImGui::Button( "Create" ) )
 			{
 				PhysicsLayer newLayer{};
@@ -4355,6 +4356,7 @@ namespace Saturn {
 				m_ShowCreateNewPhysicsLayerModal = false;
 				ImGui::CloseCurrentPopup();
 			}
+			disabledIfEmpty.Pop();
 
 			ImGui::Spring();
 

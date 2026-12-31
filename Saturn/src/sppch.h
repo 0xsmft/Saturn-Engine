@@ -61,6 +61,7 @@
 #include <span>
 #include <cinttypes>
 #include <variant>
+#include <bitset>
 
 #if !defined(SAT_PLATFORM_WINDOWS)
 #include <signal.h>

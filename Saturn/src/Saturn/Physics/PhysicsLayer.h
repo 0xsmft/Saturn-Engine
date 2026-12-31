@@ -31,8 +31,6 @@
 #include <Jolt/Jolt.h>
 #include <Jolt/Physics/Collision/ObjectLayer.h>
 
-#include <bitset>
-
 namespace Saturn {
 
 	static constexpr JPH::ObjectLayer kDefaultObjectLayer = JPH::ObjectLayer( 0 );

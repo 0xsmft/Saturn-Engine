@@ -32,7 +32,6 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtx/quaternion.hpp>
-#include <bitset>
 
 namespace YAML {
 

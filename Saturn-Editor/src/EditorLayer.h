@@ -182,6 +182,8 @@ namespace Saturn {
 		void PopAluraLayer();
 		void PopAluraLayerImmediately();
 
+		void OnPhysicsLayerRemoved( u16 layer );
+
 	private:
 		enum MessageBoxButtons_
 		{

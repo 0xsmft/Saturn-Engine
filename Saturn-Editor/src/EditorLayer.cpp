@@ -1440,6 +1440,23 @@ namespace Saturn {
 		m_AluraLayer.reset();
 	}
 
+	void EditorLayer::OnPhysicsLayerRemoved( u16 layer )
+	{
+		SAT_CORE_ASSERT( !m_RequestRuntime, "OnPhysicsLayerRemoved can not be called during an active runtime session!" );
+
+		// When a physics layer is removed, we need to iterate through the whole
+		// scene and find any collider components that have the physics layer,
+		// if they do, we reset them to the default moving layer.
+		m_EditorScene->ForEachComponentDo( ComponentGroup<BoxColliderComponent, SphereColliderComponent, CapsuleColliderComponent>(),
+			[ layer ]( auto& rComponent )
+		{
+			if( rComponent.PhysicsLayerBit == layer )
+			{
+				rComponent.PhysicsLayerBit = kDefaultObjectLayerMoving;
+			}
+		} );
+	}
+
 	bool EditorLayer::OnMousePressed( RubyMouseEvent& rEvent )
 	{
 		if( 
@@ -4457,6 +4474,7 @@ namespace Saturn {
 				ImGui::SameLine();
 				if( ImGui::SmallButton( "-" ) )
 				{
+					OnPhysicsLayerRemoved( rLayer.PhysLayer );
 					ActiveProject->RemovePhysicsLayer( rLayer );
 
 					disabledIfDefault.Pop();

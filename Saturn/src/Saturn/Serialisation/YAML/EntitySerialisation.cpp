@@ -31,6 +31,8 @@
 
 #include "YamlAux.h"
 
+#include "Saturn/Project/Project.h"
+
 #include "Saturn/Scene/Scene.h"
 #include "Saturn/Audio/SoundGroup.h"
 #include "Saturn/Scene/Components.h"
@@ -668,6 +670,26 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 		}
 	}
 
+	////////////////////////////
+	// DeserialiseComponents
+
+	//
+	// Checks that rBitIndex is in a valid range
+	// in the project's physics layers, if not
+	// then it will fall back to the default
+	// moving layer index.
+	// 
+	// NB: Please call this function after every
+	//	   attempt to load a physics layer.
+	// 
+	static void DeserialiseComponents_VerifyPhysicsLayerExists( u16& rBitIndex ) 
+	{
+		const auto& rPhysicsLayers = Project::GetActiveProject()->GetPhysicsLayers();
+
+		if( rBitIndex >= rPhysicsLayers.size() )
+			rBitIndex = kDefaultObjectLayerMoving;
+	}
+
 	void ComponentSerialisation::DeserialiseComponents( const YAML::Node& rEntityNode, Ref<Scene> scene )
 	{
 		const UUID entityID = rEntityNode[ "Entity" ].as< uint64_t >();
@@ -1098,6 +1120,8 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			b.IsTrigger = bcc[ "IsTrigger" ].as< bool >();
 			b.AutoAdjustExtent = bcc[ "AutoAdjustExtent" ].as< bool >( false );
 			b.PhysicsLayerBit = bcc[ "PhysicsLayerBit" ].as< u16 >( 0 );
+
+			DeserialiseComponents_VerifyPhysicsLayerExists( b.PhysicsLayerBit );
 		}
 
 		const auto scc = rEntityNode[ "SphereColliderComponent" ];
@@ -1109,6 +1133,8 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			s.Offset = scc[ "Offset" ].as< glm::vec3 >();
 			s.IsTrigger = scc[ "IsTrigger" ].as< bool >();
 			s.PhysicsLayerBit = scc[ "PhysicsLayerBit" ].as< u16 >( 0 );
+
+			DeserialiseComponents_VerifyPhysicsLayerExists( s.PhysicsLayerBit );
 		}
 
 		const auto ccc = rEntityNode[ "CapsuleColliderComponent" ];
@@ -1121,6 +1147,8 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			c.Offset = ccc[ "Offset" ].as< glm::vec3 >();
 			c.IsTrigger = ccc[ "IsTrigger" ].as< bool >();
 			c.PhysicsLayerBit = ccc[ "PhysicsLayerBit" ].as< u16 >( 0 );
+
+			DeserialiseComponents_VerifyPhysicsLayerExists( c.PhysicsLayerBit );
 		}
 
 		const auto rbc = rEntityNode[ "RigidbodyComponent" ];
@@ -1154,6 +1182,8 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 			cm.ControlRotationInAir = cmc[ "ControlRotationInAir" ].as< bool >( false );
 			cm.PhysicsMaterialAssetID = cmc[ "PhysMat" ].as< uint64_t >( 0llu );
 			cm.PhysicsLayerBit		  = cmc[ "PhysLayerBit" ].as< u16 >( 0 );
+
+			DeserialiseComponents_VerifyPhysicsLayerExists( cm.PhysicsLayerBit );
 		}
 
 		const auto cc = rEntityNode[ "CameraComponent" ];

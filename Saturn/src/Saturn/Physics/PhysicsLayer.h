@@ -33,16 +33,49 @@
 
 namespace Saturn {
 
+	// Default layer bit index for non moving objects.
 	static constexpr JPH::ObjectLayer kDefaultObjectLayer = JPH::ObjectLayer( 0 );
+	
+	// Default layer bit index for moving objects.
 	static constexpr JPH::ObjectLayer kDefaultObjectLayerMoving = JPH::ObjectLayer( 1 );
 	
 	static constexpr u32 kMaxPhysicsLayers = 32u;
 	static constexpr u32 kMaxCustomPhysicsLayers = kMaxPhysicsLayers;
 
+	//
+	// PhysicsLayer
+	// 
+	// A physics layer is a way to allow/block
+	// other physics layer's from colliding to this layer.
+	// 
+	// In this implementation PhysicsLayer stores the bit index,
+	// and a bitset of what it should and shouldn't collide with.
+	// 
+	// For example:
+	// If we are bit index 0 and in this case we have an 8-bit 
+	// layer mask, lets say we collide with layer 2 and 4
+	// the layer mask for bit index 0 would look like:
+	// 
+	// 7 6 5 4 3 2 1 0
+	// 0 0 0 1 0 1 0 1
+	//
+	// and lets say bit index 4 also collides with us:
+	// 
+	// 7 6 5 4 3 2 1 0
+	// 0 0 0 1 0 0 0 1
+	// 
+	// these bits are then tested against each other.
+	// 
+	// By default all layers collide with themselves.
+	//
 	struct PhysicsLayer
 	{
 		std::string Name;
+
+		// Who we can/can't collide with.
 		std::bitset<32> LayerMask{ 0u };
+		
+		// Bit index, 0-31
 		JPH::ObjectLayer PhysLayer = JPH::cObjectLayerInvalid;
 
 		bool operator==( const PhysicsLayer& rOther )

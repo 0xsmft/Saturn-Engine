@@ -4360,7 +4360,7 @@ namespace Saturn {
 			if( ImGui::Button( "Create" ) )
 			{
 				PhysicsLayer newLayer{};
-				newLayer.PhysLayer = static_cast<JPH::ObjectLayer>( Project::GetActiveProject()->GetPhysicsLayers().size() );
+				newLayer.PhysLayer = static_cast< JPH::ObjectLayer >( Project::GetActiveProject()->GetPhysicsLayers().size() );
 				newLayer.Name = s_LayerName;
 				// Collide with itself.
 				newLayer.LayerMask[ newLayer.PhysLayer ] = true;

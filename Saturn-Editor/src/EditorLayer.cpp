@@ -1447,7 +1447,7 @@ namespace Saturn {
 		// When a physics layer is removed, we need to iterate through the whole
 		// scene and find any collider components that have the physics layer,
 		// if they do, we reset them to the default moving layer.
-		m_EditorScene->ForEachComponentDo( ComponentGroup<BoxColliderComponent, SphereColliderComponent, CapsuleColliderComponent>(),
+		m_EditorScene->ForEachComponentDo( ComponentGroup<BoxColliderComponent, SphereColliderComponent, CapsuleColliderComponent, CharacterMovementComponent>(),
 			[ layer ]( auto& rComponent )
 		{
 			if( rComponent.PhysicsLayerBit == layer )

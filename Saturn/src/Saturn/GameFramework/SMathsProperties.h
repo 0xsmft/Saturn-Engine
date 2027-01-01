@@ -40,8 +40,8 @@ namespace Saturn {
 	{
 		SVecNProperty() = default;
 	public:
-		SVecNProperty( const std::string& rName, SPropertyType propType, const void* pGetFnp, void* pSetFnp )
-			: SProperty( rName, propType, pGetFnp, pSetFnp )
+		SVecNProperty( const std::string& rName, SPropertyType propType, SPropertyFlags flags, const void* pGetFnp, void* pSetFnp )
+			: SProperty( rName, propType, flags, pGetFnp, pSetFnp )
 		{
 		}
 

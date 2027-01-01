@@ -3493,8 +3493,11 @@ namespace Saturn {
 				if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
 
 				if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
-        
-			  ImGui::EndMenu();
+
+				ImGui::EndMenu();
+			}
+
+			ImGui::EndMenu();
 		}
 
 		if( m_RequestRuntime )

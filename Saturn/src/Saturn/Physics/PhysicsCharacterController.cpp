@@ -121,8 +121,8 @@ namespace Saturn {
 			ts,
 			pPhysSystem->GetGravity(),
 			updateSettings,
-			pPhysSystem->GetDefaultBroadPhaseLayerFilter( 1 ),
-			pPhysSystem->GetDefaultLayerFilter( 1 ),
+			pPhysSystem->GetDefaultBroadPhaseLayerFilter( m_Shape->GetPhysicsLayer() ), // FIXME
+			pPhysSystem->GetDefaultLayerFilter( m_Shape->GetPhysicsLayer() ),
 			{},
 			{},
 			*PhysicsFoundation::Get()->GetTempAllocator() 

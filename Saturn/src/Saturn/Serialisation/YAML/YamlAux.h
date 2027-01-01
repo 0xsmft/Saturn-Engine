@@ -32,7 +32,6 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtx/quaternion.hpp>
-#include <filesystem>
 
 namespace YAML {
 
@@ -167,9 +166,9 @@ namespace YAML {
 				return false;
 
 			rhs[ 0 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 1 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 2 ] = node[ 0 ].as<glm::vec4>();
-			rhs[ 3 ] = node[ 0 ].as<glm::vec4>();
+			rhs[ 1 ] = node[ 1 ].as<glm::vec4>();
+			rhs[ 2 ] = node[ 2 ].as<glm::vec4>();
+			rhs[ 3 ] = node[ 3 ].as<glm::vec4>();
 
 			return true;
 		}
@@ -186,6 +185,37 @@ namespace YAML {
 		static bool decode( const Node& node, std::filesystem::path& rhs )
 		{
 			rhs = node.as<std::string>();
+
+			return true;
+		}
+	};
+
+	template <size_t TElementsCount>
+	struct convert<std::bitset<TElementsCount>>
+	{
+		static Node encode( const std::bitset<TElementsCount>& rhs )
+		{
+			Node node( rhs );
+
+			using ArrayValue = std::conditional_t< TElementsCount <= sizeof( unsigned long ) * ( sizeof( char ) * 8 ), unsigned long, unsigned long long >;
+
+			for( size_t i = 0llu; i < TElementsCount; ++i )
+			{
+				node.push_back( static_cast< ArrayValue >( rhs[ i ] ) );
+			}
+		}
+
+		static bool decode( const Node& node, std::bitset<TElementsCount>& rhs )
+		{
+			if( !node.IsSequence() || node.size() != TElementsCount )
+				return false;
+
+			using ArrayValue = std::conditional_t< TElementsCount <= sizeof( unsigned long ) * ( sizeof( char ) * 8 ), unsigned long, unsigned long long >;
+
+			for( size_t i = 0llu; i < TElementsCount; ++i )
+			{
+				rhs[ i ] = node[ i ].as<ArrayValue>();
+			}
 
 			return true;
 		}
@@ -230,4 +260,22 @@ namespace YAML {
 		out << BeginSeq << vec.x << vec.y << vec.z << vec.w << EndSeq;
 		return out;
 	}
+
+	template<size_t TElementsCount>
+	inline Emitter& operator<<( Emitter& out, const std::bitset<TElementsCount>& rBitset )
+	{
+		out << Flow;
+		out << BeginSeq;
+		
+		using ArrayValue = std::conditional_t< TElementsCount <= sizeof( unsigned long ) * ( sizeof( char ) * 8 ), unsigned long, unsigned long long >;
+
+		for( size_t i = 0; i < rBitset.size(); ++i )
+		{
+			out << static_cast<ArrayValue>( rBitset[ i ] );
+		}
+
+		out << EndSeq;
+		return out;
+	}
+
 }

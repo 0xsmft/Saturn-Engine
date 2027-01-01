@@ -118,6 +118,9 @@ namespace Saturn {
 		void DrawSetPremakePathModal();
 		void DrawInvalidRecentProjectModal();
 		void DrawLiveAluraEditorWindow();
+		void DrawCreateNewPhysLayerModal();
+		void DrawPoppedOutPhysLayerWindows();
+		void DrawPhysLayerTableAndControls();
 
 		// Viewport
 		void DrawViewport();
@@ -178,6 +181,8 @@ namespace Saturn {
 		void PushAluraLayer();
 		void PopAluraLayer();
 		void PopAluraLayerImmediately();
+
+		void OnPhysicsLayerRemoved( u16 layer );
 
 	private:
 		enum MessageBoxButtons_
@@ -329,6 +334,9 @@ namespace Saturn {
 		// Debug flag to show the viewport as in when it comes in from the SceneRenderer.
 		bool m_DebugShowUnflippedViewport = false;
 		bool m_ShowLiveAluraStyleEditor = false;
+		bool m_ShowCreateNewPhysicsLayerModal = false;
+		bool m_ShouldSaveProject = false;
+		bool m_PopoutPhysLayerTable = false;
 
 		// JobProgress
 		float m_OperationPercent = 0.0f;

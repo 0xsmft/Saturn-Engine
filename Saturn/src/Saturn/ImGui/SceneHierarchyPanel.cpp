@@ -432,7 +432,7 @@ namespace Saturn {
 				ImGui::PushStyleColor( ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4( IM_COL32( 255, 179, 0, 255 ) ) );
 
 			Clicked = ImGui::TreeNodeEx( (void*)entity.Get(), Flags, "%s", rTag.c_str() );
-            
+			
 			if( isPrefab )
 				ImGui::PopStyleColor();
 
@@ -1366,7 +1366,7 @@ namespace Saturn {
 			}
 		} );
 
-		DrawComponent<BoxColliderComponent>( "Box Collider", entity, [&]( auto& bc )
+		DrawComponent<BoxColliderComponent>( "Box Collider", entity, [&]( BoxColliderComponent& bc )
 		{
 			bool modified = false;
 
@@ -1388,6 +1388,11 @@ namespace Saturn {
 				modified |= true;
 			}
 
+			if( Auxiliary::DrawPhysicsLayerPicker( "Physics Layer", bc.PhysicsLayerBit ) ) 
+			{
+				modified |= true;
+			}
+
 			if( modified ) m_Context->MarkDirty();
 		} );
 
@@ -1398,6 +1403,11 @@ namespace Saturn {
 			modified =  Auxiliary::DrawFloatControl( "Half Radius", sc.Radius );
 			modified |= Auxiliary::DrawVec3Control( "Offset", sc.Offset );
 			modified |= Auxiliary::DrawBoolControl( "Is Trigger", sc.IsTrigger );
+
+			if( Auxiliary::DrawPhysicsLayerPicker( "Physics Layer", sc.PhysicsLayerBit ) )
+			{
+				modified |= true;
+			}
 
 			if( modified ) m_Context->MarkDirty();
 		} );
@@ -1410,6 +1420,11 @@ namespace Saturn {
 			modified |= Auxiliary::DrawFloatControl( "Half Height", cc.HalfHeight );
 			modified |= Auxiliary::DrawVec3Control( "Offset", cc.Offset );
 			modified |= Auxiliary::DrawBoolControl( "Is Trigger", cc.IsTrigger );
+
+			if( Auxiliary::DrawPhysicsLayerPicker( "Physics Layer", cc.PhysicsLayerBit ) )
+			{
+				modified |= true;
+			}
 
 			if( modified ) m_Context->MarkDirty();
 		} );

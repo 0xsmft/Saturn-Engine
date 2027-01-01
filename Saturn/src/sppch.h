@@ -61,10 +61,21 @@
 #include <span>
 #include <cinttypes>
 #include <variant>
+#include <bitset>
 
 #if !defined(SAT_PLATFORM_WINDOWS)
 #include <signal.h>
 #endif
+
+typedef uint8_t  u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+typedef int8_t  i8;
+typedef int16_t i16;
+typedef int32_t i32;
+typedef int64_t i64;
 
 #include <Saturn/Core/Log.h>
 #include <Saturn/Core/Base.h>

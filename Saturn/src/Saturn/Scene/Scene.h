@@ -281,6 +281,31 @@ namespace Saturn {
 			return result;
 		}
 
+		//
+		// TOOD: Perhaps we should create something like:
+		//		 GetAllEntitiesWithComponentsGroped?
+		//		 that returns the entity plus all
+		//		 components it has in T
+		//
+		template<typename... T>
+		std::vector<SharedPtr<Entity>> GetAllEntitiesWithComponents( void )
+		{
+			std::vector<SharedPtr<Entity>> result;
+			for( const auto& [id, entity] : m_EntityIDMap )
+			{
+				if( entity->SAT_GCC_TEMPLATE HasComponents<T...>() )
+					result.push_back( entity );
+			}
+
+			return result;
+		}
+
+		template<typename... V, typename Fn>
+		void ForEachComponentDo( ComponentGroup<V...>, Fn function )
+		{
+			ForEachComponentDo_Internal<V...>( function );
+		}
+
 		template<typename T>
 		std::vector<SharedPtr<T>> GetAllEntitiesWithClass( void )
 		{
@@ -555,6 +580,20 @@ namespace Saturn {
 		void RtDrawAIDebug( Ref<SceneRenderer> sceneRenderer );
 		void RtDrawSkDebug( Ref<SceneRenderer> sceneRenderer );
 		void RtDrawRTDebugAlura( Ref<SceneRenderer> sceneRenderer );
+
+	private:
+		template<typename... V, typename Fn>
+		void ForEachComponentDo_Internal( Fn function )
+		{
+			( [ & ]()
+			{
+				auto components = m_Registry.view<V>();
+				for( auto entity : components )
+				{
+					function( m_Registry.get<V>( entity ) );
+				}
+			}( ), ... );
+		}
 
 	private:
 		std::map<entt::entity, SharedPtr<Entity>> m_EntityIDMap;

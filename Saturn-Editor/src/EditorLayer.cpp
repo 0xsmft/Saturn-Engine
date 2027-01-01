@@ -598,6 +598,8 @@ namespace Saturn {
 			if( m_ShowUndoRedoDebug )       m_GlobalUndoRedoGroup->OnImGuiRender( &m_ShowUndoRedoDebug );
 			if( m_ShowSetPremakePathModal ) DrawSetPremakePathModal();
 			if( m_ShowInvalidRecentProjectPathModal ) DrawInvalidRecentProjectModal();
+			if( m_ShowCreateNewPhysicsLayerModal )    DrawCreateNewPhysLayerModal();
+			if( m_PopoutPhysLayerTable )	 DrawPoppedOutPhysLayerWindows();
 			if( m_ShowLiveAluraStyleEditor ) DrawLiveAluraEditorWindow();
 		}
 
@@ -1446,6 +1448,23 @@ namespace Saturn {
 		m_AluraLayer.reset();
 	}
 
+	void EditorLayer::OnPhysicsLayerRemoved( u16 layer )
+	{
+		SAT_CORE_ASSERT( !m_RequestRuntime, "OnPhysicsLayerRemoved can not be called during an active runtime session!" );
+
+		// When a physics layer is removed, we need to iterate through the whole
+		// scene and find any collider components that have the physics layer,
+		// if they do, we reset them to the default moving layer.
+		m_EditorScene->ForEachComponentDo( ComponentGroup<BoxColliderComponent, SphereColliderComponent, CapsuleColliderComponent, CharacterMovementComponent>(),
+			[ layer ]( auto& rComponent )
+		{
+			if( rComponent.PhysicsLayerBit == layer )
+			{
+				rComponent.PhysicsLayerBit = kDefaultObjectLayerMoving;
+			}
+		} );
+	}
+
 	bool EditorLayer::OnMousePressed( RubyMouseEvent& rEvent )
 	{
 		if( 
@@ -1553,7 +1572,6 @@ namespace Saturn {
 
 	void EditorLayer::DrawProjectSettingsWindow()
 	{
-		static bool shouldSaveProject = false;
 		bool canSaveProject = true;
 
 		ImGuiIO& rIO = ImGui::GetIO();
@@ -1561,7 +1579,7 @@ namespace Saturn {
 		ImGui::SetNextWindowPos( ImVec2( rIO.DisplaySize.x * 0.5f - 150.0f, rIO.DisplaySize.y * 0.5f - 150.0f ), ImGuiCond_Once );
 		if( ImGui::Begin( "Project settings", &m_ShowUserSettings ) )
 		{
-			if( shouldSaveProject )
+			if( m_ShouldSaveProject )
 			{
 				Auxiliary::DrawBlueWarningBox( "Project setting will save when the window is closed." );
 			}
@@ -1592,7 +1610,7 @@ namespace Saturn {
 				if( Auxiliary::InputText( "##prjdevver", &temporaryVerStr ) )
 				{
 					ActiveProject->SetDeveloperVersion( temporaryVerStr );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 			}
 			ImGui::EndHorizontal();
@@ -1615,7 +1633,7 @@ namespace Saturn {
 				if( Auxiliary::InputText( "##prjpub", &tempPub ) )
 				{
 					ActiveProject->SetPublisher( tempPub );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 			}
@@ -1624,7 +1642,7 @@ namespace Saturn {
 			if( !Auxiliary::FilesystemPathAuxiliary::IsStringValidAllowEmpty( ActiveProject->GetPublisher() ) )
 			{
 				Auxiliary::DrawRedWarningBox( "Invalid publisher name!" );
-				shouldSaveProject = false;
+				m_ShouldSaveProject = false;
 				canSaveProject = false;
 			}
 
@@ -1657,7 +1675,7 @@ namespace Saturn {
 
 				if( Auxiliary::DrawAssetFinder( AssetType::Scene, &s_OpenAssetFinderPopup, rConfig.StartupSceneID ) )
 				{
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1702,7 +1720,7 @@ namespace Saturn {
 
 				if( Auxiliary::DrawAssetFinder( AssetType::Scene, &s_OpenAssetFinderPopup, rConfig.EditorStartupSceneID ) )
 				{
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1749,7 +1767,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::Material, &s_OpenAssetFinderPopup, defaultMaterialID ) )
 				{
 					ActiveProject->SetDefaultMaterialAsset( defaultMaterialID );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1794,7 +1812,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::PhysicsMaterial, &s_OpenAssetFinderPopup, defaultMaterialID ) )
 				{
 					ActiveProject->SetDefaultPhysicsMaterialAsset( defaultMaterialID );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1839,7 +1857,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::Font, &s_OpenAssetFinderPopup, defaultFontAsset ) )
 				{
 					ActiveProject->SetDefaultFontAsset( defaultFontAsset );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1884,7 +1902,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::PhysSurfaceRegistry, &s_OpenAssetFinderPopup, defaultPhysReg ) )
 				{
 					ActiveProject->SetDefaultPhysRegAsset( defaultPhysReg );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1929,7 +1947,7 @@ namespace Saturn {
 				if( Auxiliary::DrawAssetFinder( AssetType::LocalisationTable, &s_OpenAssetFinderPopup, defaultLocTable ) )
 				{
 					ActiveProject->SetDefaultLocTableAsset( defaultLocTable );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				inspectDisabledFlag.Pop();
@@ -1969,7 +1987,7 @@ namespace Saturn {
 				if( Auxiliary::DrawBoolControl( "Enable Auto Saves", enableAutoSaves ) )
 				{
 					ActiveProject->EnableAutoSaves( enableAutoSaves );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				Auxiliary::DisabledFlag disabledIfNoAutoSaves( !ActiveProject->IsAutoSavesEnabled() );
@@ -2011,7 +2029,7 @@ namespace Saturn {
 						intervalSeconds = displayValue * 3600.0f;
 					}
 
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 					ActiveProject->SetAutoSaveInterval( intervalSeconds );
 
 					// Reset timer because this value is incremented even when auto saves are disabled.
@@ -2089,7 +2107,7 @@ namespace Saturn {
 						{
 							if( !selected )
 							{
-								shouldSaveProject = true;
+								m_ShouldSaveProject = true;
 								ActiveProject->SetSavedDataLocation( ( GameSavedDataLocation ) i );
 							}
 						}
@@ -2122,7 +2140,7 @@ namespace Saturn {
 					// Not great, because what if we modify the name but it's the same
 					// as it was before?
 					// then saving would be unnecessary but this works sooo.
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 
 				ImGui::SameLine(); // HACK, There seems to bug with the ImGui Layout as the InputText works fine when it's not in a Horizontal layout. (Update) Seems to be with certain IDs/labels
@@ -2154,7 +2172,7 @@ namespace Saturn {
 							rBinding.Type = ActionBindingType::Key;
 							rBinding.ActionName = result;
 
-							shouldSaveProject = true;
+							m_ShouldSaveProject = true;
 						}
 
 						if( IsSelected )
@@ -2185,7 +2203,7 @@ namespace Saturn {
 							rBinding.Type = ActionBindingType::Mouse;
 							rBinding.ActionName = result;
 
-							shouldSaveProject = true;
+							m_ShouldSaveProject = true;
 						}
 
 						if( IsSelected )
@@ -2200,7 +2218,7 @@ namespace Saturn {
 				if( ImGui::SmallButton( "-" ) )
 				{
 					rIt = ActiveProject->GetActionBindings().erase( rIt );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 				else
 				{
@@ -2230,10 +2248,28 @@ namespace Saturn {
 				}
 
 				ActiveProject->AddActionBinding( ab );
-				shouldSaveProject = true;
+				m_ShouldSaveProject = true;
 			}
 
 			disabledFlagIfRuntime.Pop();
+
+			//////////////////////////////////////////////////////////////////////////
+
+			ImGui::PushFont( boldFont );
+			ImGui::Text( "Physics Layers" );
+			ImGui::Separator();
+			ImGui::PopFont();
+
+			if( !m_PopoutPhysLayerTable )
+			{
+				DrawPhysLayerTableAndControls();
+			}
+			else
+			{
+				ImGui::Text( "This area has been popped out into a separate window." );
+			}
+
+			//////////////////////////////////////////////////////////////////////////
 
 			ImGui::PushFont( boldFont );
 			ImGui::Text( "Audio Groups" );
@@ -2255,7 +2291,7 @@ namespace Saturn {
 				if( ImGui::SmallButton( "-" ) )
 				{
 					rIt = ActiveProject->GetSoundGroups().erase( rIt );
-					shouldSaveProject = true;
+					m_ShouldSaveProject = true;
 				}
 				else
 				{
@@ -2291,7 +2327,7 @@ namespace Saturn {
 				}
 
 				ActiveProject->AddSoundGroup( group );
-				shouldSaveProject = true;
+				m_ShouldSaveProject = true;
 			}
 
 			ImGui::PopID();
@@ -2356,7 +2392,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Null );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 
@@ -2370,7 +2406,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Steam );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 #endif
@@ -2385,7 +2421,7 @@ namespace Saturn {
 					if( !selected )
 					{
 						m_OnlineAPI = OnlineAPI::CreateOnlineSystemAPI( OnlineSystemAPIType::Epic );
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 				}
 #endif
@@ -2418,7 +2454,7 @@ namespace Saturn {
 					{
 						ActiveProject->SetOnlineAppID( id );
 
-						shouldSaveProject = true;
+						m_ShouldSaveProject = true;
 					}
 
 					ImGui::EndHorizontal();
@@ -2499,12 +2535,12 @@ namespace Saturn {
 		ImGui::End();
 
 		// Only save project if the window has been closed.
-		if( canSaveProject && ( shouldSaveProject && !m_ShowUserSettings ) )
+		if( canSaveProject && ( m_ShouldSaveProject && !m_ShowUserSettings ) )
 		{
 			ProjectSerialiser ps;
 			ps.Serialise();
 
-			shouldSaveProject = false;
+			m_ShouldSaveProject = false;
 		}
 	}
 
@@ -3460,7 +3496,7 @@ namespace Saturn {
 
 				ImGui::EndMenu();
 			}
-			
+
 			ImGui::EndMenu();
 		}
 
@@ -4193,6 +4229,7 @@ namespace Saturn {
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowSetPremakePathModal );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_PendingPremakeJobAfterPathIsSet );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowInvalidRecentProjectPathModal );
+			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( m_ShowCreateNewPhysicsLayerModal );
 			SAT_ED_DBG_ADD_TEXT_FOR_INTRL_BOOL_STATE( Input::Get().CanSetCursorMode() );
 
 			ImGui::Text( "m_LastAutoSaveTime %.2f seconds", m_LastAutoSaveTime );
@@ -4282,11 +4319,11 @@ namespace Saturn {
 			{
 				auto& rRecentProjects = EngineSettings::Get().GetAllRecentProjects();
 
-				std::erase_if( rRecentProjects, 
+				std::erase_if( rRecentProjects,
 					[ this ]( const auto& rCandidate ) -> bool
 				{
 					return rCandidate == m_InvalidRecentProjectPath;
-				});
+				} );
 
 				EngineSettingsSerialiser ess;
 				ess.Serialise();
@@ -4316,6 +4353,174 @@ namespace Saturn {
 			}
 
 			ImGui::End();
+		}
+	}
+
+	void EditorLayer::DrawCreateNewPhysLayerModal()
+	{
+		static std::string s_LayerName;
+
+		// Force the popup to be open.
+		ImGui::OpenPopup( "Create new Physics Layer" );
+
+		if( ImGui::BeginPopupModal( "Create new Physics Layer", nullptr, ImGuiWindowFlags_NoSavedSettings ) )
+		{
+			ImGui::Text( "Name:" );
+			Auxiliary::InputText( "##name", &s_LayerName );
+
+			ImGui::BeginHorizontal( "##hzoptions" );
+
+			Auxiliary::DisabledFlag disabledIfEmpty( s_LayerName.empty() );
+			if( ImGui::Button( "Create" ) )
+			{
+				PhysicsLayer newLayer{};
+				newLayer.PhysLayer = static_cast< JPH::ObjectLayer >( Project::GetActiveProject()->GetPhysicsLayers().size() );
+				newLayer.Name = s_LayerName;
+				// Collide with itself.
+				newLayer.LayerMask[ newLayer.PhysLayer ] = true;
+
+				Project::GetActiveProject()->AddPhysicsLayer( newLayer );
+
+				m_ShouldSaveProject |= true;
+
+				s_LayerName.clear();
+				m_ShowCreateNewPhysicsLayerModal = false;
+				ImGui::CloseCurrentPopup();
+			}
+			disabledIfEmpty.Pop();
+
+			ImGui::Spring();
+
+			if( ImGui::Button( "Cancel" ) )
+			{
+				s_LayerName.clear();
+				m_ShowCreateNewPhysicsLayerModal = false;
+				ImGui::CloseCurrentPopup();
+			}
+
+			ImGui::EndHorizontal();
+
+			ImGui::EndPopup();
+		}
+	}
+
+	void EditorLayer::DrawPoppedOutPhysLayerWindows()
+	{
+		if( ImGui::Begin( "Physics Layers", &m_PopoutPhysLayerTable ) )
+		{
+			DrawPhysLayerTableAndControls();
+		}
+
+		ImGui::End();
+	}
+
+	void EditorLayer::DrawPhysLayerTableAndControls()
+	{
+		Ref<Project> ActiveProject = Project::GetActiveProject();
+		Auxiliary::ScopedDisabledFlag disabledFlagIfRuntime( m_RequestRuntime );
+
+		ImGui::PushID( "##addnewphyslyr" );
+
+		Auxiliary::DisabledFlag disabledIfFull( !ActiveProject->CanAddNewPhysicsLayer() );
+		if( ImGui::SmallButton( "+" ) )
+		{
+			m_ShowCreateNewPhysicsLayerModal = true;
+		}
+		ImGui::PopID();
+
+		ImGui::SameLine();
+
+#if defined(SAT_DEBUG)
+		if( ImGui::SmallButton( "DEBUG: Fill all" ) )
+		{
+			const auto layerCount = ActiveProject->GetPhysicsLayers().size();
+			for( size_t i = layerCount; i < kMaxPhysicsLayers; ++i )
+			{
+				PhysicsLayer layer{};
+				layer.PhysLayer = static_cast< JPH::ObjectLayer >( i );
+				layer.Name = "dbg";
+				// Collide with itself.
+				layer.LayerMask[ i ] = true;
+
+				ActiveProject->AddPhysicsLayer( layer );
+				m_ShouldSaveProject |= true;
+			}
+		}
+#endif
+		disabledIfFull.Pop();
+
+		ImGui::SameLine();
+
+		// We need to add one because the default layer is not part 
+		// of the array.
+		ImGui::Text( "%d / %d", ActiveProject->GetPhysicsLayers().size(), kMaxPhysicsLayers );
+
+		ImGui::SameLine();
+
+		if( ImGui::SmallButton( m_PopoutPhysLayerTable ? "Pop in" : "Pop out" ) )
+		{
+			m_PopoutPhysLayerTable ^= 1;
+		}
+
+		// Plus one because we have an empty column for the names.
+		const size_t numberOfCols = ActiveProject->GetPhysicsLayers().size() + 1;
+		if( ImGui::BeginTable( "##physlayertbl", ( int ) numberOfCols, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX | ImGuiTableFlags_NoBordersInBody ) )
+		{
+			ImGui::TableSetupColumn( "##names", ImGuiTableColumnFlags_NoHeaderLabel );
+
+			for( const auto& rLayer : ActiveProject->GetPhysicsLayers() )
+			{
+				ImGui::TableSetupColumn( rLayer.Name.c_str() );
+			}
+
+			ImGui::TableHeadersRow();
+
+			//////////////////////
+
+			for( auto& rLayer : ActiveProject->GetPhysicsLayers() )
+			{
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				ImGui::PushID( &rLayer ); // Layer addr ID
+				ImGui::Text( "%s", rLayer.Name.c_str() );
+
+				Auxiliary::DisabledFlag disabledIfDefault( rLayer.PhysLayer == 0 || rLayer.PhysLayer == 1 );
+				ImGui::SameLine();
+				if( ImGui::SmallButton( "-" ) )
+				{
+					OnPhysicsLayerRemoved( rLayer.PhysLayer );
+					ActiveProject->RemovePhysicsLayer( rLayer );
+
+					disabledIfDefault.Pop();
+					ImGui::PopID(); // Layer addr ID
+					break;
+				}
+				disabledIfDefault.Pop();
+
+				if( ImGui::BeginItemTooltip() )
+				{
+					ImGui::Text( "Physics Layer - %d", rLayer.PhysLayer );
+					ImGui::EndTooltip();
+				}
+
+				// FIXME: I do feel like theres a better way to do this
+				//		  not the most performant way to do this.
+				for( size_t i = 0; i < numberOfCols - 1; ++i )
+				{
+					ImGui::TableNextColumn();
+					bool val = ( bool ) rLayer.LayerMask[ i ];
+
+					ImGui::PushID( ( int ) i ); // index ID
+					if( ImGui::Checkbox( "##nolb", &val ) )
+					{
+						rLayer.LayerMask[ i ] = ( u8 ) val;
+					}
+					ImGui::PopID(); // index ID
+				}
+				ImGui::PopID(); // Layer addr ID
+			}
+
+			ImGui::EndTable();
 		}
 	}
 

@@ -193,6 +193,8 @@ namespace Saturn {
 		void StartSprint();
 		void EndSprint();
 
+		void PreformJump();
+
 	protected:
 		Ref<PlayerInputController> m_PlayerInputController = nullptr;
 

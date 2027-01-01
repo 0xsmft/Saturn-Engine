@@ -75,6 +75,7 @@ namespace Saturn {
 		Asset,
 		EntityType, // SharedPtr<Entity>
 		Class,
+		Bool,
 		Unknown
 	};
 
@@ -100,6 +101,7 @@ namespace Saturn {
 			case SPropertyType::String: return "String";
 			case SPropertyType::Asset: return "Asset";
 			case SPropertyType::EntityType: return "Entity";
+			case SPropertyType::Bool: return "Bool";
 			case SPropertyType::Class: return "Class";
 			case SPropertyType::Unknown: return "Unknown";
 
@@ -156,6 +158,8 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( Asset,  uint64_t,	  false, false );
 
+	SAT_CREATE_PROPERTY_TYPE_TRAIT( Bool,   bool,	      false, false );
+
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( EntityType,  SharedPtr<Entity>, true, false );
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( Class,   SClass*,     false, false );
 	SAT_CREATE_PROPERTY_TYPE_TRAIT( Unknown, void*,       false, true  );
@@ -179,14 +183,16 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 	//
 	// An SProperty wraps a reflected C++ type.
 	// 
-	// Any value that is preceeded with the SPROPERTY() macro
+	// Any value that is preceded with the SPROPERTY() macro
 	// will be picked up by the HeaderTool and the value will
 	// become reflected.
 	// 
-	// A value that's like:
+	// E.g. a value that's like:
 	// 
 	// SPROPERTY()
 	// float m_spHealth = 0.0f;
+	// 
+	// Will become a float SProperty.
 	// 
 	// SProperty's are set via the SObject's internal class.
 	// 
@@ -204,8 +210,8 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 		{
 		}
 
-		SProperty( const std::string& rName, SPropertyType propType, const void* pGetFnp, void* pSetFnp )
-			: m_Name( rName ), m_Type( propType ), m_pGetPropertyFunction( pGetFnp ), m_pSetPropertyFunction( pSetFnp )
+		SProperty( const std::string& rName, SPropertyType propType, SPropertyFlags flags, const void* pGetFnp, void* pSetFnp )
+			: m_Name( rName ), m_Type( propType ), m_Flags( flags ), m_pGetPropertyFunction( pGetFnp ), m_pSetPropertyFunction( pSetFnp )
 		{
 		}
 
@@ -218,10 +224,10 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 		{
 			// SPropertyFlags_ReadOnlyInEditor is only available with the editor.
 #if !defined(SAT_DIST)
-			// SPropertyFlags_ReadOnlyInEditor will be defined in Dist.
 			if( IsFlagSet( SPropertyFlags_ReadOnlyInEditor ) ) 
 			{
 				// Unable to modify read only property!
+				SAT_CORE_ASSERT( false, "Attempt to modify a read only property!" );
 				return;
 			}
 #endif
@@ -271,6 +277,12 @@ template<> struct PropertyTypeTraits<SPropertyType::PropertyType> \
 				m_Flags |= flag;
 			else
 				m_Flags &= ~flag;
+		}
+
+		// INTERNAL! FOR USE BY THE HEADER TOOL ONLY!
+		inline void SetFlags( SPropertyFlags flags ) 
+		{
+			m_Flags = flags;
 		}
 
 		[[nodiscard]] bool IsFlagSet( SPropertyFlags flag ) const { return ( m_Flags & ( SPropertyFlags_ ) flag ) != 0; }

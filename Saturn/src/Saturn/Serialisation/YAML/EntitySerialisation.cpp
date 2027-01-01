@@ -94,13 +94,17 @@ namespace Saturn {
 typename PropertyTypeTraits<Saturn::SPropertyType::PropertyType>::Type value = pProperty->Read<Saturn::SPropertyType::PropertyType>( entity.Get() ); \
 rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 } break
-
 				const SProperty* pProperty = pProperties[ i ];
+				
+				// Read only properties (currently) have no purpose in being saved.
+				if( pProperty->IsFlagSet( SPropertyFlags_ReadOnlyInEditor ) )
+					continue;
 
 				rEmitter << YAML::BeginMap;
 				rEmitter << YAML::Key << "Name" << YAML::Value << pProperty->GetName();
 
 				rEmitter << YAML::Key << "ValueType" << YAML::Value << ( int ) pProperty->GetType();
+				rEmitter << YAML::Key << "SPropertyFlags" << YAML::Value << ( SPropertyFlags ) pProperty->GetFlags();
 
 				switch( pProperty->GetType() )
 				{
@@ -618,10 +622,8 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 
 			const auto& nmsc = entity->GetComponent< NavigationMeshSpecificationComponent >();
 
-			const unsigned int bit = nmsc.HasBuilt ? 1 : 0;
-
 			rEmitter << YAML::Key << "Extent" << YAML::Value << nmsc.Extent;
-			rEmitter << YAML::Key << "HasBuilt" << YAML::Value << bit;
+			rEmitter << YAML::Key << "HasBuilt" << YAML::Value << nmsc.HasBuilt;
 
 			rEmitter << YAML::EndMap;
 		}
@@ -709,7 +711,7 @@ rEmitter << YAML::Key << "Value" << YAML::Value << value; \
 
 			if( propertyCount != DeserialisedEntity->GetClass()->GetPropertyCount() )
 			{
-				SAT_CORE_WARN( "Property count does not match!, Last/{0}, Current/{1}", propertyCount, DeserialisedEntity->GetClass()->GetPropertyCount() );
+				SAT_CORE_WARN( "[ComponentSerialisation/EntitySerialisation]: SProperty count does not match!, Saved/{0}, Compiled in/{1}", propertyCount, DeserialisedEntity->GetClass()->GetPropertyCount() );
 			}
 
 			std::vector<std::string> savedPropertyNames;
@@ -750,13 +752,31 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 				if( savedNameItr != savedPropertyNames.end() )
 				{
 					const auto property = lastProperties[ i ];
+					if( !property.IsDefined() )
+						continue;
 
 					// Property exists
 					const SPropertyType savedType = ( SPropertyType ) property[ "ValueType" ].as<int>( ( int ) SPropertyType::Unknown );
+					const SPropertyFlags savedFlags = ( SPropertyFlags ) property[ "SPropertyFlags" ].as<SPropertyFlags>( ( SPropertyFlags ) SPropertyFlags_None );
 
 					SPropertyEditor* pCompiledInProperty = ( SPropertyEditor* ) SClassProps[ i ];
 					if( savedType == pCompiledInProperty->GetType() )
 					{
+						// Rare case:
+						// This would only be true if the user made this class before
+						// Release 1.0.1 AND changed the SProperty from read/write 
+						// to read only.
+						//
+						// Because prior to 1.0.1 SPropertyFlags were not serialised,
+						// they are in 1.0.1 but they aren't currently used because
+						// we only really have one flag.
+						//
+						if( pCompiledInProperty->IsFlagSet( SPropertyFlags_ReadOnlyInEditor ) )
+						{
+							SAT_CORE_WARN( "[ComponentSerialisation/EntitySerialisation]: Skipping SProperty: {}, because it is now read only.", pCompiledInProperty->GetName() );
+							continue;
+						}
+
 						// Set current (compiled in) value to saved value.
 						switch( savedType )
 						{
@@ -826,7 +846,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 				}
 				else
 				{
-					SAT_CORE_WARN( "SProperty could not be found!" );
+					SAT_CORE_WARN( "SProperty/{}, idx/{} could not be found!", savedPropertyNames[ i ], i );
 				}
 			}
 		}
@@ -1231,11 +1251,7 @@ pCompiledInProperty->SetProperty( DeserialisedEntity.Get(), value ); \
 		{
 			auto& nms = DeserialisedEntity->AddComponent< NavigationMeshSpecificationComponent >();
 			nms.Extent = nmsc[ "Extent" ].as< glm::vec3 >();
-
-			uint8_t bit = nmsc[ "HasBuilt" ].as<uint8_t>();
-			unsigned int externalData = bit ? 1 : 0;
-
-			nms.HasBuilt = externalData;
+			nms.HasBuilt = nmsc[ "HasBuilt" ].as<bool>( false );
 		}
 
 		const auto btc = rEntityNode[ "BehaviourTreeComponent" ];

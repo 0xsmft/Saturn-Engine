@@ -153,21 +153,21 @@ namespace Saturn {
 		//
 		// This will call BeginPlay() once the entity is created.
 		//
-		[[nodiscard]] SharedPtr<Entity> CreateEntity( const std::string& name = "" );
+		SharedPtr<Entity> CreateEntity( const std::string& name = "" );
 
 		//
 		// Spawn an entity, with custom parameters
 		//
 		// This will call BeginPlay() once the entity is created.
 		//
-		[[nodiscard]] SharedPtr<Entity> CreateEntity( CreateEntityParameters& rParams );
+		SharedPtr<Entity> CreateEntity( CreateEntityParameters& rParams );
 
 		//
 		// Spawn an entity with a set ID, name and a class name, only really used by serialisation.
 		//
 		// This will call BeginPlay() once the entity is created.
 		//
-		[[nodiscard]] SharedPtr<Entity> CreateEntityWithIDScript( UUID uuid, const std::string& name = "", const std::string& rScriptName = "", bool externalData = true );
+		SharedPtr<Entity> CreateEntityWithIDScript( UUID uuid, const std::string& name = "", const std::string& rScriptName = "", bool externalData = true );
 
 		//
 		// Create an entity via an SClass (that is based from an Entity), providing a name for it.
@@ -177,7 +177,7 @@ namespace Saturn {
 		// This will call BeginPlay() once the entity is created.
 		//
 		template<typename Ty>
-		[[nodiscard]] SharedPtr<Ty> CreateEntityFromClass( const std::string& rEntityName = "" )
+		SharedPtr<Ty> CreateEntityFromClass( const std::string& rEntityName = "" )
 		{
 			VariableGuard<Scene*> sceneGuard( g_ActiveScene, this );
 
@@ -196,7 +196,7 @@ namespace Saturn {
 		// 
 		// This does NOT call BeginPlay() after creation.
 		//
-		[[nodiscard]] SharedPtr<Entity> CreateEntityDeferred( Passkey<Prefab> pk, CreateEntityParameters& rParams );
+		SharedPtr<Entity> CreateEntityDeferred( Passkey<Prefab> pk, CreateEntityParameters& rParams );
 
 	public:
 		void OnRenderEditor( Camera* pCamera, const glm::mat4& rViewMartix, Ref<SceneRenderer> sceneRenderer, Timestep ts );
@@ -377,7 +377,7 @@ namespace Saturn {
 		SharedPtr<NavBoundsEntity> GetNavBoundsEntity() const;
 
 		// Covert a prefab asset into an entity within the Scene.
-		[[nodiscard]] SharedPtr<Entity> CreatePrefab( Ref<Prefab> prefabAsset, CreateEntityParameters& rEntityParameters );
+		SharedPtr<Entity> CreatePrefab( Ref<Prefab> prefabAsset, CreateEntityParameters& rEntityParameters );
 
 		[[nodiscard]] entt::entity CreateHandle()
 		{

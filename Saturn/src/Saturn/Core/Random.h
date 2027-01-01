@@ -33,10 +33,11 @@ namespace Saturn {
 	class Random
 	{
 	public:
-		static bool RandomBool();
+		static bool		RandomBool();
 		static uint64_t RandomUUID();
-		static size_t RandomElementInRange( size_t min, size_t max );
-
-		static float RandomFloatInRange( float min, float max );
+		static size_t   RandomElementInRange( size_t min, size_t max );
+		static float    RandomFloatInRange( float min, float max );
+		static float	RandomChance( float probability );
+		static float	RandomChancePercentage( float percentage );
 	};
 }

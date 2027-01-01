@@ -147,6 +147,7 @@ namespace Saturn {
 			lock.unlock();
 		}
 	}
+
 	void PhysicsContact::DispatchAllContactEvents()
 	{
 		for( const auto& rAwaitingEvent : m_PendingEvents )

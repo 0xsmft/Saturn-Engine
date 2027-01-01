@@ -388,7 +388,7 @@ namespace Saturn {
 				{
 					return ShaderLibrary::Get().Find( "shader_new" );
 				}
-            } break;
+			} break;
 
 			default:
 			case MaterialAssetShaderSourceType::EngineDefault:
@@ -396,8 +396,8 @@ namespace Saturn {
 				return ShaderLibrary::Get().Find( "shader_new" );
 			}
 		}
-        
-        return nullptr;
+		
+		return nullptr;
 	}
 
 	void MaterialAsset::SetAlbeoMap( UUID AssetID )
@@ -482,12 +482,17 @@ namespace Saturn {
 		m_Materials.clear();
 	}
 
-	void MaterialRegistry::Copy( const Ref<MaterialRegistry>& rSrc )
+	void MaterialRegistry::Copy( const Ref<MaterialRegistry> Src )
 	{
 		m_Materials.clear();
 
-		m_Materials = rSrc->m_Materials;
-		m_HasOverridden = rSrc->m_HasOverridden;
+		// TODO: Should we really allow
+		//		 a null registry?
+		if( Src )
+		{
+			m_Materials = Src->m_Materials;
+			m_HasOverridden = Src->m_HasOverridden;
+		}
 	}
 
 	void MaterialRegistry::AddAsset( uint32_t index )

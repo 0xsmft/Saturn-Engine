@@ -53,7 +53,7 @@ namespace Saturn::Core {
 
 			if( newPid == 0 ) 
 			{
-				// I hate this fucking cost_cast! SHITTT
+				// I hate this fucking const_cast! SHITTT
 				::execvp( process.data(), const_cast<char* const*>( rArgs.data() ) );
 				::_exit( 127 );				
 			}

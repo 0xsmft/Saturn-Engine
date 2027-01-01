@@ -331,6 +331,8 @@ namespace Saturn {
 		bool m_ShowSetPremakePathModal = false;
 		bool m_PendingPremakeJobAfterPathIsSet = false;
 		bool m_ShowInvalidRecentProjectPathModal = false;
+		// Debug flag to show the viewport as in when it comes in from the SceneRenderer.
+		bool m_DebugShowUnflippedViewport = false;
 		bool m_ShowLiveAluraStyleEditor = false;
 		bool m_ShowCreateNewPhysicsLayerModal = false;
 		bool m_ShouldSaveProject = false;

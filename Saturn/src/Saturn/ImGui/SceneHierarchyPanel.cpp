@@ -743,6 +743,14 @@ namespace Saturn {
 							}
 						} break;
 
+						case SPropertyType::Bool:
+						{
+							bool value = pProperty->Read<SPropertyType::Bool>( entity.Get() );
+
+							if( Auxiliary::DrawBoolControl( name, value, true, 125.0f ) )
+								pProperty->SetProperty( entity.Get(), value );
+						} break;
+
 						default:
 						{
 							ImGui::Text( "This type cannot be displayed... %s", SPropertyTypeToStringInNamespace( pProperty->GetType() ).c_str() );

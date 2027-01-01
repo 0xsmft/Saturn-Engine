@@ -143,7 +143,7 @@ namespace Saturn {
 #endif
 
 		joltViewerPath += " ";
-		joltViewerPath += outPath;
+		joltViewerPath += std::format( "\"{}\"", outPath.string() );
 
 		DetachedProcess dp( joltViewerPath.wstring() );
 	}

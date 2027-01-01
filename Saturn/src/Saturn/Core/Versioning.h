@@ -37,7 +37,7 @@ consteval auto SAT_MAKE_VERSION( Ty major, Ty minor, Ty patch ) { return ( ( ( (
 constexpr auto kSaturnVersion = SAT_MAKE_VERSION( 0, 2, 8 );
 
 #define SAT_CURRENT_VERSION 8200U // Must match with kSaturnVersion
-#define SAT_CURRENT_VERSION_STRING "1.0.0-mft-distribution"
+#define SAT_CURRENT_VERSION_STRING "1.0.0"
 #define SAT_CURRENT_VERSION_BUILD_TAG "X31AP"
 
 #define SAT_DECODE_VERSION(source, major, minor, patch) \
@@ -89,7 +89,7 @@ constexpr auto kRelease100VersionNum = SAT_MAKE_VERSION( 0, 2, 8 );
 #define SAT_VERSION_A_0_2_6 8198U /* SAT_MAKE_VERISON( 0, 2, 6 ) */
 #define SAT_VERSION_A_0_2_7 8199U /* SAT_MAKE_VERISON( 0, 2, 7 ) */
 
-#define SAT_VERSION_X_1_0_0_WIP 8200U /* SAT_MAKE_VERISON( 0, 2, 8 ) */
+#define SAT_VERSION_X_1_0_0 8200U /* SAT_MAKE_VERISON( 0, 2, 8 ) */
 
 static_assert( SAT_VERSION_A_0_1_0 == kAlpha010VersionNum, "SAT_VERSION_A_0_1_0 and its constexpr counterpart doesn't match!" );
 static_assert( SAT_VERSION_A_0_1_1 == kAlpha011VersionNum, "SAT_VERSION_A_0_1_1 and its constexpr counterpart doesn't match!" );
@@ -106,4 +106,4 @@ static_assert( SAT_VERSION_A_0_2_5 == kAlpha025VersionNum, "SAT_VERSION_A_0_2_5 
 static_assert( SAT_VERSION_A_0_2_6 == kAlpha026VersionNum, "SAT_VERSION_A_0_2_6 and its constexpr counterpart doesn't match!" );
 static_assert( SAT_VERSION_A_0_2_7 == kAlpha027VersionNum, "SAT_VERSION_A_0_2_7 and its constexpr counterpart doesn't match!" );
 
-static_assert( SAT_VERSION_X_1_0_0_WIP == kRelease100VersionNum, "SAT_VERSION_X_1_0_0 and its constexpr counterpart doesn't match!" );
+static_assert( SAT_VERSION_X_1_0_0 == kRelease100VersionNum, "SAT_VERSION_X_1_0_0 and its constexpr counterpart doesn't match!" );

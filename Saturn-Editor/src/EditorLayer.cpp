@@ -1008,8 +1008,13 @@ namespace Saturn {
 		canvasSpecification.MasterFontAssetID = Project::GetActiveProject()->GetDefaultFontAsset();
 		canvasSpecification.LocalisationTableAssetID = Project::GetActiveProject()->GetDefaultLocTableAsset();
 
+		// How about some fucking information on this
+		// variable visual studio?
 		if( g_AluraCanvas )
+		{
 			delete g_AluraCanvas;
+			g_AluraCanvas = nullptr;
+		}
 
 		g_AluraCanvas = new AluraCanvas( canvasSpecification );
 		g_AluraCanvas->SetContext( m_SceneRenderer->GetAluraRenderer() );
@@ -1077,7 +1082,10 @@ namespace Saturn {
 		m_RuntimeScene = nullptr;
 
 		m_RequestRuntime = false;
+		
 		m_LastRuntimeAttemptFailed = true;
+
+		PopAluraLayer();
 
 		PushNotification( "Runtime request blocked. No camera was found after BeginPlay was called!", 15.0f );
 	}
@@ -3463,27 +3471,30 @@ namespace Saturn {
 			}
 
 			ImGui::SeparatorText( "Debug" );
-			if( ImGui::MenuItem( "DEBUG: Open sandbox node editor" ) )
+			if( ImGui::BeginMenu( "Debug Options" ) )
 			{
-				if( !m_SandboxNodeEditorViewer )
-					m_SandboxNodeEditorViewer = Ref<SandboxNodeEditorViewer>::Create();
+				if( ImGui::MenuItem( "DEBUG: Open sandbox node editor" ) )
+				{
+					if( !m_SandboxNodeEditorViewer )
+						m_SandboxNodeEditorViewer = Ref<SandboxNodeEditorViewer>::Create();
 
-				m_SandboxNodeEditorViewer->ForceOpenWindow();
+					m_SandboxNodeEditorViewer->ForceOpenWindow();
 
-				m_ImGuiWindowManager->AddWindow( m_SandboxNodeEditorViewer, "SndboxVwr" );
-			}
+					m_ImGuiWindowManager->AddWindow( m_SandboxNodeEditorViewer, "SndboxVwr" );
+				}
 
-			if( ImGui::MenuItem( "DEBUG: Open message box & notification test" ) )  m_ShowDebugMsgBoxWindow ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Open editor debug window" ) )				m_ShowEditorDebugWindow ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Simulate Read Only state" ) )				m_ImGuiWindowManager->MarkAllWindowsAsReadOnly();
-			if( ImGui::MenuItem( "DEBUG: Reset Read Only state" ) )					m_ImGuiWindowManager->ResetReadOnlyState();
-			if( ImGui::MenuItem( "DEBUG: Mark scene as dirty" ) )					m_EditorScene->MarkDirty();
-			if( ImGui::MenuItem( "DEBUG: Show Alura Style live edit" ) )			m_ShowLiveAluraStyleEditor ^= 1;
-			if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
+				if( ImGui::MenuItem( "DEBUG: Open message box & notification test" ) )  m_ShowDebugMsgBoxWindow ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Open editor debug window" ) )				m_ShowEditorDebugWindow ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Simulate Read Only state" ) )				m_ImGuiWindowManager->MarkAllWindowsAsReadOnly();
+				if( ImGui::MenuItem( "DEBUG: Reset Read Only state" ) )					m_ImGuiWindowManager->ResetReadOnlyState();
+				if( ImGui::MenuItem( "DEBUG: Mark scene as dirty" ) )					m_EditorScene->MarkDirty();
+				if( ImGui::MenuItem( "DEBUG: Flip viewport" ) )							m_DebugShowUnflippedViewport ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Show Alura Style live edit" ) )			m_ShowLiveAluraStyleEditor ^= 1;
+				if( ImGui::MenuItem( "DEBUG: Show attention" ) )						Application::Get()->GetWindow()->FlashAttention();
 
-			if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
-			
-			ImGui::EndMenu();
+				if( ImGui::MenuItem( "DEBUG: Create premake file (force)" ) ) Project::GetActiveProject()->CreatePremakeFile( true );
+        
+			  ImGui::EndMenu();
 		}
 
 		if( m_RequestRuntime )
@@ -4568,7 +4579,10 @@ namespace Saturn {
 		ImGui::PushID( "VIEWPORT_IMAGE" );
 
 		// In the editor we only should flip the image UV, we don't have to flip anything else.
-		Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0, 1 }, { 1, 0 } );
+		if( m_DebugShowUnflippedViewport )
+			Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0.0, 0.0f }, { 1.0f, 1.0f } );
+		else
+			Auxiliary::Image( m_SceneRenderer->CompositeImage(), m_ViewportSize, { 0, 1 }, { 1, 0 } );
 
 		if( ImGui::BeginDragDropTarget() )
 		{
@@ -5789,7 +5803,7 @@ namespace Saturn {
 		args /= L"Saturn-Editor";
 		args /= L"Saturn-Editor" SAT_PLATFORM_SPECIAL_EXE_FILE_EXT;
 
-		args += std::format( " {}", rProjectPath.string() );
+		args += std::format( " \"{}\"", rProjectPath.string() );
 
 		DetachedProcess dp( args.wstring(), workingDir.wstring() );
 		Application::Get()->Close();

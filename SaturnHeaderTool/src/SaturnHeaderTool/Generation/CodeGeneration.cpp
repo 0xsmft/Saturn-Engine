@@ -175,12 +175,13 @@ namespace Saturn {
 			else if( str == "AssetID" )     return SPropertyType::Asset;
 			else if( str == "UUID" )        return SPropertyType::Uint64;
 			else if( IsValidPointer( str ) ) return SPropertyType::Class;
+			else if( str == "bool" )         return SPropertyType::Bool;
 			else if( str == "Ref<Entity>" ) return SPropertyType::EntityType;
 			else /*if( str == "Saturn::SPropertyType::Unknown" )*/ return SPropertyType::Unknown;
 		}
 		else
 		{
-			if( str == "float" )					return SPropertyType::Float;
+			if( str == "float" )						return SPropertyType::Float;
 			else if( str == "int" )						return SPropertyType::Int32;
 			else if( str == "double" )					return SPropertyType::Double;
 			else if( str == "uint8_t" )					return SPropertyType::Uint8;
@@ -197,6 +198,7 @@ namespace Saturn {
 			else if( str == "Saturn::AssetID" )			return SPropertyType::Asset;
 			else if( str == "Saturn::UUID" )			return SPropertyType::Uint64;
 			else if( IsValidPointer( str ) )            return SPropertyType::Class;
+			else if( str == "bool" )					return SPropertyType::Bool;
 			else if( str == "Saturn::Ref<Saturn::Entity>" )    return SPropertyType::EntityType;
 			else /*if( str == "Saturn::SPropertyType::Unknown" )*/ return SPropertyType::Unknown;
 		}
@@ -222,6 +224,7 @@ namespace Saturn {
 			case SPropertyType::String: return "Saturn::SPropertyType::String";
 			case SPropertyType::Asset: return "Saturn::SPropertyType::Asset";
 			case SPropertyType::EntityType: return "Saturn::SPropertyType::Entity";
+			case SPropertyType::Bool: return "Saturn::SPropertyType::Bool";
 			case SPropertyType::Class: return "Saturn::SPropertyType::Class";
 			case SPropertyType::Unknown: return "Saturn::SPropertyType::Unknown";
 
@@ -291,7 +294,7 @@ namespace Saturn {
 		if( ( rClass.ClassFlags & SC_NoExtendedMetadata ) == 0 )
 		{
 			// Convert the path from C:\MyPath to C:\\MyPath
-			// Because it we don't it will output it as the string literal
+			// Because we don't it will output it as the string literal
 			size_t pos = 0;
 			while( ( pos = realPath.find( '\\', pos ) ) != std::string::npos )
 			{
@@ -384,6 +387,16 @@ namespace Saturn {
 
 			std::smatch match;
 
+			//
+			// LastLineHadSP is true if an SPROPERTY
+			// macro is typed like:
+			// 
+			// SPROPERTY()
+			// float MyData;
+			// 
+			// the code below parses the 
+			// line below the SPROPERTY macro.
+			//
 			if( LastLineHadSP )
 			{
 				std::regex typeRegex( R"(([\w:]+(?:<[^<>]+>)?(?:\s*[*&]+)*)\s+(\w+))" );
@@ -402,10 +415,14 @@ namespace Saturn {
 					}
 					else
 					{
-						rCommand.GClassInfos[ classHash ].Properties.emplace(
+						const auto [itr, emplaced] = rCommand.GClassInfos[ classHash ].Properties.emplace(
 							std::piecewise_construct,
 							std::forward_as_tuple( lineNumber - 1 ),
 							std::forward_as_tuple( name, type, realType ) );
+
+						itr->second.SetFlags( rCommand.GClassInfos[ classHash ].TemporaryPendingSPropertyFlags );
+					
+						rCommand.GClassInfos[ classHash ].TemporaryPendingSPropertyFlags = SPropertyFlags_None;
 					}
 				}
 				else
@@ -460,10 +477,9 @@ namespace Saturn {
 				// Parse SProperty args
 				if( !args.empty() )
 				{
-					if( args.contains( "AssetType" ) )
+					if( args.contains( "ReadOnly" ) )
 					{
-						auto& rProperty = rCommand.GClassInfos[ classHash ].Properties[ lineNumber ];
-						// TODO: Set AssetType...
+						rCommand.GClassInfos[ classHash ].TemporaryPendingSPropertyFlags |= ( SPropertyFlags )SPropertyFlags_ReadOnlyInEditor;
 					}
 				}
 			}
@@ -673,12 +689,12 @@ namespace Saturn {
 					{
 						case SPropertyType::Asset:
 						{
-							fout << std::format( "const Saturn::SAssetProperty Prop_{0}( \"{0}\", {1}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ), AssetType::Unknown );\n", rProperty.GetName(), stringType, internalClassName );
+							fout << std::format( "const Saturn::SAssetProperty Prop_{0}( \"{0}\", {1}, {3}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ), AssetType::Unknown );\n", rProperty.GetName(), stringType, internalClassName, ( SPropertyFlags )rProperty.GetFlags() );
 						} break;
 
 						default:
 						{
-							fout << std::format( "const Saturn::SProperty Prop_{0}( \"{0}\", {1}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ) );\n", rProperty.GetName(), stringType, internalClassName );
+							fout << std::format( "const Saturn::SProperty Prop_{0}( \"{0}\", {1}, {3}, reinterpret_cast<const void*>( &{2}::Get{0} ), reinterpret_cast<void*>( &{2}::Set{0} ) );\n", rProperty.GetName(), stringType, internalClassName, ( SPropertyFlags ) rProperty.GetFlags() );
 						} break;
 					}
 				}

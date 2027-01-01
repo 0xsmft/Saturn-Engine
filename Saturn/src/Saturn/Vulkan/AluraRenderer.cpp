@@ -915,7 +915,7 @@ namespace Saturn {
 		// In short: because we want vulkan to submit items at the bottom left we need to do this.
 		// Long version:
 		// Because Alura uses the same coordinate system as Vulkan, where origin is top left and X+ is towards the right
-		// and Y+ goes down, we need to take an extra step to cauterizes the Y, this is because the Renderer uses
+		// and Y+ goes down, we need to take an extra step to counteract the Y, this is because the Renderer uses
 		// an OpenGL coordinate system where origin is bottom left and X+ is towards the right
 		// and Y+ goes up and Alura draws on top of SceneComposite texture so our projection matrix is built like an
 		// OpenGL one so that when the texture is flipped the UI items are position at the right place.

@@ -103,6 +103,7 @@ namespace Saturn {
 			ImGui::Text( "Saturn version 0.2.6 (%u)", kAlpha026VersionNum ); // July '26
 			ImGui::Text( "Saturn version 0.2.7 (%u)", kAlpha027VersionNum ); // Sept '26
 			ImGui::Text( "Saturn version 1.0.0 (%u)", kRelease100VersionNum ); // Jan '27
+			ImGui::Text( "Saturn version 1.0.1 (%u)", kRelease101VersionNum ); // Jan (post-release patch) '27
 
 			Auxiliary::EndTreeNode();
 		}

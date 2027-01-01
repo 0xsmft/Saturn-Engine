@@ -148,7 +148,14 @@ namespace Saturn {
 		void CheckMissingEnv();
 		bool BuildShaderBundle();
 		
-		[[nodiscard]] bool ValidateProjectDefaults();
+		enum class ValidateProjectDefaultsResult
+		{
+			Success = BIT( 0 ),
+			SuccessWithNotes = BIT( 1 ),
+			Failure = BIT( 2 ),
+		};
+
+		[[nodiscard]] ValidateProjectDefaultsResult ValidateProjectDefaults();
 
 		void CreateShaderBundleJob();
 		void CreateAssetBundleJob();

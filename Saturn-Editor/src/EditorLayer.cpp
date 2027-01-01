@@ -3234,9 +3234,26 @@ namespace Saturn {
 
 				if( ImGui::MenuItem( "Build Bundles" ) )
 				{
-					if( ValidateProjectDefaults() )
+					const auto result = ValidateProjectDefaults();
+
+					switch( result )
 					{
-						m_ShowDistBuildOptions ^= 1;
+						case ValidateProjectDefaultsResult::Success:
+						{
+							m_ShowDistBuildOptions ^= 1;
+						} break;
+
+						case ValidateProjectDefaultsResult::SuccessWithNotes: 
+						{
+							m_EventAfterPopup = [ & ]()
+							{
+								m_ShowDistBuildOptions ^= 1;
+							};
+						} break;
+
+						case ValidateProjectDefaultsResult::Failure:
+						default:
+							break;
 					}
 				}
 
@@ -5223,7 +5240,9 @@ namespace Saturn {
 
 	void EditorLayer::DrawMessageBox( const MessageBoxInfo& rInfo )
 	{
-		ImGui::SetNextWindowPos( ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2( 0.5f, 0.5f ) );
+		ImGui::OpenPopup( rInfo.Title.c_str() );
+
+//		ImGui::SetNextWindowPos( ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2( 0.5f, 0.5f ) );
 		if( ImGui::BeginPopupModal( rInfo.Title.c_str(), NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings ) )
 		{
 			ImGui::BeginHorizontal( "##MsgBoxH" );
@@ -5258,6 +5277,12 @@ namespace Saturn {
 
 				if( ImGui::Button( "OK" ) )
 				{
+					if( m_EventAfterPopup )
+					{
+						m_EventAfterPopup();
+						m_EventAfterPopup = nullptr;
+					}
+
 					ImGui::CloseCurrentPopup();
 					PopMessageBox();
 				}
@@ -5269,6 +5294,12 @@ namespace Saturn {
 
 				if( ImGui::Button( "Cancel" ) )
 				{
+					if( m_EventAfterPopup )
+					{
+						m_EventAfterPopup();
+						m_EventAfterPopup = nullptr;
+					}
+
 					ImGui::CloseCurrentPopup();
 					PopMessageBox();
 				}
@@ -5280,6 +5311,12 @@ namespace Saturn {
 
 				if( ImGui::Button( "Exit" ) )
 				{
+					if( m_EventAfterPopup )
+					{
+						m_EventAfterPopup();
+						m_EventAfterPopup = nullptr;
+					}
+
 					ImGui::CloseCurrentPopup();
 					PopMessageBox();
 				}
@@ -5313,8 +5350,6 @@ namespace Saturn {
 
 			ImGui::EndPopup();
 		}
-
-		ImGui::OpenPopup( rInfo.Title.c_str() );
 	}
 
 	void EditorLayer::CheckMissingEnv()
@@ -5384,9 +5419,9 @@ namespace Saturn {
 		return built;
 	}
 
-	bool EditorLayer::ValidateProjectDefaults()
+	EditorLayer::ValidateProjectDefaultsResult EditorLayer::ValidateProjectDefaults()
 	{
-		bool result = true;
+		ValidateProjectDefaultsResult newResult = ValidateProjectDefaultsResult::Success;
 
 		Ref<Project> ActiveProject = Project::GetActiveProject();
 		auto& rConfig = ActiveProject->GetConfig();
@@ -5407,7 +5442,7 @@ namespace Saturn {
 
 			PushMessageBox( msgBox );
 
-			result = false;
+			newResult = ValidateProjectDefaultsResult::Failure;
 		}
 
 		if( defaultMaterialID == 0 )
@@ -5421,7 +5456,7 @@ namespace Saturn {
 
 			PushMessageBox( msgBox );
 
-			result = false;
+			newResult = ValidateProjectDefaultsResult::Failure;
 		}
 
 		if( defaultPhysMaterialID == 0 )
@@ -5435,7 +5470,7 @@ namespace Saturn {
 
 			PushMessageBox( msgBox );
 
-			result = false;
+			newResult = ValidateProjectDefaultsResult::Failure;
 		}
 
 		if( defaultFontID == 0 )
@@ -5448,6 +5483,11 @@ namespace Saturn {
 			};
 
 			PushMessageBox( msgBox );
+
+			if( newResult != ValidateProjectDefaultsResult::Failure )
+			{
+				newResult = ValidateProjectDefaultsResult::SuccessWithNotes;
+			}
 		}
 
 #if defined(SAT_WITH_STEAM)
@@ -5461,10 +5501,15 @@ namespace Saturn {
 			};
 
 			PushMessageBox( msgBox );
+
+			if( newResult != ValidateProjectDefaultsResult::Failure )
+			{
+				newResult = ValidateProjectDefaultsResult::SuccessWithNotes;
+			}
 		}
 #endif
 
-		return result;
+		return newResult;
 	}
 
 	void EditorLayer::CreateShaderBundleJob()

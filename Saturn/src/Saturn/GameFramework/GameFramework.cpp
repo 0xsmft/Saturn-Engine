@@ -38,7 +38,7 @@
 
 #include "SharedGlobals.h"
 
-#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0_WIP
+#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0
 #include "GameFrameworkNew.h"
 #endif
 
@@ -133,7 +133,7 @@ namespace Saturn {
 	//////////////////////////////////////////////////////////////////////////
 	// New GameFramework vvvv
 
-#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0_WIP
+#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0
 	Timestep GameFramework::GetTimestep()
 	{
 		return Application::Get()->Time();

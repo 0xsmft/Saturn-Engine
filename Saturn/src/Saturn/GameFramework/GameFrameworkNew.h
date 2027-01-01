@@ -39,7 +39,7 @@
 // games this file is provided
 // as a replacement.
 //
-#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0_WIP
+#if SAT_CURRENT_VERSION >= SAT_VERSION_X_1_0_0
 
 #include "Saturn/Core/Ruby/RubyEventType.h"
 

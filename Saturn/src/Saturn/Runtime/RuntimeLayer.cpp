@@ -59,7 +59,7 @@
 namespace Saturn {
 
 	RuntimeLayer::RuntimeLayer()
-		: m_RuntimeScene( Ref<Scene>::Create() )
+		: m_RuntimeScene( Ref<Scene>::Create( SceneType::Runtime ) )
 	{
 		Scene::SetActiveScene( m_RuntimeScene.Get() );
 
@@ -120,8 +120,11 @@ namespace Saturn {
 		canvasSpecification.MasterFontAssetID = Project::GetActiveProject()->GetDefaultFontAsset();
 		canvasSpecification.LocalisationTableAssetID = Project::GetActiveProject()->GetDefaultLocTableAsset();
 
-		if( g_AluraCanvas )
+		if( g_AluraCanvas ) 
+		{
 			delete g_AluraCanvas;
+			g_AluraCanvas = nullptr;
+		}
 
 		g_AluraCanvas = new AluraCanvas( canvasSpecification );
 		g_AluraCanvas->SetContext( m_SceneRenderer->GetAluraRenderer() );

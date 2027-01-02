@@ -581,6 +581,28 @@ namespace Saturn {
 		void RtDrawSkDebug( Ref<SceneRenderer> sceneRenderer );
 		void RtDrawRTDebugAlura( Ref<SceneRenderer> sceneRenderer );
 
+#if defined(SAT_DIST)
+		//
+		// Dist only!
+		//
+		// Due to the way we deserialise entities
+		// on dist we need to get the skylight
+		// and directional light after the scene,
+		// is fully loaded.
+		// 
+		// Because when the skylight component
+		// is added on Dist, the entity map
+		// is empty (because the map is only
+		// populated after the entity has been
+		// deserialisd)
+		// 
+		// FIXME: ^^^ should change this
+		// retarded behaviour.
+		//
+		void Dist_GetAndCacheSkylightEntity();
+		void Dist_GetAndCacheDirLightEntity();
+#endif
+
 	private:
 		template<typename... V, typename Fn>
 		void ForEachComponentDo_Internal( Fn function )

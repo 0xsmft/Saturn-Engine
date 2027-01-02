@@ -1164,6 +1164,26 @@ namespace Saturn {
 		g_AluraCanvas->PopFontSize();
 	}
 
+#if defined(SAT_DIST)
+	void Scene::Dist_GetAndCacheSkylightEntity()
+	{
+		const auto entites = GetAllEntitiesWith<SkylightComponent>();
+		for( const auto& rEntity : entites )
+		{
+			m_wSkylightEntity = rEntity;
+		}
+	}
+
+	void Scene::Dist_GetAndCacheDirLightEntity()
+	{
+		const auto entites = GetAllEntitiesWith<DirectionalLightComponent>();
+		for( const auto& rEntity : entites )
+		{
+			m_wDirectionalLightEntity = rEntity;
+		}
+	}
+#endif
+
 	SharedPtr<Entity> Scene::CreateEntityWithIDScript( UUID uuid, const std::string& name /*= "" */, const std::string& rScriptName, bool externalData )
 	{
 		VariableGuard<Scene*> sceneGuard( g_ActiveScene, this );
@@ -2150,6 +2170,11 @@ namespace Saturn {
 
 //			OnNavMeshBuildCompleted();
 		}
+
+#if defined(SAT_DIST)
+		Dist_GetAndCacheDirLightEntity();
+		Dist_GetAndCacheSkylightEntity();
+#endif
 	}
 
 	void Scene::OnEntityCreated( SharedPtr<Entity> entity )

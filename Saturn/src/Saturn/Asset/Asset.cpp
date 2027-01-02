@@ -47,7 +47,19 @@ namespace Saturn {
 	{
 		// TODO: Support writing for a filesystem path.
 		RawSerialisation::WriteString( Name, rStream );
+
+#if defined(SAT_PLATFORM_WINDOWS)
+		// This has always worked since the asset bundle was introduced,
+		// but I'm scared one day this will no longer work,
+		// so on Windows we'll serialise all paths to be like unix paths
+		// because this is what the VFS will expect.
+		std::string unixPath = Path.string();
+		std::replace( unixPath.begin(), unixPath.end(), '\\', '/' );
+
+		RawSerialisation::WriteString( unixPath, rStream );
+#else
 		RawSerialisation::WriteString( Path, rStream );
+#endif
 
 		RawSerialisation::WriteObject( ID, rStream );
 		RawSerialisation::WriteObject( Type, rStream );

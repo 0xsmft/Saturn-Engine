@@ -70,6 +70,12 @@ namespace Saturn {
 
 		void Clear();
 
+		//
+		// @returns - if this directory is a child
+		// of the root directory i.e. "/".
+		//
+		bool IsDirectChildOfRoot() const;
+
 		const std::string& GetName() const { return m_Name; }
 
 		VDirectory* GetParent() const { return ParentDirectory; }

@@ -86,6 +86,14 @@ namespace Saturn {
 		Directories.clear();
 	}
 
+	bool VDirectory::IsDirectChildOfRoot() const
+	{
+		// If we are a child of the root directory,
+		// our grandparent will be null,
+		// because the root dir doesn't have a parent, how sad :(
+		return ParentDirectory && ParentDirectory->ParentDirectory == nullptr;
+	}
+
 	void VDirectory::Serialise( const Ref<VDirectory>& rObject, std::ofstream& rStream )
 	{
 		RawSerialisation::WriteString( rObject->m_Name, rStream );

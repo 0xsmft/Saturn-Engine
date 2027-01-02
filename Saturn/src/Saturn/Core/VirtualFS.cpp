@@ -80,9 +80,9 @@ namespace Saturn {
 			return false;
 
 		// Get the mount base folder.
-		Ref<VDirectory>& rMountBaseDir = m_RootDirectory->Directories[ rMountBase ];
+		Ref<VDirectory> mountBaseDir = m_RootDirectory->Directories[ rMountBase ];
 
-		VDirectory* pCurrentDir = rMountBaseDir.Get();
+		VDirectory* pCurrentDir = mountBaseDir.Get();
 
 		for( auto it = rVirtualPath.begin(); it != rVirtualPath.end(); ++it )
 		{
@@ -139,26 +139,26 @@ namespace Saturn {
 	void VirtualFS::BuildPath( Ref<VDirectory>& rDir, const std::string& rMountBase )
 	{
 		// Create a temp copy just so we don't modify the rDir
-		VDirectory* currentDir = rDir.Get();
+		VDirectory* pCurrentDir = rDir.Get();
 
 		// Add all of our parents paths onto our one.
-		std::string path = "";
+		std::string path;
 
 		// Recursively get the current directory name and append it on to the path.
 		// Then move on to parent and repeat.
 		while( true )
 		{
-			if( currentDir == nullptr || currentDir->GetName() == rMountBase )
+			if( pCurrentDir == nullptr || pCurrentDir == m_RootDirectory.Get() )
 				break;
 
-			std::string dirName = currentDir->GetName();
+			std::string dirName = pCurrentDir->GetName();
 			
 			if( path.empty() )
 				path = dirName;
 			else
 				path = dirName + "/" + path;
 
-			currentDir = currentDir->GetParent();
+			pCurrentDir = pCurrentDir->GetParent();
 		}
 
 		m_PathToDir[ rMountBase ][ path ] = rDir;
@@ -167,7 +167,7 @@ namespace Saturn {
 	void VirtualFS::BuildPath( Ref<VFile>& rFile, const std::string& rMountBase )
 	{
 		// Create a temp copy just so we don't modify the rDir
-		VDirectory* currentDir = rFile->ParentDir;
+		VDirectory* pCurrentDir = rFile->ParentDir;
 
 		// Add all of our parents paths onto our one.
 		std::string path = rFile->Name;
@@ -176,13 +176,13 @@ namespace Saturn {
 		// Then move on to parent and repeat.
 		while( true )
 		{
-			if( currentDir == nullptr || currentDir->GetName() == rMountBase )
+			if( pCurrentDir == nullptr || pCurrentDir == m_RootDirectory.Get() || pCurrentDir->IsDirectChildOfRoot() )
 				break;
 
-			std::string dirName = currentDir->GetName();
+			std::string dirName = pCurrentDir->GetName();
 			path = dirName + "/" + path;
 
-			currentDir = currentDir->GetParent();
+			pCurrentDir = pCurrentDir->GetParent();
 		}
 
 		m_PathToFile[ rMountBase ][ path ] = rFile;
@@ -201,14 +201,14 @@ namespace Saturn {
 		}
 
 		// Get the mount base folder.
-		Ref<VDirectory>& rMountBaseDir = m_RootDirectory->Directories[ rID ];
+		Ref<VDirectory> mountBaseDir = m_RootDirectory->Directories[ rID ];
 
-		if( rMountBaseDir->Directories.size() || rMountBaseDir->Files.size() )
+		if( mountBaseDir->Directories.size() || mountBaseDir->Files.size() )
 		{
 			SAT_CORE_WARN( "[VFS]: '{0}' still has directories and/or files mounted to it! Please unmount them before unmounting the base!", rID );
 		}
 
-		rMountBaseDir->Clear();
+		mountBaseDir->Clear();
 
 		m_RootDirectory->Directories.erase( rID );
 		m_PathToFile.erase( rID );
@@ -230,16 +230,16 @@ namespace Saturn {
 		// Are we a file?
 		if( rVirtualPath.has_extension() )
 		{
-			Ref<VFile>& rFile = m_PathToFile[ rMountBase ][ rVirtualPath ];
+			Ref<VFile> file = m_PathToFile[ rMountBase ][ rVirtualPath ];
 			
-			rFile->ParentDir->RemoveFile( rFile->Name );
+			file->ParentDir->RemoveFile( file->Name );
 		}
 		else
 		{
-			Ref<VDirectory>& rDirectory = m_PathToDir[ rMountBase ][ rVirtualPath ];
+			Ref<VDirectory> directory = m_PathToDir[ rMountBase ][ rVirtualPath ];
 
-			rDirectory->Clear();
-			rDirectory->GetParent()->RemoveDirectory( rDirectory->GetName() );
+			directory->Clear();
+			directory->GetParent()->RemoveDirectory( directory->GetName() );
 		}
 	}
 
@@ -247,32 +247,30 @@ namespace Saturn {
 	{
 		SAT_PF_EVENT();
 
-		// Check if the mount base exists.
-		const auto Itr = m_MountBases.find( rMountBase );
-
-		if( Itr == m_MountBases.end() )
-			return nullptr;
-
 		if( rVirtualPath.empty() )
 			return nullptr;
 
-		return m_PathToFile[ rMountBase ][ rVirtualPath ];
+		// Check if the mount base exists.
+		if( !m_MountBases.contains( rMountBase ) )
+			return nullptr;
+
+		const auto itr = m_PathToFile[ rMountBase ].find( rVirtualPath );
+		return itr == m_PathToFile[ rMountBase ].end() ? nullptr : itr->second;
 	}
 
 	Ref<VDirectory> VirtualFS::FindDirectory( const std::string& rMountBase, const std::filesystem::path& rVirtualPath )
 	{
 		SAT_PF_EVENT();
 
-		// Check if the mount base exists.
-		const auto Itr = m_MountBases.find( rMountBase );
-
-		if( Itr == m_MountBases.end() )
-			return nullptr;
-
 		if( rVirtualPath.empty() )
 			return nullptr;
 
-		return m_PathToDir[ rMountBase ][ rVirtualPath ];
+		// Check if the mount base exists.
+		if( !m_MountBases.contains( rMountBase ) )
+			return nullptr;
+
+		const auto itr = m_PathToDir[ rMountBase ].find( rVirtualPath );
+		return itr == m_PathToDir[ rMountBase ].end() ? nullptr : itr->second;
 	}
 
 	//////////////////////////////////////////////////////////////////////////

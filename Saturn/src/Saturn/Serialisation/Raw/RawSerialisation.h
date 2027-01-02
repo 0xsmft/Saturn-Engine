@@ -509,5 +509,42 @@ namespace Saturn {
 
 			rUUID.SetID( id );
 		}
+
+		//////////////////////////////////////////////////////////////////////////
+		// bitset
+
+		template<size_t TElementsCount, typename IStream>
+		static void WriteBitset( const std::bitset<TElementsCount>& rBitset, IStream& rStream )
+		{
+			static constexpr auto kNumberOfBytes = TElementsCount / 8;
+			if constexpr( kNumberOfBytes <= 4 )
+			{
+				RawSerialisation::WriteObject( rBitset.to_ulong(), rStream );
+			}
+			else
+			{
+				RawSerialisation::WriteObject( rBitset.to_ullong(), rStream );
+			}
+		}
+
+		template<size_t TElementsCount, typename IStream>
+		static std::bitset<TElementsCount> ReadBitset( IStream& rStream )
+		{
+			static constexpr auto kNumberOfBytes = TElementsCount / 8;
+			if constexpr( kNumberOfBytes <= 4 )
+			{
+				unsigned long value = 0llu;
+				RawSerialisation::ReadObject( value, rStream );
+
+				return std::bitset<TElementsCount>{ value };
+			}
+			else
+			{
+				unsigned long long value = 0llu;
+				RawSerialisation::ReadObject( value, rStream );
+
+				return std::bitset<TElementsCount>{ value };
+			}
+		}
 	};
 }

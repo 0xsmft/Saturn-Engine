@@ -262,6 +262,7 @@ namespace Saturn {
 				RawSerialisation::WriteVec3( bcc.Offset, rStream );
 				RawSerialisation::WriteObject( bcc.IsTrigger, rStream );
 				RawSerialisation::WriteObject( bcc.AutoAdjustExtent, rStream );
+				RawSerialisation::WriteObject( bcc.PhysicsLayerBit, rStream );
 			} );
 		
 		// Sphere collider
@@ -272,6 +273,7 @@ namespace Saturn {
 				RawSerialisation::WriteObject( scc.Radius, rStream );
 				RawSerialisation::WriteVec3( scc.Offset, rStream );
 				RawSerialisation::WriteObject( scc.IsTrigger, rStream );
+				RawSerialisation::WriteObject( scc.PhysicsLayerBit, rStream );
 			} );
 
 		// Capsule collider
@@ -283,7 +285,8 @@ namespace Saturn {
 				RawSerialisation::WriteObject( ccc.Radius, rStream );
 				RawSerialisation::WriteVec3( ccc.Offset, rStream );
 				RawSerialisation::WriteObject( ccc.IsTrigger, rStream );
-			} );
+				RawSerialisation::WriteObject( ccc.PhysicsLayerBit, rStream );
+		} );
 
 		// Rigid body
 		WriteComponent<RigidbodyComponent>( rEntity, rStream, [&]()
@@ -305,6 +308,7 @@ namespace Saturn {
 				RawSerialisation::WriteObject( cmc.NoGravity, rStream );
 				RawSerialisation::WriteObject( cmc.ControlMovementInAir, rStream );
 				RawSerialisation::WriteObject( cmc.ControlRotationInAir, rStream );
+				RawSerialisation::WriteObject( cmc.PhysicsLayerBit, rStream );
 			} );
 
 		// Camera Component
@@ -465,7 +469,13 @@ namespace Saturn {
 				// If no overrides then copy the master registry
 				if( !mc.MaterialRegistry->HasAnyOverrides() )
 				{
-					mc.MaterialRegistry->Copy( mc.Mesh->GetMaterialRegistry() );
+					// If the developer has an entity with
+					// this component but no data in it
+					// then there's no valid mesh.
+					if( mc.Mesh )
+					{
+						mc.MaterialRegistry->Copy( mc.Mesh->GetMaterialRegistry() );
+					}
 				}
 			} );
 
@@ -585,6 +595,7 @@ namespace Saturn {
 				RawSerialisation::ReadVec3( bcc.Offset, rStream );
 				RawSerialisation::ReadObject( bcc.IsTrigger, rStream );
 				RawSerialisation::ReadObject( bcc.AutoAdjustExtent, rStream );
+				RawSerialisation::ReadObject( bcc.PhysicsLayerBit, rStream );
 			} );
 		
 		// Sphere collider
@@ -595,6 +606,7 @@ namespace Saturn {
 				RawSerialisation::ReadObject( scc.Radius, rStream );
 				RawSerialisation::ReadVec3( scc.Offset, rStream );
 				RawSerialisation::ReadObject( scc.IsTrigger, rStream );
+				RawSerialisation::ReadObject( scc.PhysicsLayerBit, rStream );
 			} );
 		
 		// Capsule collider
@@ -606,6 +618,7 @@ namespace Saturn {
 				RawSerialisation::ReadObject( ccc.Radius, rStream );
 				RawSerialisation::ReadVec3( ccc.Offset, rStream );
 				RawSerialisation::ReadObject( ccc.IsTrigger, rStream );
+				RawSerialisation::ReadObject( ccc.PhysicsLayerBit, rStream );
 			} );
 		
 		// Rigid body
@@ -628,6 +641,7 @@ namespace Saturn {
 				RawSerialisation::ReadObject( cmc.NoGravity, rStream );
 				RawSerialisation::ReadObject( cmc.ControlMovementInAir, rStream );
 				RawSerialisation::ReadObject( cmc.ControlRotationInAir, rStream );
+				RawSerialisation::ReadObject( cmc.PhysicsLayerBit, rStream );
 			} );
 
 		// Camera Component
